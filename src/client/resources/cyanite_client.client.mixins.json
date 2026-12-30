@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "com.cyanite.client.mixin",
 	"plugin": "com.cyanite.client.mixin.CyaniteMixinPlugin",
-	"compatibilityLevel": "JAVA_21",
+	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"AbstractBoatMixin",
 		"AbstractContainerScreenAccessor",

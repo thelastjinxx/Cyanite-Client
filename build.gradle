@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
 }
 
@@ -32,21 +32,12 @@ loom {
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Litematica is optional: Area Miner reads schematic placements from it when it's installed.
-	// Compile against it only; nothing of it ships in Cyanite's jar.
-	// Modrinth's ids for litematica 0.26.16 and malilib 0.27.20 (1.21.11).
-	modCompileOnly "maven.modrinth:litematica:mengBR9D"
-	modCompileOnly "maven.modrinth:malilib:loabWpyU"
-
-	// Mod Menu is optional too: with it installed, its Configure button opens Cyanite's menu and its
-	// update badge comes from Cyanite's own check. Compiled against only, like Litematica.
-	modCompileOnly "maven.modrinth:modmenu:17.0.0"
+	// Litematica and Mod Menu support are switched off until the 26.3 port compiles.
 }
 
 processResources {
@@ -63,7 +54,8 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+	it.options.release = 25
+	it.options.compilerArgs += ['-Xmaxerrs', '10000', '-Xmaxwarns', '20']
 }
 
 java {
@@ -72,8 +64,8 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
