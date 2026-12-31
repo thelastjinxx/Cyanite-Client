@@ -565,7 +565,7 @@ public class BedrockBurrow extends Module {
         // With a menu open the game won't hold attack for us, so dig the way it would have.
         if (attacking && mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit
             && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
-            Swing.hand(player, InteractionHand.MAIN_HAND);
+            Swing.punch(player, InteractionHand.MAIN_HAND);
         }
     }
 

@@ -40,7 +40,7 @@ public class TriggerBot extends Module {
         if (mc.player.getAttackStrengthScale(0.5f) < charge.get()) return;
 
         mc.gameMode.attack(mc.player, target);
-        Swing.hand(mc.player, InteractionHand.MAIN_HAND);
+        Swing.punch(mc.player, InteractionHand.MAIN_HAND);
     }
 
     private boolean isTarget(LivingEntity entity) {

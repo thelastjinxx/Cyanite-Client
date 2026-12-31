@@ -611,7 +611,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         // With a menu open the game won't hold attack for us, so mine the way it would have.
         if (mc.gui.screen() != null && wantsToMine() && mc.hitResult instanceof BlockHitResult hit
             && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
-            Swing.hand(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            Swing.punch(player, net.minecraft.world.InteractionHand.MAIN_HAND);
         }
     }
 
@@ -1140,7 +1140,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         }
         if (inReach && mc.crosshairPickEntity == mob && player.getAttackStrengthScale(0.5f) >= 0.95f) {
             mc.gameMode.attack(player, mob);
-            Swing.hand(player, InteractionHand.MAIN_HAND);
+            Swing.punch(player, InteractionHand.MAIN_HAND);
         }
         return true;
     }

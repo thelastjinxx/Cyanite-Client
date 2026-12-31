@@ -110,7 +110,7 @@ public class CrystalAura extends Module {
             if (rotate.get()) look(box.getCenter());
             if (!onIt || wait > 0) return;
             mc.gameMode.attack(mc.player, crystal);
-            Swing.hand(mc.player, InteractionHand.MAIN_HAND);
+            Swing.punch(mc.player, InteractionHand.MAIN_HAND);
             wait = delay.get().intValue();
             return;
         }

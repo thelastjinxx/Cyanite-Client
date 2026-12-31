@@ -27,7 +27,7 @@ public class AntiAFK extends Module {
         ticks = 0;
 
         if (jump.get() && mc.player.onGround()) mc.player.jumpFromGround();
-        if (swing.get()) Swing.hand(mc.player, InteractionHand.MAIN_HAND);
+        if (swing.get()) Swing.punch(mc.player, InteractionHand.MAIN_HAND);
         if (rotate.get()) mc.player.setYRot(mc.player.getYRot() + (float) ThreadLocalRandom.current().nextDouble(-25, 25));
     }
 }

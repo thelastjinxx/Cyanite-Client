@@ -3596,7 +3596,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         // With a menu open the game won't hold attack for us, so mine the way it would have.
         if (mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)
             && mc.gameMode.continueDestroyBlock(pos, hit.getDirection())) {
-            Swing.hand(player, InteractionHand.MAIN_HAND);
+            Swing.punch(player, InteractionHand.MAIN_HAND);
         }
     }
 
@@ -4095,7 +4095,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         // With a menu open the game won't hold attack for us, so mine the way it would have.
         if (mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(under)
             && mc.gameMode.continueDestroyBlock(under, hit.getDirection())) {
-            Swing.hand(player, InteractionHand.MAIN_HAND);
+            Swing.punch(player, InteractionHand.MAIN_HAND);
         }
     }
 

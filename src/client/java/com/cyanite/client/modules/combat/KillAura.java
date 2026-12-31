@@ -75,7 +75,7 @@ public class KillAura extends Module {
         }
         for (int i = swings(); i > 0; i--) {
             mc.gameMode.attack(mc.player, target);
-            Swing.hand(mc.player, InteractionHand.MAIN_HAND);
+            Swing.punch(mc.player, InteractionHand.MAIN_HAND);
         }
     }
 
