@@ -5,7 +5,7 @@ import com.cyanite.client.mixin.visuals.LayerRenderStateAccessor;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ItemListSetting;
 import com.cyanite.client.system.setting.SliderSetting;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;

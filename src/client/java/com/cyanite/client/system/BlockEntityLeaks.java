@@ -1,5 +1,6 @@
 package com.cyanite.client.system;
 
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;

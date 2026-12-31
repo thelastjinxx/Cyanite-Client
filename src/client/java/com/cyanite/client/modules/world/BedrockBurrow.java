@@ -16,7 +16,7 @@ import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import com.cyanite.client.system.setting.StringSetting;
 import net.minecraft.network.chat.Component;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -702,7 +702,7 @@ public class BedrockBurrow extends Module {
             && hit.getBlockPos().equals(clickPos) && hit.getDirection() == clickFace;
         if (onFace && aim.error() < 4) {
             if (mc.gui.screen() == null) {
-                KeyMapping.click(KeyBindingHelper.getBoundKeyOf(mc.options.keyUse));
+                KeyMapping.click(KeyMappingHelper.getBoundKeyOf(mc.options.keyUse));
             } else if (mc.hitResult instanceof BlockHitResult hit
                 && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
                 // A menu's open, so right click isn't being handled: place it the way it would have.
@@ -795,7 +795,7 @@ public class BedrockBurrow extends Module {
         AbstractContainerMenu menu = mc.player.containerMenu;
         for (Slot s : menu.slots) {
             if (s.container == inventory && s.getContainerSlot() == slot) {
-                mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, into, ContainerInput.SWAP, mc.player);
+                mc.gameMode.handleContainerInput(menu.containerId, s.index, into, ContainerInput.SWAP, mc.player);
                 return into;
             }
         }

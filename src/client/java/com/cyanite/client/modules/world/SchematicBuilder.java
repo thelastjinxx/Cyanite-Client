@@ -3388,10 +3388,10 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         }
         if (from < 0 || to < 0) return false;
         int id = mc.player.containerMenu.containerId;
-        mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
-        mc.gameMode.handleInventoryMouseClick(id, to, 0, ContainerInput.PICKUP, mc.player);
+        mc.gameMode.handleContainerInput(id, from, 0, ContainerInput.PICKUP, mc.player);
+        mc.gameMode.handleContainerInput(id, to, 0, ContainerInput.PICKUP, mc.player);
         // More than the stack takes: what's left goes back where it came from.
-        if (!mc.player.containerMenu.getCarried().isEmpty()) mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
+        if (!mc.player.containerMenu.getCarried().isEmpty()) mc.gameMode.handleContainerInput(id, from, 0, ContainerInput.PICKUP, mc.player);
         return true;
     }
 
@@ -3429,11 +3429,11 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         if (fromSlot < 0 || toSlot < 0) return;
         int id = mc.player.containerMenu.containerId;
         int rest = inventory.getItem(from).getCount() - n;
-        mc.gameMode.handleInventoryMouseClick(id, fromSlot, 0, ContainerInput.PICKUP, mc.player);
+        mc.gameMode.handleContainerInput(id, fromSlot, 0, ContainerInput.PICKUP, mc.player);
         // Right clicks put one down each.
         int one = n <= rest ? toSlot : fromSlot;
-        for (int k = Math.min(n, rest); k > 0; k--) mc.gameMode.handleInventoryMouseClick(id, one, 1, ContainerInput.PICKUP, mc.player);
-        mc.gameMode.handleInventoryMouseClick(id, n <= rest ? fromSlot : toSlot, 0, ContainerInput.PICKUP, mc.player);
+        for (int k = Math.min(n, rest); k > 0; k--) mc.gameMode.handleContainerInput(id, one, 1, ContainerInput.PICKUP, mc.player);
+        mc.gameMode.handleContainerInput(id, n <= rest ? fromSlot : toSlot, 0, ContainerInput.PICKUP, mc.player);
     }
 
     private int freeSlots() {
@@ -4432,7 +4432,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         if (into < 0) into = 8;
         for (Slot slot : mc.player.containerMenu.slots) {
             if (slot.container == inventory && slot.getContainerSlot() == from) {
-                mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot.index, into, ContainerInput.SWAP, mc.player);
+                mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot.index, into, ContainerInput.SWAP, mc.player);
                 return into;
             }
         }

@@ -5,7 +5,7 @@ import com.cyanite.client.system.macro.Macro;
 import com.cyanite.client.system.setting.KeybindSetting;
 import com.cyanite.client.system.setting.Setting;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,7 @@ public final class Keys {
 
     /** Whether the key or mouse button bound to this mapping is physically held right now. */
     public static boolean isHeld(KeyMapping mapping) {
-        return isHeld(KeyBindingHelper.getBoundKeyOf(mapping));
+        return isHeld(KeyMappingHelper.getBoundKeyOf(mapping));
     }
 
     /** Whether a key or mouse button is physically held right now. */
@@ -65,7 +65,7 @@ public final class Keys {
     }
 
     private static boolean boundTo(KeyMapping mapping, int key) {
-        InputConstants.Key bound = KeyBindingHelper.getBoundKeyOf(mapping);
+        InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
         return bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() == key;
     }
 

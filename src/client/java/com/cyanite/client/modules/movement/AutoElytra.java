@@ -483,7 +483,7 @@ public class AutoElytra extends Module {
                 }
             }
             // The inventory menu numbers the main inventory 9-35 as the inventory does; a swap's button is the hotbar slot.
-            mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from, to, ContainerInput.SWAP, player);
+            mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, from, to, ContainerInput.SWAP, player);
             slot = to;
         }
         inventory.setSelectedSlot(slot);

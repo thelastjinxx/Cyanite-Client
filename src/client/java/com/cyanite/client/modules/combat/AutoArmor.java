@@ -76,12 +76,12 @@ public class AutoArmor extends Module {
         int armor = 5 + (3 - slot.getIndex());
 
         if (slotEmpty) {
-            mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.QUICK_MOVE, mc.player);
+            mc.gameMode.handleContainerInput(id, from, 0, ContainerInput.QUICK_MOVE, mc.player);
         } else {
             // Pick up the new piece, swap it into the armor slot, drop the old piece where the new one was.
-            mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
-            mc.gameMode.handleInventoryMouseClick(id, armor, 0, ContainerInput.PICKUP, mc.player);
-            mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
+            mc.gameMode.handleContainerInput(id, from, 0, ContainerInput.PICKUP, mc.player);
+            mc.gameMode.handleContainerInput(id, armor, 0, ContainerInput.PICKUP, mc.player);
+            mc.gameMode.handleContainerInput(id, from, 0, ContainerInput.PICKUP, mc.player);
         }
     }
 

@@ -38,7 +38,7 @@ public class ChestStealer extends Module {
 
         for (int i = 0; i < size; i++) {
             if (!menu.getSlot(i).hasItem()) continue;
-            mc.gameMode.handleInventoryMouseClick(menu.containerId, i, 0, ContainerInput.QUICK_MOVE, mc.player);
+            mc.gameMode.handleContainerInput(menu.containerId, i, 0, ContainerInput.QUICK_MOVE, mc.player);
             cooldown = delay.get().intValue();
             return;
         }

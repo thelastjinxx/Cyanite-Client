@@ -270,7 +270,7 @@ public final class AuctionBuyer {
                 price = bestPrice;
                 lastMenu = menu.containerId;
                 log("Clicking slot " + best.index + ": " + best.getItem().getCount() + "x for $" + money(bestPrice));
-                mc.gameMode.handleInventoryMouseClick(menu.containerId, best.index, 0, ContainerInput.PICKUP, mc.player);
+                mc.gameMode.handleContainerInput(menu.containerId, best.index, 0, ContainerInput.PICKUP, mc.player);
                 // No confirm screen: that click bought it. Nothing more gets clicked; just wait for it.
                 go(confirm ? Stage.CONFIRM : Stage.WAIT_ITEM);
             }
@@ -282,7 +282,7 @@ public final class AuctionBuyer {
                 if (confirm != null) {
                     logMenu(menu, "confirm");
                     log("Clicking confirm, slot " + confirm.index + ": " + confirm.getItem().getHoverName().getString());
-                    mc.gameMode.handleInventoryMouseClick(menu.containerId, confirm.index, 0, ContainerInput.PICKUP, mc.player);
+                    mc.gameMode.handleContainerInput(menu.containerId, confirm.index, 0, ContainerInput.PICKUP, mc.player);
                     go(Stage.WAIT_ITEM);
                 } else if (now - stageSince > 2500) {
                     // No button anywhere: the click may have bought it outright.
@@ -393,9 +393,9 @@ public final class AuctionBuyer {
             if (name.contains("confirm") || name.contains("purchase") || name.contains("buy") || name.equals("yes") || name.contains("accept")) {
                 return slot;
             }
-            if (green == null && (stack.is(Items.LIME_STAINED_GLASS_PANE) || stack.is(Items.GREEN_STAINED_GLASS_PANE)
-                || stack.is(Items.LIME_STAINED_GLASS) || stack.is(Items.LIME_CONCRETE) || stack.is(Items.LIME_WOOL)
-                || stack.is(Items.EMERALD_BLOCK) || stack.is(Items.LIME_DYE))) {
+            if (green == null && (stack.is(Items.STAINED_GLASS_PANE.lime()) || stack.is(Items.STAINED_GLASS_PANE.green())
+                || stack.is(Items.STAINED_GLASS.lime()) || stack.is(Items.CONCRETE.lime()) || stack.is(Items.WOOL.lime())
+                || stack.is(Items.EMERALD_BLOCK) || stack.is(Items.DYE.lime()))) {
                 green = slot;
             }
         }

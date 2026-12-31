@@ -77,7 +77,7 @@ public class HotbarRefill extends Module {
             }
             if (best < 0) continue;
             // One click: the full stack into the hotbar slot, the low one back where it came from.
-            mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, best, i, ContainerInput.SWAP, mc.player);
+            mc.gameMode.handleContainerInput(mc.player.inventoryMenu.containerId, best, i, ContainerInput.SWAP, mc.player);
             wait = delay.get().intValue();
             return;
         }

@@ -20,7 +20,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -353,7 +353,7 @@ public final class Imports {
     private static boolean taken(Module target, int key) {
         KeyMapping menu = CyaniteClientMod.clickGuiKey();
         if (menu != null) {
-            InputConstants.Key bound = KeyBindingHelper.getBoundKeyOf(menu);
+            InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(menu);
             if (bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() == key) return true;
         }
         for (Module module : Modules.getAll()) {

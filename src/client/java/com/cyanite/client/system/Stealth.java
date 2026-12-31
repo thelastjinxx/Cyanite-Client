@@ -5,7 +5,7 @@ import com.cyanite.client.mixin.ChatComponentAccessor;
 import com.cyanite.client.mixin.OptionsSubScreenAccessor;
 import com.cyanite.client.modules.misc.StealthMode;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -47,7 +47,7 @@ public final class Stealth {
     /** Menu key + I, from anywhere: in game, in a menu, on the title screen. */
     public static boolean isToggleKeys(int key) {
         if (CyaniteClientMod.clickGuiKey() == null) return false;
-        InputConstants.Key menu = KeyBindingHelper.getBoundKeyOf(CyaniteClientMod.clickGuiKey());
+        InputConstants.Key menu = KeyMappingHelper.getBoundKeyOf(CyaniteClientMod.clickGuiKey());
         if (menu.getType() != InputConstants.Type.KEYSYM || menu.getValue() == InputConstants.UNKNOWN.getValue()) return false;
         var window = Minecraft.getInstance().getWindow();
         return key == InputConstants.KEY_I && InputConstants.isKeyDown(window, menu.getValue())

@@ -1,5 +1,6 @@
 package com.cyanite.client.config;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.cyanite.client.modules.render.Waypoints;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.setting.BlockListSetting;

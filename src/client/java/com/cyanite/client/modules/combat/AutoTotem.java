@@ -108,7 +108,7 @@ public class AutoTotem extends Module {
             wait = human();
             return;
         }
-        mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ContainerInput.SWAP, mc.player);
+        mc.gameMode.handleContainerInput(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ContainerInput.SWAP, mc.player);
         cooldown = delay.get().intValue();
     }
 
@@ -159,7 +159,7 @@ public class AutoTotem extends Module {
                 // Something on the cursor: the offhand key does nothing then, so not till it's put down.
                 if (!mc.player.inventoryMenu.getCarried().isEmpty()) return;
                 // The offhand key over the totem: the swap a player does.
-                mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ContainerInput.SWAP, mc.player);
+                mc.gameMode.handleContainerInput(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ContainerInput.SWAP, mc.player);
                 step = Step.CLOSE;
                 wait = human();
             }

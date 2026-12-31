@@ -8,7 +8,7 @@ import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.Notify;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -655,7 +655,7 @@ public final class MacroRecorder {
     }
 
     private static boolean bound(KeyMapping mapping, int key) {
-        InputConstants.Key bound = KeyBindingHelper.getBoundKeyOf(mapping);
+        InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
         return bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() == key;
     }
 

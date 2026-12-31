@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.donut;
 
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import com.cyanite.client.system.BlockEntityLeaks;
 import com.cyanite.client.system.BlockEntityLeaks.Found;
 import com.cyanite.client.system.Category;

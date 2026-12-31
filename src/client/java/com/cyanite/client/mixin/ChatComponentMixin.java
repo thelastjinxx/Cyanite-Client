@@ -1,7 +1,7 @@
 package com.cyanite.client.mixin;
 
 import com.cyanite.client.modules.misc.MessageLogger;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;

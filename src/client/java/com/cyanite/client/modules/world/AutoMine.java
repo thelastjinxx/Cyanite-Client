@@ -1252,7 +1252,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             stop("Stopped", "Tool almost broken, and no spare");
             return true;
         }
-        mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, drillSlot, ContainerInput.SWAP, player);
+        mc.gameMode.handleContainerInput(player.containerMenu.containerId, menuSlot, drillSlot, ContainerInput.SWAP, player);
         Notify.send("Auto Mine", "Tool almost broken: swapped in a spare " + inventory.getItem(drillSlot).getHoverName().getString(), false, false, false);
         // Another tool might cut differently: check it again.
         watched = 0;
@@ -1328,7 +1328,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             dumpForRoom = false;
             return false;
         }
-        mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, 1, ContainerInput.THROW, player);
+        mc.gameMode.handleContainerInput(player.containerMenu.containerId, menuSlot, 1, ContainerInput.THROW, player);
         dumpNext = now + 120 + random.nextInt(180);
         return true;
     }
@@ -1564,7 +1564,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             } else {
                 // Whatever the off hand held lands where the bottles were: remember it, to put it back.
                 if (offhandWas < 0 && !player.getOffhandItem().isEmpty()) offhandWas = slot;
-                mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ContainerInput.SWAP, player);
+                mc.gameMode.handleContainerInput(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ContainerInput.SWAP, player);
                 repairNext = Math.max(repairNext, now + 150);
                 return true;
             }
@@ -1655,7 +1655,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         repairing = false;
         if (offhandWas >= 0) {
             int menuSlot = menuSlot(offhandWas);
-            if (menuSlot >= 0) mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ContainerInput.SWAP, player);
+            if (menuSlot >= 0) mc.gameMode.handleContainerInput(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ContainerInput.SWAP, player);
         }
         offhandWas = -1;
     }
@@ -1736,7 +1736,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         if (into < 0) into = drillSlot == 8 ? 7 : 8;
         int menuSlot = menuSlot(slot);
         if (menuSlot < 0) return -1;
-        mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, menuSlot, into, ContainerInput.SWAP, mc.player);
+        mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, menuSlot, into, ContainerInput.SWAP, mc.player);
         return into;
     }
 

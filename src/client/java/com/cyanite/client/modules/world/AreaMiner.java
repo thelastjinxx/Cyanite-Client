@@ -2218,7 +2218,7 @@ public class AreaMiner extends Module {
         }
         if (into < 0) return FILLER_NO_ROOM;
         if (player.containerMenu != player.inventoryMenu) return FILLER_MOVING;
-        mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from, into, ContainerInput.SWAP, player);
+        mc.gameMode.handleContainerInput(player.inventoryMenu.containerId, from, into, ContainerInput.SWAP, player);
         return FILLER_MOVING;
     }
 

@@ -1,6 +1,6 @@
 package com.cyanite.client.mixin.visuals;
 
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import org.spongepowered.asm.mixin.Mixin;

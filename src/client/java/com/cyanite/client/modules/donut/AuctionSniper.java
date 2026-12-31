@@ -462,7 +462,7 @@ public class AuctionSniper extends Module {
     /** Clicks a slot the way a left click does, leaving the menu looking as it did: the server says what's really there. */
     private void click(AbstractContainerMenu menu, int slot, Kind kind, long now) {
         ItemStack shown = menu.slots.get(slot).getItem().copy();
-        mc.gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
+        mc.gameMode.handleContainerInput(menu.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
         // The click picked it up here; until the server answers, it stays where it was, and nothing's on the cursor.
         menu.slots.get(slot).set(shown);
         menu.setCarried(ItemStack.EMPTY);

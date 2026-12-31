@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.misc;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.cyanite.client.mixin.MobInvoker;
 import com.cyanite.client.modules.combat.AntiBot;
 import com.cyanite.client.system.Category;

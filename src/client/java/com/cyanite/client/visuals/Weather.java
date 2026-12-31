@@ -2,7 +2,7 @@ package com.cyanite.client.visuals;
 
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.SliderSetting;
-import net.minecraft.client.renderer.state.WeatherRenderState;
+import net.minecraft.client.renderer.state.level.WeatherRenderState;
 
 /** Rain and snow: either one off, the splashes off, or all of it fainter. Only how it looks; the weather's the same. */
 public final class Weather {

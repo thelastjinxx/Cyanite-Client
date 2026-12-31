@@ -10,7 +10,7 @@ import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.Notify;
 import com.cyanite.client.system.Steer;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -663,7 +663,7 @@ public final class MacroRunner {
                     return false;
                 }
                 if (onBlock(pos) && aim.error() < 3) {
-                    KeyMapping.click(KeyBindingHelper.getBoundKeyOf(mc.options.keyUse));
+                    KeyMapping.click(KeyMappingHelper.getBoundKeyOf(mc.options.keyUse));
                     actedAt = stepTicks;
                     looking = false;
                     return false;
@@ -689,7 +689,7 @@ public final class MacroRunner {
                     return false;
                 }
                 if (aimedAt(placeTarget, pos) && aim.error() < 3) {
-                    KeyMapping.click(KeyBindingHelper.getBoundKeyOf(mc.options.keyUse));
+                    KeyMapping.click(KeyMappingHelper.getBoundKeyOf(mc.options.keyUse));
                     actedAt = stepTicks;
                     looking = false;
                     return false;
@@ -773,7 +773,7 @@ public final class MacroRunner {
     private boolean click(KeyMapping key, boolean screen) {
         if (actedAt < 0) {
             if (screen) return false;
-            KeyMapping.click(KeyBindingHelper.getBoundKeyOf(key));
+            KeyMapping.click(KeyMappingHelper.getBoundKeyOf(key));
             actedAt = stepTicks;
             return false;
         }
@@ -794,7 +794,7 @@ public final class MacroRunner {
             fail("This menu has no slot " + slot + " (it has " + menu.slots.size() + ")");
             return false;
         }
-        mc.gameMode.handleInventoryMouseClick(menu.containerId, slot, button, type, player);
+        mc.gameMode.handleContainerInput(menu.containerId, slot, button, type, player);
         actedAt = stepTicks;
         return false;
     }

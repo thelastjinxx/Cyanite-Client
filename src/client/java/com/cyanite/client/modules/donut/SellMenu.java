@@ -169,7 +169,7 @@ public final class SellMenu {
                 ItemStack stack = from.getItem();
                 Item item = stack.getItem();
                 int n = stack.getCount();
-                mc.gameMode.handleInventoryMouseClick(menu.containerId, from.index, 0, ContainerInput.QUICK_MOVE, mc.player);
+                mc.gameMode.handleContainerInput(menu.containerId, from.index, 0, ContainerInput.QUICK_MOVE, mc.player);
                 left.merge(item, -n, Integer::sum);
                 offered.merge(item, n, Integer::sum);
                 log("Shift-clicked slot " + from.index + ": " + n + " " + AuctionBuyer.name(item));
@@ -188,7 +188,7 @@ public final class SellMenu {
                 Slot button = sellButton(menu);
                 if (button != null) {
                     log("Clicking the sell button, slot " + button.index);
-                    mc.gameMode.handleInventoryMouseClick(menu.containerId, button.index, 0, ContainerInput.PICKUP, mc.player);
+                    mc.gameMode.handleContainerInput(menu.containerId, button.index, 0, ContainerInput.PICKUP, mc.player);
                 } else {
                     log("No sell button: closing the menu, which sells it");
                     mc.player.closeContainer();
@@ -296,7 +296,7 @@ public final class SellMenu {
     }
 
     private static boolean green(ItemStack stack) {
-        return stack.is(Items.LIME_STAINED_GLASS_PANE) || stack.is(Items.GREEN_STAINED_GLASS_PANE);
+        return stack.is(Items.STAINED_GLASS_PANE.lime()) || stack.is(Items.STAINED_GLASS_PANE.green());
     }
 
     private int count(Item wanted) {
