@@ -71,12 +71,6 @@ public class MonkeyRenderer extends MobRenderer<Wolf, MonkeyRenderer.State, Monk
         if (state.isBaby) poseStack.scale(BABY, BABY, BABY);
     }
 
-    // Its tail and head reach past the wolf's box; don't cull it while some of it is still on screen.
-    @Override
-    protected AABB getBoundingBoxForCulling(Wolf wolf) {
-        return super.getBoundingBoxForCulling(wolf).inflate(0.5);
-    }
-
     private static float approach(float value, float target, float step) {
         return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
     }

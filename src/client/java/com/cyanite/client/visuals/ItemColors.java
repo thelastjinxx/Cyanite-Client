@@ -82,13 +82,18 @@ public final class ItemColors {
         if (any) state.appendModelIdentityElement(tint);
     }
 
+    private static BakedQuad.MaterialInfo retinted(BakedQuad.MaterialInfo m) {
+        return new BakedQuad.MaterialInfo(m.sprite(), m.layer(), m.itemRenderType(), m.itemGlintRenderType(),
+            m.itemGlintSpecialRenderType(), SLOT, m.shadeDirectionOverride(), m.lightEmission());
+    }
+
     private static BakedQuad retinted(BakedQuad quad) {
         BakedQuad copy = RETINTED.get(quad);
         if (copy == null) {
             if (RETINTED.size() > 60_000) RETINTED.clear();
             copy = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
                 quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
-                SLOT, quad.direction(), quad.sprite(), quad.shade(), quad.materialInfo().lightEmission());
+                quad.direction(), retinted(quad.materialInfo()));
             RETINTED.put(quad, copy);
         }
         return copy;

@@ -179,6 +179,12 @@ public final class Crystals {
         }
 
         @Override
+        public VertexConsumer setUv3(float u, float v) {
+            out.setUv3(u, v);
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv1(int u, int v) {
             out.setUv1(u, v);
             return this;

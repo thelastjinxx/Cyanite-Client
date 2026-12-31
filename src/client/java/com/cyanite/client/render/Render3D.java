@@ -1,32 +1,27 @@
 package com.cyanite.client.render;
 
-import com.cyanite.client.mixin.GameRendererAccessor;
-import com.cyanite.client.mixin.RenderPipelinesAccessor;
-import com.cyanite.client.mixin.RenderTypeAccessor;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.network.chat.Component;
 import com.cyanite.client.system.Modules;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.DepthTestFunction;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3fc;
 
@@ -78,7 +73,7 @@ public final class Render3D {
     private static RenderType quads;
     private static RenderType light;
     private static RenderType lightDepth;
-    private static MultiBufferSource.BufferSource buffers;
+    private static final int FULL_BRIGHT = 0xF000F0;
 
     private final Vec3 camera;
     private final Vector3fc forward;
@@ -233,8 +228,8 @@ public final class Render3D {
         return (int) Math.round(alpha * k * k) << 24 | (color & 0xFFFFFF);
     }
 
-    /** Called from Fabric's END_MAIN world render event. */
-    public static void render(WorldRenderContext context) {
+    /** Called from Fabric's COLLECT_SUBMITS world render event. */
+    public static void render(LevelRenderContext context) {
         // A CameraShot's picture: no shapes, and modules mustn't be asked twice in a frame.
         if (CameraShot.taking()) return;
         Minecraft mc = Minecraft.getInstance();
@@ -257,72 +252,54 @@ public final class Render3D {
 
         double focal = Projection.pixelsPerBlock();
         if (focal <= 0) focal = mc.getWindow().getHeight() / (2 * Math.tan(Math.toRadians(mc.options.fov().get()) / 2));
-        frame.flush(context.matrices().last(), mc.getWindow().getHeight() / 1080f, focal);
+        frame.submit(context.submitNodeCollector(), context.poseStack(), mc.getWindow().getHeight() / 1080f, focal);
     }
 
-    private void flush(PoseStack.Pose pose, float pixelScale, double focal) {
+    /** Hands everything to the game to draw: faces, then the light, then the crisp edges, then text. */
+    private void submit(SubmitNodeCollector collector, PoseStack stack, float pixelScale, double focal) {
         this.pixelScale = pixelScale;
         this.focal = focal;
         setup();
 
-        // ESP is for spotting things far away, which is exactly where world fog would wash the lines out.
-        GpuBufferSlice worldFog = RenderSystem.getShaderFog();
-        FogRenderer fog = ((GameRendererAccessor) Minecraft.getInstance().gameRenderer).cyanite$fogRenderer();
-        RenderSystem.setShaderFog(fog.getBuffer(FogRenderer.FogMode.NONE));
-        try {
-            draw(pose, pixelScale);
-        } finally {
-            RenderSystem.setShaderFog(worldFog);
-        }
-    }
+        collector.order(0).submitCustomGeometry(stack, quads, (pose, out) -> {
+            for (Box b : boxes) {
+                if ((b.fill >>> 24) != 0 || (b.fillTop >>> 24) != 0) faces(out, pose, b.box, b.fill, b.fillTop);
+            }
+        });
 
-    private void draw(PoseStack.Pose pose, float pixelScale) {
-
-        VertexConsumer faces = buffers.getBuffer(quads);
-        for (Box b : boxes) {
-            if ((b.fill >>> 24) != 0 || (b.fillTop >>> 24) != 0) faces(faces, pose, b.box, b.fill, b.fillTop);
-        }
-        buffers.endBatch(quads);
-
-        // The light first, so the crisp edges sit on top of it.
         float strength = com.cyanite.client.visuals.Glow.strength();
         if (strength > 0) {
-            light(buffers.getBuffer(light), pose, true, strength);
-            buffers.endBatch(light);
-            light(buffers.getBuffer(lightDepth), pose, false, strength);
-            buffers.endBatch(lightDepth);
+            collector.order(1).submitCustomGeometry(stack, light, (pose, out) -> light(out, pose, true, strength));
+            collector.order(1).submitCustomGeometry(stack, lightDepth, (pose, out) -> light(out, pose, false, strength));
         }
 
-        VertexConsumer edges = buffers.getBuffer(lines);
         boolean cores = com.cyanite.client.visuals.Glow.cores();
-        for (Box b : boxes) {
-            if ((b.outline >>> 24) == 0) continue;
-            float width = b.width * pixelScale;
-            edges(b, (ax, ay, az, bx, by, bz) -> boxEdge(edges, pose, ax, ay, az, bx, by, bz, b.outline, width));
-            if (b.glow && cores && width >= 2) {
-                int core = whiter(b.outline);
-                edges(b, (ax, ay, az, bx, by, bz) -> boxEdge(edges, pose, ax, ay, az, bx, by, bz, core, width * CORE_WIDTH));
+        collector.order(2).submitCustomGeometry(stack, lines, (pose, out) -> {
+            for (Box b : boxes) {
+                if ((b.outline >>> 24) == 0) continue;
+                float width = b.width * pixelScale;
+                edges(b, (ax, ay, az, bx, by, bz) -> boxEdge(out, pose, ax, ay, az, bx, by, bz, b.outline, width));
+                if (b.glow && cores && width >= 2) {
+                    int core = whiter(b.outline);
+                    edges(b, (ax, ay, az, bx, by, bz) -> boxEdge(out, pose, ax, ay, az, bx, by, bz, core, width * CORE_WIDTH));
+                }
             }
-        }
-        for (Line l : segments) {
-            float width = l.width * pixelScale;
-            segment(edges, pose, l.from, l.to, l.color, l.colorTo, width);
-            if (l.glow && cores && width >= 2) segment(edges, pose, l.from, l.to, whiter(l.color), whiter(l.colorTo), width * CORE_WIDTH);
-        }
-        buffers.endBatch(lines);
+            for (Line l : segments) {
+                float width = l.width * pixelScale;
+                segment(out, pose, l.from, l.to, l.color, l.colorTo, width);
+                if (l.glow && cores && width >= 2) segment(out, pose, l.from, l.to, whiter(l.color), whiter(l.colorTo), width * CORE_WIDTH);
+            }
+        });
 
-        if (labels.isEmpty()) return;
-        Font font = Minecraft.getInstance().font;
-        Matrix4f m = new Matrix4f();
         for (Label l : labels) {
-            m.set(pose.pose())
-                .translate((float) (l.at.x - camera.x), (float) (l.at.y - camera.y), (float) (l.at.z - camera.z))
-                .rotate(l.facing)
-                .scale(l.size, -l.size, l.size);
-            font.drawInBatch(l.text, l.x, l.y, l.color, true, m, buffers,
-                l.seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, l.background, LightTexture.FULL_BRIGHT);
+            stack.pushPose();
+            stack.translate((float) (l.at.x - camera.x), (float) (l.at.y - camera.y), (float) (l.at.z - camera.z));
+            stack.rotate(l.facing);
+            stack.scale(l.size, -l.size, l.size);
+            collector.order(3).submitText(stack, l.x, l.y, Component.literal(l.text).getVisualOrderText(), true,
+                l.seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, FULL_BRIGHT, l.color, l.background, 0);
+            stack.popPose();
         }
-        buffers.endBatch();
     }
 
     /**
@@ -562,46 +539,44 @@ public final class Render3D {
     }
 
     private static void setup() {
-        if (buffers != null) return;
+        if (lines != null) return;
 
-        RenderPipeline linePipeline = RenderPipeline.builder(RenderPipelinesAccessor.cyanite$linesSnippet())
+        RenderPipeline linePipeline = RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("cyanite_client", "pipeline/esp_lines"))
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withCull(false)
             .build();
 
-        RenderPipeline quadPipeline = RenderPipeline.builder(RenderPipelinesAccessor.cyanite$filledSnippet())
+        RenderPipeline quadPipeline = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("cyanite_client", "pipeline/esp_quads"))
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withCull(false)
             .build();
 
         // Glow adds its light to what's already there, rather than covering it.
-        RenderPipeline lightPipeline = RenderPipeline.builder(RenderPipelinesAccessor.cyanite$filledSnippet())
+        RenderPipeline lightPipeline = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("cyanite_client", "pipeline/esp_light"))
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-            .withBlend(BlendFunction.LIGHTNING)
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withCull(false)
             .build();
 
-        RenderPipeline lightDepthPipeline = RenderPipeline.builder(RenderPipelinesAccessor.cyanite$filledSnippet())
+        RenderPipeline lightDepthPipeline = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("cyanite_client", "pipeline/world_light"))
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-            .withBlend(BlendFunction.LIGHTNING)
-            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-            .withDepthWrite(false)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+            .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
             .withCull(false)
             .build();
 
-        lines = RenderTypeAccessor.cyanite$create("cyanite_esp_lines", RenderSetup.builder(linePipeline).createRenderSetup());
-        quads = RenderTypeAccessor.cyanite$create("cyanite_esp_quads", RenderSetup.builder(quadPipeline).createRenderSetup());
-        light = RenderTypeAccessor.cyanite$create("cyanite_esp_light", RenderSetup.builder(lightPipeline).createRenderSetup());
-        lightDepth = RenderTypeAccessor.cyanite$create("cyanite_world_light", RenderSetup.builder(lightDepthPipeline).createRenderSetup());
-        buffers = MultiBufferSource.immediate(new ByteBufferBuilder(1 << 18));
+        quads = RenderType.create("cyanite_esp_quads", RenderSetup.builder(quadPipeline).createRenderSetup());
+        light = RenderType.create("cyanite_esp_light", RenderSetup.builder(lightPipeline).createRenderSetup());
+        lightDepth = RenderType.create("cyanite_world_light", RenderSetup.builder(lightDepthPipeline).createRenderSetup());
+        lines = RenderType.create("cyanite_esp_lines", RenderSetup.builder(linePipeline).createRenderSetup());
     }
 }

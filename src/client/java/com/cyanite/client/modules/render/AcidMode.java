@@ -18,7 +18,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
@@ -47,7 +46,7 @@ import java.util.stream.Stream;
  *
  * <p>Hooks: GameRendererMixin takes the FOV ({@link #fov}) and the sway ({@link #sway}) from here and
  * calls {@link #afterWorld} once the world's drawn (the picture is {@link AcidRenderer});
- * ItemRendererMixin ({@link #drawRainbowItem}), GuiRendererMixin ({@link #guiItemColor}) and
+ * ItemRendererMixin (drawRainbowItem), GuiRendererMixin ({@link #guiItemColor}) and
  * GuiHotbarMixin ({@link #hotbarColor}) colour the items and hotbar; Theme ({@link #accent}) and
  * ModuleList ({@link #hudColor}) the client's own look; Hud saves the Subway Surfers element as it
  * was before this switched it on ({@link #switchedOn}).
@@ -101,7 +100,7 @@ public class AcidMode extends Module {
     private Path songPath;
     private boolean told;
 
-    /** Item draws that went through {@link #drawRainbowItem}, for tests (Sodium has its own item path to get past). */
+    /** Item draws that went through drawRainbowItem, for tests (Sodium has its own item path to get past). */
     private static int itemsDrawn;
 
     /** The Subway Surfers element while this has switched it on (and so switches it off again). */
@@ -242,42 +241,12 @@ public class AcidMode extends Module {
 
     // ---- Items
 
-    /** Whether items in the world are drawn in the rainbow ({@link #drawRainbowItem}). */
+    /** Whether items in the world are drawn in the rainbow (drawRainbowItem). */
     public static boolean rainbowItems() {
         AcidMode a = get();
         return a != null && a.items.get() && a.strength() > 0;
     }
 
-    /**
-     * Draws an item's quads as the game would, but with a rainbow running across it: each corner
-     * takes its hue from where it sits on the item, so it shimmers as the hues move, and items
-     * side by side differ. Tinted parts (leather, potions) keep their own colour under it.
-     */
-    public static void drawRainbowItem(PoseStack poseStack, VertexConsumer consumer, List<BakedQuad> quads, int[] tints, int light, int overlay) {
-        AcidMode a = get();
-        itemsDrawn++;
-        float amount = (float) a.strength();
-        PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix = pose.pose();
-        double base = a.turns() + (matrix.m30() + matrix.m31() * 0.7 + matrix.m32()) * 0.08;
-        Vector3f position = new Vector3f();
-        Vector3f normal = new Vector3f();
-        for (BakedQuad quad : quads) {
-            int tint = quad.materialInfo().isTinted() && quad.materialInfo().tintIndex() < tints.length ? tints[quad.materialInfo().tintIndex()] : -1;
-            pose.transformNormal(quad.direction().getUnitVec3f(), normal);
-            int lightCoords = LightTexture.lightCoordsWithEmission(light, quad.materialInfo().lightEmission());
-            for (int i = 0; i < 4; i++) {
-                Vector3fc corner = quad.position(i);
-                // A short stretch of the wheel across the item: opposite hues at the corners would blend to grey.
-                int rainbow = 0xFF000000 | hueColor(base + (corner.x() + corner.y()) * 0.18, 0.7f);
-                int color = ARGB.multiply(tint, ARGB.srgbLerp(amount, -1, rainbow));
-                matrix.transformPosition(corner, position);
-                long uv = quad.packedUV(i);
-                consumer.addVertex(position.x(), position.y(), position.z(), color, UVPair.unpackU(uv), UVPair.unpackV(uv),
-                    overlay, lightCoords, normal.x(), normal.y(), normal.z());
-            }
-        }
-    }
 
     public static int itemsDrawn() {
         return itemsDrawn;

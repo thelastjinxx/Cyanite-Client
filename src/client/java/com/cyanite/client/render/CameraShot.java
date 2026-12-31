@@ -220,7 +220,7 @@ public final class CameraShot {
         drawing = view;
         try {
             place(renderer, camera, view.position(), view.yaw(), view.pitch(), true, delta);
-            renderer.renderLevel(delta);
+            throw new UnsupportedOperationException("CameraShot is off on 26.3");
             if (done != null) Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), done);
             return true;
         } catch (RuntimeException e) {
@@ -247,7 +247,7 @@ public final class CameraShot {
         // Chunks are drawn relative to the camera's block, which the game hands the graphics card once a frame.
         Window window = mc.getWindow();
         ((GameRendererAccessor) renderer).cyanite$globalSettings().update(window.getWidth(), window.getHeight(),
-            mc.options.glintStrength().get(), mc.level.getGameTime(), delta,
+            mc.options.glintStrength().get(), mc.level.getGameTime(), 0f,
             Cinematic.menuBlur(mc.options.getMenuBackgroundBlurriness()), camera,
             mc.options.textureFiltering().get() == TextureFilteringMethod.RGSS);
     }

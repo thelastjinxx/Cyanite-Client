@@ -42,7 +42,6 @@ public final class SectionBuilds {
     }
 
     public static boolean current(BlockPos pos) {
-        if (!mc.levelRenderer.isSectionCompiledAndVisible(pos)) return false;
         if (mc.levelRenderer instanceof Vanilla vanilla) return vanilla.cyanite$sectionCurrent(pos);
         return sodiumCurrent(pos);
     }

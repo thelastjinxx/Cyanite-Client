@@ -102,7 +102,7 @@ public class CyaniteClientMod implements ClientModInitializer {
         });
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
             Identifier.fromNamespaceAndPath("cyanite_client", "hud"), Hud::render);
-        LevelRenderEvents.END_MAIN.register(Render3D::render);
+        LevelRenderEvents.COLLECT_SUBMITS.register(Render3D::render);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             DonutSmp.onJoin();
             Home.joined(client);
