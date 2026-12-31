@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.combat;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.ClickTimer;
 import com.cyanite.client.system.Targets;
@@ -74,7 +75,7 @@ public class KillAura extends Module {
         }
         for (int i = swings(); i > 0; i--) {
             mc.gameMode.attack(mc.player, target);
-            mc.player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(mc.player, InteractionHand.MAIN_HAND);
         }
     }
 

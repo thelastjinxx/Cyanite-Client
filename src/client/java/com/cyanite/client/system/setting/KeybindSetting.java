@@ -22,7 +22,7 @@ public class KeybindSetting extends Setting<Integer> {
 
     public String display() {
         if (value == NONE) return "None";
-        return InputConstants.Type.KEYSYM.getOrCreate(value).getDisplayName().getString();
+        return InputConstants.Type.KEYBOARD.getOrCreate(value).getDisplayName().getString();
     }
 
     @Override

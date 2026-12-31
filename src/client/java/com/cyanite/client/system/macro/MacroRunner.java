@@ -714,7 +714,7 @@ public final class MacroRunner {
                 return stepTicks - actedAt >= 2;
             }
             case DROP -> {
-                player.drop(!step.text("amount").equals("One"));
+                mc.gameMode.dropItem(player, !step.text("amount").equals("One"));
                 return true;
             }
             case OPEN_INVENTORY -> {

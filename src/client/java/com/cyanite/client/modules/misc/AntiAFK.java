@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.misc;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.setting.BoolSetting;
@@ -26,7 +27,7 @@ public class AntiAFK extends Module {
         ticks = 0;
 
         if (jump.get() && mc.player.onGround()) mc.player.jumpFromGround();
-        if (swing.get()) mc.player.swing(InteractionHand.MAIN_HAND);
+        if (swing.get()) Swing.hand(mc.player, InteractionHand.MAIN_HAND);
         if (rotate.get()) mc.player.setYRot(mc.player.getYRot() + (float) ThreadLocalRandom.current().nextDouble(-25, 25));
     }
 }

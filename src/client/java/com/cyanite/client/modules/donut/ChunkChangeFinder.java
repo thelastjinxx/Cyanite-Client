@@ -474,7 +474,7 @@ public class ChunkChangeFinder extends Module {
         try {
             results.add(compare(job));
         } catch (RuntimeException e) {
-            LOGGER.error("{} threw comparing chunk {}", name, new ChunkPos(job.key()), e);
+            LOGGER.error("{} threw comparing chunk {}", name, ChunkPos.unpack(job.key()), e);
         }
     }
 

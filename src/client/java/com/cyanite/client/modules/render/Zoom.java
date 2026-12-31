@@ -105,7 +105,7 @@ public class Zoom extends Module {
         lastFrame = now;
 
         boolean down = isEnabled() && mc.gui.screen() == null && mc.player != null && key.isBound()
-            && InputConstants.isKeyDown(mc.getWindow(), key.get());
+            && InputConstants.isKeyDown(key.get());
         if (down && !held) {
             held = true;
             if (!remember.get() || wanted < 1) wanted = level.get();

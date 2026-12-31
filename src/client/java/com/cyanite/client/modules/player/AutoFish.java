@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.player;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.mixin.FishingHookAccessor;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
@@ -60,6 +61,6 @@ public class AutoFish extends Module {
 
     private void use() {
         mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        Swing.hand(mc.player, InteractionHand.MAIN_HAND);
     }
 }

@@ -91,7 +91,7 @@ public class ClientPacketListenerMixin {
     // Chunk Finder: sounds from below Y 0 (chests, furnaces, villagers, farm animals).
     @Inject(method = "handleSoundEvent", at = @At("TAIL"))
     private void cyanite$chunkFinderSound(ClientboundSoundPacket packet, CallbackInfo ci) {
-        ChunkFinder.onSound(packet.getSound(), packet.getX(), packet.getY(), packet.getZ());
+        ChunkFinder.onSound(packet.getSound(), packet.x(), packet.getY(), packet.z());
     }
 
     @Inject(method = "handleBlockUpdate", at = @At("TAIL"))
@@ -129,9 +129,9 @@ public class ClientPacketListenerMixin {
     @Inject(method = "handleLevelChunkWithLight", at = @At("HEAD"))
     private void cyanite$chunkFinderChunk(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
         if (!Minecraft.getInstance().isSameThread()) return;
-        HiddenPlayerFinder.onChunk(packet.getX(), packet.getZ());
+        HiddenPlayerFinder.onChunk(packet.x(), packet.z());
         if (!ChunkFinder.listening()) return;
-        packet.getChunkData().getBlockEntitiesTagsConsumer(packet.getX(), packet.getZ())
+        packet.chunkData().getBlockEntitiesTagsConsumer(packet.x(), packet.z())
             .accept((pos, type, tag) -> ChunkFinder.onChunkBlockEntity(pos, type));
     }
 
@@ -210,7 +210,7 @@ public class ClientPacketListenerMixin {
     // Sound ESP: sounds, and the events that make them, from under the ground. TAIL only runs on the game thread.
     @Inject(method = "handleSoundEvent", at = @At("TAIL"))
     private void cyanite$soundEsp(ClientboundSoundPacket packet, CallbackInfo ci) {
-        SoundEsp.onSound(packet.getSound(), packet.getSource(), packet.getX(), packet.getY(), packet.getZ());
+        SoundEsp.onSound(packet.getSound(), packet.getSource(), packet.x(), packet.getY(), packet.z());
     }
 
     @Inject(method = "handleSoundEntityEvent", at = @At("TAIL"))

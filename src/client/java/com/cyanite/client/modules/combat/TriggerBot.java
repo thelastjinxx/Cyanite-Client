@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.combat;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.setting.BoolSetting;
@@ -39,7 +40,7 @@ public class TriggerBot extends Module {
         if (mc.player.getAttackStrengthScale(0.5f) < charge.get()) return;
 
         mc.gameMode.attack(mc.player, target);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        Swing.hand(mc.player, InteractionHand.MAIN_HAND);
     }
 
     private boolean isTarget(LivingEntity entity) {

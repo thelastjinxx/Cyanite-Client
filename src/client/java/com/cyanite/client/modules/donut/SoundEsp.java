@@ -147,7 +147,7 @@ public class SoundEsp extends Module {
         event(Kind.PLAYERS, "Bone meal", false, LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH);
         event(Kind.PLAYERS, "Firework", false, LevelEvent.SOUND_FIREWORK_SHOOT);
         event(Kind.PLAYERS, "Potion", false, LevelEvent.PARTICLES_SPELL_POTION_SPLASH, LevelEvent.PARTICLES_INSTANT_POTION_SPLASH);
-        event(Kind.PLAYERS, "Copper waxing", false, LevelEvent.PARTICLES_AND_SOUND_WAX_ON, LevelEvent.PARTICLES_WAX_OFF, LevelEvent.PARTICLES_SCRAPE);
+        event(Kind.PLAYERS, "Copper waxing", false, LevelEvent.PARTICLES_WAX_ON, LevelEvent.PARTICLES_WAX_OFF, LevelEvent.PARTICLES_SCRAPE);
         event(Kind.PLAYERS, "Brushing", false, LevelEvent.PARTICLES_AND_SOUND_BRUSH_BLOCK_COMPLETE);
         event(Kind.PLAYERS, "Mace smash", false, LevelEvent.PARTICLES_SMASH_ATTACK);
         event(Kind.PLAYERS, "Eye of ender", false, LevelEvent.PARTICLES_EYE_OF_ENDER_DEATH);

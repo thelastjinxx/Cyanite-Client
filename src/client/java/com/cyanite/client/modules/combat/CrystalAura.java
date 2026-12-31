@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.combat;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.mixin.LocalPlayerAccessor;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
@@ -109,7 +110,7 @@ public class CrystalAura extends Module {
             if (rotate.get()) look(box.getCenter());
             if (!onIt || wait > 0) return;
             mc.gameMode.attack(mc.player, crystal);
-            mc.player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(mc.player, InteractionHand.MAIN_HAND);
             wait = delay.get().intValue();
             return;
         }
@@ -133,7 +134,7 @@ public class CrystalAura extends Module {
         if (hit == null || wait > 0) return;
         if (slot >= 0) mc.player.getInventory().setSelectedSlot(slot);
         mc.gameMode.useItemOn(mc.player, hand, hit);
-        mc.player.swing(hand);
+        Swing.hand(mc.player, hand);
         wait = delay.get().intValue();
     }
 

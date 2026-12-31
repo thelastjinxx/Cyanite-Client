@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.misc;
 
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.Theme;
 import com.cyanite.client.system.Category;
@@ -162,7 +163,7 @@ public class Clips extends Module {
         if (now - lastCapture < 1_000_000_000L / FPS - 2_000_000L) return;
         RenderTarget target = mc.gameRenderer.mainRenderTarget();
         GpuTexture texture = target.getColorTexture();
-        if (texture == null || texture.getFormat().pixelSize() != 4) return;
+        if (texture == null || texture.getFormat().blockSize() != 4) return;
         int w = target.width;
         int h = target.height;
         if (w <= 0 || h <= 0) return;
@@ -225,7 +226,7 @@ public class Clips extends Module {
         if (s != session || s.dead()) return;
         ByteBuffer frame = s.spare.poll();
         if (frame == null || frame.capacity() != size) frame = ByteBuffer.allocateDirect(size);
-        try (GpuBuffer.MappedView view = commands.mapBuffer(slot.buffer, true, false)) {
+        try (GpuBufferSlice.MappedView view = slot.buffer.map(true, false)) {
             frame.clear();
             frame.put(0, view.data(), 0, size);
         }
@@ -442,7 +443,7 @@ public class Clips extends Module {
             Component link = Component.literal("  Open clips folder").withStyle(st -> st
                 .withColor(Theme.accent() & 0xFFFFFF).withUnderlined(true).withClickEvent(new ClickEvent.OpenFile(folder)));
             Stealth.wrote(link);
-            mc.gui.hud.getChat().addMessage(link);
+            mc.gui.hud.getChat().addClientSystemMessage(link);
         });
     }
 

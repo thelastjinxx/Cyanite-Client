@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.world;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.modules.world.area.AreaPlan;
 import com.cyanite.client.modules.world.area.Paths;
 import com.cyanite.client.modules.world.area.Region;
@@ -564,7 +565,7 @@ public class BedrockBurrow extends Module {
         // With a menu open the game won't hold attack for us, so dig the way it would have.
         if (attacking && mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit
             && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
         }
     }
 
@@ -706,7 +707,7 @@ public class BedrockBurrow extends Module {
             } else if (mc.hitResult instanceof BlockHitResult hit
                 && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
                 // A menu's open, so right click isn't being handled: place it the way it would have.
-                player.swing(InteractionHand.MAIN_HAND);
+                Swing.hand(player, InteractionHand.MAIN_HAND);
             }
             clickedAt = ticks;
         }

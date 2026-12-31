@@ -354,7 +354,7 @@ public final class Imports {
         KeyMapping menu = CyaniteClientMod.clickGuiKey();
         if (menu != null) {
             InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(menu);
-            if (bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() == key) return true;
+            if (bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() == key) return true;
         }
         for (Module module : Modules.getAll()) {
             if (module == target) continue;

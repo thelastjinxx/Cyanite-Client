@@ -211,7 +211,7 @@ public class ChestIndex extends Module {
             add(merged, stack, false);
             ItemContainerContents inside = stack.get(DataComponents.CONTAINER);
             if (shulkers.get() && inside != null) {
-                for (ItemStack in : inside.nonEmptyItems()) add(merged, in, true);
+                for (ItemStack in : inside.nonEmptyItemCopyStream().toList()) add(merged, in, true);
             }
         }
         return new ArrayList<>(merged.values());

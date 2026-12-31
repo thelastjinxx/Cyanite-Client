@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.combat;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.mixin.LocalPlayerAccessor;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
@@ -70,7 +71,7 @@ abstract class ThrowAtFeet extends Module {
         Targets.turnTo(mc.player.getYRot(), 90);
         if (((LocalPlayerAccessor) mc.player).cyanite$getSentPitch() < 80) return;
         mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        Swing.hand(mc.player, InteractionHand.MAIN_HAND);
         wait = afterThrow();
     }
 

@@ -104,8 +104,9 @@ public final class XaeroImport {
             // "~" is a waypoint without a height.
             int y = f[4].strip().equals("~") ? 64 : Integer.parseInt(f[4].strip());
             int z = Integer.parseInt(f[5].strip());
-            ChatFormatting format = ChatFormatting.getById(Integer.parseInt(f[6].strip()));
-            Integer rgb = format == null ? null : format.getColor();
+            int id = Integer.parseInt(f[6].strip());
+
+            Integer rgb = id < 0 || id > 15 ? null : net.minecraft.network.chat.TextColor.fromLegacyFormat(ChatFormatting.values()[id]).getValue();
             int color = rgb == null ? Waypoints.PALETTE[0] : rgb;
             boolean hidden = Boolean.parseBoolean(f[7].strip());
             return new Waypoints.Waypoint(name.isEmpty() ? f[2].strip() : name, x, y, z, dimension, color, hidden);

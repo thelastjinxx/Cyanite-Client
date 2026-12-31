@@ -369,7 +369,7 @@ public final class MeteorImport {
             // Newer Meteor: the key's name, like "key.keyboard.r".
             try {
                 InputConstants.Key key = InputConstants.getKey(bind.getStringOr("key", ""));
-                return key.getType() == InputConstants.Type.KEYSYM && key.getValue() >= 0 ? key.getValue() : KeybindSetting.NONE;
+                return key.getType() == InputConstants.Type.KEYBOARD && key.getValue() >= 0 ? key.getValue() : KeybindSetting.NONE;
             } catch (RuntimeException e) {
                 return KeybindSetting.NONE;
             }

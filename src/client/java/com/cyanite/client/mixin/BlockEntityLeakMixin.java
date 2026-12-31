@@ -24,7 +24,7 @@ public class BlockEntityLeakMixin {
     // The chunk's list of block entities, against what the client kept of it.
     @Inject(method = "handleLevelChunkWithLight", at = @At("TAIL"))
     private void cyanite$leaksChunk(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
-        BlockEntityLeaks.onChunk(packet.getX(), packet.getZ(), packet.getChunkData());
+        BlockEntityLeaks.onChunk(packet.x(), packet.z(), packet.chunkData());
     }
 
     @Inject(method = "handleBlockEntityData", at = @At("TAIL"))

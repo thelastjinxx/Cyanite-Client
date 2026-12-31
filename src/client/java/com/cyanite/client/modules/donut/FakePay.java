@@ -207,7 +207,7 @@ public class FakePay extends Module {
         Component line = Component.literal("You paid " + t.payee + " ").withColor(0xFFFFFF)
             .append(Component.literal("$").withColor(DOLLAR))
             .append(Component.literal(" " + BountyBalance.compact(t.amount)).withColor(0xFFFFFF));
-        mc.gui.hud.getChat().addMessage(line);
+        mc.gui.hud.getChat().addClientSystemMessage(line);
         mc.gui.hud.setOverlayMessage(line, false);
     }
 

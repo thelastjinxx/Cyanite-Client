@@ -7,7 +7,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLVideo;
 
 /** Gets your attention: a chat line always, plus whichever of toast, sound and taskbar flash the caller wants. */
 public final class Notify {
@@ -32,12 +32,12 @@ public final class Notify {
             .append(Component.literal(title + ": ").withColor(0xFFFFFF))
             .append(Component.literal(body).withColor(0xB8C0CC));
         Stealth.wrote(line);
-        mc.gui.hud.getChat().addMessage(line);
+        mc.gui.hud.getChat().addClientSystemMessage(line);
 
         if (toast) SystemToast.addOrUpdate(mc.gui.toastManager(), TOAST, Component.literal(title), Component.literal(body));
         if (sound) ding(mc);
         // Blinks the game's taskbar button until you click back in, for when you've tabbed out.
-        if (flash && !mc.isWindowActive()) GLFW.glfwRequestWindowAttention(mc.getWindow().handle());
+        if (flash && !mc.isWindowActive()) SDLVideo.SDL_FlashWindow(mc.getWindow().handle(), SDLVideo.SDL_FLASH_UNTIL_FOCUSED);
     }
 
     /**

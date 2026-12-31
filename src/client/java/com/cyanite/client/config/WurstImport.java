@@ -176,7 +176,7 @@ public final class WurstImport {
             int key;
             try {
                 InputConstants.Key k = InputConstants.getKey(e.getKey());
-                if (k.getType() != InputConstants.Type.KEYSYM || k.getValue() < 0) continue;
+                if (k.getType() != InputConstants.Type.KEYBOARD || k.getValue() < 0) continue;
                 key = k.getValue();
             } catch (RuntimeException ex) {
                 continue;

@@ -52,7 +52,7 @@ public final class Macro {
     }
 
     public static String keyName(int key) {
-        return InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
+        return InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
     }
 
     public String repeatName() {

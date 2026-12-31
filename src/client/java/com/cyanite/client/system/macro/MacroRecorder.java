@@ -615,7 +615,7 @@ public final class MacroRecorder {
         }
         if (!keyBlock(key)) return;
         MacroStep step = new MacroStep(MacroStep.Type.KEY_DOWN);
-        step.set("key", MacroStep.keyName(InputConstants.Type.KEYSYM.getOrCreate(key)));
+        step.set("key", MacroStep.keyName(InputConstants.Type.KEYBOARD.getOrCreate(key)));
         long t = now();
         add(step, t);
         if (macro != null) held.put(key, new Held(step, t));
@@ -656,7 +656,7 @@ public final class MacroRecorder {
 
     private static boolean bound(KeyMapping mapping, int key) {
         InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
-        return bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() == key;
+        return bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() == key;
     }
 
     /** A module's keybind switched it. */

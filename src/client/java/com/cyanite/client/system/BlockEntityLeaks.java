@@ -177,7 +177,7 @@ public final class BlockEntityLeaks {
         if (old != null) {
             for (Found f : old.values()) if (f.hidden) leaks--;
         }
-        data.getBlockEntitiesTagsConsumer(x, z).accept((pos, type, tag) -> {
+        data.forEachBlockEntityTag(x, z, (pos, type, tag) -> {
             if (type == null) return;
             // What it did, when that's how it first gave itself away, says more than "named in the chunk".
             Found was = old == null ? null : old.get(pos.asLong());

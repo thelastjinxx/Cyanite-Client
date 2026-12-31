@@ -37,7 +37,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
@@ -102,7 +102,7 @@ public class CyaniteClientMod implements ClientModInitializer {
         });
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
             Identifier.fromNamespaceAndPath("cyanite_client", "hud"), Hud::render);
-        WorldRenderEvents.END_MAIN.register(Render3D::render);
+        LevelRenderEvents.END_MAIN.register(Render3D::render);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             DonutSmp.onJoin();
             Home.joined(client);
@@ -143,9 +143,9 @@ public class CyaniteClientMod implements ClientModInitializer {
             AntiVanish.onChat(message.getString());
         });
 
-        clickGuiKey = KeyMappingHelper.registerKeyBinding(new KeyMapping(
+        clickGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.cyanite_client.click_gui",
-            InputConstants.Type.KEYSYM,
+            InputConstants.Type.KEYBOARD,
             InputConstants.KEY_INSERT,
             KeyMapping.Category.MISC
         ));

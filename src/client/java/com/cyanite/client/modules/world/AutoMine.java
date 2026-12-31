@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.world;
 
+import com.cyanite.client.system.Swing;
 import net.minecraft.world.entity.EntityTypes;
 import com.cyanite.client.modules.combat.AntiBot;
 import com.cyanite.client.modules.donut.AuctionBuyer;
@@ -33,7 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -610,7 +611,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         // With a menu open the game won't hold attack for us, so mine the way it would have.
         if (mc.gui.screen() != null && wantsToMine() && mc.hitResult instanceof BlockHitResult hit
             && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
-            player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            Swing.hand(player, net.minecraft.world.InteractionHand.MAIN_HAND);
         }
     }
 
@@ -1139,7 +1140,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         }
         if (inReach && mc.crosshairPickEntity == mob && player.getAttackStrengthScale(0.5f) >= 0.95f) {
             mc.gameMode.attack(player, mob);
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
         }
         return true;
     }
@@ -1151,7 +1152,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         double bestDistance = range;
         for (Entity entity : mc.level.getEntities(player, player.getBoundingBox().inflate(range),
             e -> e instanceof Enemy && e instanceof LivingEntity living && living.isAlive())) {
-            if (ignoredMobs.contains(entity.getId()) || entity instanceof EnderMan man && !man.isCreepy()) continue;
+            if (ignoredMobs.contains(entity.getId()) || entity instanceof Enderman man && !man.isCreepy()) continue;
             double distance = entity.distanceTo(player);
             if (distance > bestDistance || !player.hasLineOfSight(entity)) continue;
             best = entity;
@@ -1404,7 +1405,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
             && hit.getBlockPos().equals(face.getBlockPos()) && hit.getDirection() == face.getDirection()
             && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
         }
         return true;
     }
@@ -1480,7 +1481,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         if (bridgeAim == 2 && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
             && hit.getBlockPos().equals(edge) && hit.getDirection() == axis
             && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
             bridged++;
             bridgePlaced = now;
         }
@@ -1579,7 +1580,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         }
         if (now < repairNext || aim.error() > 6) return true;
         if (mc.gameMode.useItem(player, InteractionHand.OFF_HAND).consumesAction()) {
-            player.swing(InteractionHand.OFF_HAND);
+            Swing.hand(player, InteractionHand.OFF_HAND);
             idleThrows++;
         }
         repairNext = now + 200 + random.nextInt(120);
@@ -2002,7 +2003,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             if (player.getY() >= climbFrom + 1 && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 && hit.getBlockPos().equals(floor) && hit.getDirection() == Direction.UP
                 && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-                player.swing(InteractionHand.MAIN_HAND);
+                Swing.hand(player, InteractionHand.MAIN_HAND);
             }
         }
         return true;

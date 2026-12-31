@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
@@ -407,7 +407,7 @@ public class SusChunkFinder extends Module {
      * open or shut them.
      */
     private Boolean eyeblossomsOpen(int x, int z) {
-        long time = Math.floorMod(mc.level.getDayTime(), 24000L);
+        long time = Math.floorMod(mc.level.getOverworldClockTime(), 24000L);
         long since = time >= EYEBLOSSOMS_OPEN && time < EYEBLOSSOMS_SHUT ? time - EYEBLOSSOMS_OPEN : Math.floorMod(time - EYEBLOSSOMS_SHUT, 24000L);
         if (since < EYEBLOSSOMS_SETTLE) return null;
         TriState open = mc.level.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, new BlockPos(x, mc.level.getSeaLevel(), z));
@@ -459,7 +459,7 @@ public class SusChunkFinder extends Module {
             tip = s;
             length++;
         }
-        return length >= GROWN_LENGTH || tip.getValue(PointedDripstoneBlock.THICKNESS) == DripstoneThickness.TIP_MERGE;
+        return length >= GROWN_LENGTH || tip.getValue(PointedDripstoneBlock.THICKNESS) == SpeleothemThickness.TIP_MERGE;
     }
 
     private static boolean hanging(BlockState state) {

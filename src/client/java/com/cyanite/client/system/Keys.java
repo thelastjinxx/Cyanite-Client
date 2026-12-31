@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +28,8 @@ public final class Keys {
         long window = Minecraft.getInstance().getWindow().handle();
 
         return switch (key.getType()) {
-            case KEYSYM -> key.getValue() != InputConstants.UNKNOWN.getValue() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
-            case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == InputConstants.PRESS;
+            case KEYBOARD -> key.getValue() != InputConstants.UNKNOWN.getValue() && InputConstants.isKeyDown(key.getValue());
+            case MOUSE -> (SDLMouse.SDL_GetMouseState((float[]) null, (float[]) null) & 1 << (key.getValue() - 1)) != 0;
             default -> false;
         };
     }
@@ -66,7 +66,7 @@ public final class Keys {
 
     private static boolean boundTo(KeyMapping mapping, int key) {
         InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
-        return bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() == key;
+        return bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() == key;
     }
 
     private static String possessive(String name) {

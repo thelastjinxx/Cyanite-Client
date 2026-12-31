@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 
 import java.util.List;
 import java.util.Random;
@@ -234,7 +234,7 @@ public class AutoTotem extends Module {
         double ty = toY;
         double t = Math.min(1, (now - moveStart) / (double) moveMs);
         double e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        GLFW.glfwSetCursorPos(window.handle(), fromX + (tx - fromX) * e, fromY + (ty - fromY) * e);
+        SDLMouse.SDL_WarpMouseInWindow(window.handle(), (float) (fromX + (tx - fromX) * e), (float) (fromY + (ty - fromY) * e));
         if (t >= 1) {
             step = Step.CLICK;
             wait = 1 + random.nextInt(2);

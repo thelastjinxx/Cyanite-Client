@@ -136,7 +136,7 @@ public final class Updater {
                 .withUnderlined(true)
                 .withClickEvent(new ClickEvent.OpenUrl(URI.create(page))));
             Stealth.wrote(link);
-            Minecraft.getInstance().gui.hud.getChat().addMessage(link);
+            Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(link);
         });
     }
 

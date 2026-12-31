@@ -48,10 +48,10 @@ public final class Stealth {
     public static boolean isToggleKeys(int key) {
         if (CyaniteClientMod.clickGuiKey() == null) return false;
         InputConstants.Key menu = KeyMappingHelper.getBoundKeyOf(CyaniteClientMod.clickGuiKey());
-        if (menu.getType() != InputConstants.Type.KEYSYM || menu.getValue() == InputConstants.UNKNOWN.getValue()) return false;
+        if (menu.getType() != InputConstants.Type.KEYBOARD || menu.getValue() == InputConstants.UNKNOWN.getValue()) return false;
         var window = Minecraft.getInstance().getWindow();
-        return key == InputConstants.KEY_I && InputConstants.isKeyDown(window, menu.getValue())
-            || key == menu.getValue() && InputConstants.isKeyDown(window, InputConstants.KEY_I);
+        return key == InputConstants.KEY_I && InputConstants.isKeyDown(menu.getValue())
+            || key == menu.getValue() && InputConstants.isKeyDown(InputConstants.KEY_I);
     }
 
     public static void toggle() {

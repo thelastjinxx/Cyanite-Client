@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.combat;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Modules;
@@ -112,7 +113,7 @@ public class AutoAnchor extends Module {
     private static void use(BlockPos pos) {
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false);
         mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
-        mc.player.swing(InteractionHand.MAIN_HAND);
+        Swing.hand(mc.player, InteractionHand.MAIN_HAND);
     }
 
     private static int hotbar(Item item) {

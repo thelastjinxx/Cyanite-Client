@@ -17,12 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ChunkResendMixin {
     @Inject(method = "handleLevelChunkWithLight", at = @At("HEAD"))
     private void cyanite$chunkComing(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
-        if (Minecraft.getInstance().isSameThread()) ChunkChangeFinder.onChunkComing(packet.getX(), packet.getZ());
+        if (Minecraft.getInstance().isSameThread()) ChunkChangeFinder.onChunkComing(packet.x(), packet.z());
     }
 
     @Inject(method = "handleLevelChunkWithLight", at = @At("TAIL"))
     private void cyanite$chunkCame(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
-        ChunkChangeFinder.onChunkCame(packet.getX(), packet.getZ());
+        ChunkChangeFinder.onChunkCame(packet.x(), packet.z());
     }
 
     @Inject(method = "handleForgetLevelChunk", at = @At("HEAD"))

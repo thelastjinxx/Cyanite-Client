@@ -6,3 +6,7 @@ while read -r jar; do
   [[ -f $jar ]] && unzip -Z1 "$jar" 2>/dev/null | grep -E '^(net/minecraft|com/mojang|net/fabricmc/fabric/api)/.*\.class$'
 done < build/classpath.txt | sed 's/\.class$//; s#/#.#g' | sort -u > build/classes.txt
 xargs -n 400 javap -p -cp "$CP" < build/classes.txt | gzip -9 > "$RUNNER_TEMP/api.txt.gz"
+
+# Which methods the client's own attack and use code call, so Cyanite can do the same.
+javap -c -p -cp "$CP" net.minecraft.client.Minecraft net.minecraft.client.multiplayer.MultiPlayerGameMode \
+  | awk '/^  [^ ]/ {m=$0} /invoke/ && m ~ /(startAttack|continueAttack|startUseItem|continueDestroyBlock|attack\()/ {print m " => " $NF}' > "$RUNNER_TEMP/calls.txt"

@@ -281,7 +281,7 @@ public class Cinematic extends Module {
     /** Eases the zoom toward the strength while the key's held, and back to none. */
     private double zoom(double dt) {
         boolean held = isEnabled() && mc.gui.screen() == null && mc.player != null && zoomKey.isBound()
-            && !Zoom.handles(zoomKey.get()) && InputConstants.isKeyDown(mc.getWindow(), zoomKey.get());
+            && !Zoom.handles(zoomKey.get()) && InputConstants.isKeyDown(zoomKey.get());
         double target = held ? zoomStrength.get() : 1;
         if (!isEnabled()) {
             shownZoom = 1;

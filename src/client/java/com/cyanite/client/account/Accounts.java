@@ -8,7 +8,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.services.ProfileResult;
-import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import com.mojang.authlib.services.MinecraftServicesDiscoveryService;
 import com.mojang.logging.LogUtils;
 import com.sun.jna.Platform;
 import com.sun.jna.platform.win32.Crypt32Util;
@@ -170,7 +170,7 @@ public final class Accounts {
         MinecraftSessionAccessor session = (MinecraftSessionAccessor) mc;
         UserApiService api;
         try {
-            api = new YggdrasilAuthenticationService(mc.getProxy()).createUserApiService(user.getAccessToken());
+            api = MinecraftServicesDiscoveryService.create(mc.getProxy()).createUserApiService(user.getAccessToken());
         } catch (RuntimeException e) {
             LOGGER.warn("Couldn't create the user API service for {}", user.getName(), e);
             api = UserApiService.OFFLINE;

@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.combat;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Notify;
@@ -113,7 +114,7 @@ public class Surround extends Module {
         mc.player.getInventory().setSelectedSlot(slot);
         InteractionResult result = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
         boolean placed = result.consumesAction();
-        if (placed && swing.get()) mc.player.swing(InteractionHand.MAIN_HAND);
+        if (placed && swing.get()) Swing.hand(mc.player, InteractionHand.MAIN_HAND);
         if (switchBack.get()) mc.player.getInventory().setSelectedSlot(previous);
         return placed;
     }

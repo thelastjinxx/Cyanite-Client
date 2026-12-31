@@ -128,7 +128,7 @@ public final class ServerStats {
             if (body instanceof PlainMessage message) {
                 add(lines, message.contents());
             } else if (body instanceof ItemBody item) {
-                add(lines, item.item().getHoverName());
+                add(lines, item.item().create().getHoverName());
                 item.description().ifPresent(d -> add(lines, d.contents()));
             }
         }

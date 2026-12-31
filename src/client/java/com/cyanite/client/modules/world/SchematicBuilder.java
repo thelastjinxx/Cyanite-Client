@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.world;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.gui.Theme;
 import com.cyanite.client.litematica.Litematica;
 import com.cyanite.client.modules.donut.AuctionBuyer;
@@ -51,7 +52,7 @@ import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.RedstoneWallTorchBlock;
 import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
@@ -2215,7 +2216,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
             || block instanceof LadderBlock;
         // Fixed to the block behind it, facing away from it.
         if (wall) return state.getValue(BlockStateProperties.HORIZONTAL_FACING) == d;
-        if (block instanceof DiodeBlock || block instanceof RedStoneWireBlock || block instanceof TripWireBlock || block instanceof BaseTorchBlock) {
+        if (block instanceof DiodeBlock || block instanceof RedstoneWireBlock || block instanceof TripWireBlock || block instanceof BaseTorchBlock) {
             return d == Direction.UP;
         }
         return true;
@@ -2520,7 +2521,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         Block block = state.getBlock();
         if (block instanceof LiquidBlockContainer) return true;
         if (block instanceof LiquidBlock) return false;
-        return state.blocksMotion() || block instanceof DoorBlock || state.is(BlockTags.SIGNS) || state.is(net.minecraft.world.level.block.Blocks.LADDER)
+        return state.isSolid() || block instanceof DoorBlock || state.is(BlockTags.SIGNS) || state.is(net.minecraft.world.level.block.Blocks.LADDER)
             || state.is(net.minecraft.world.level.block.Blocks.SUGAR_CANE) || state.is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN);
     }
 
@@ -3139,7 +3140,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
         if (Placing.result(mc.level, player, hit, player.getMainHandItem(), cell) == null) return;
         if (mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
             scaffold.add(cell.immutable());
             putJunk(cell, (to.getY() < from.getY() ? "stair" : "bridge") + (cleaning ? ", clearing up" : " for " + job.kind()));
             usedJunk(hit.getBlockPos());
@@ -3231,7 +3232,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         BlockState got = Placing.result(mc.level, player, hit, player.getMainHandItem(), job.target());
         if (got == null || !Placing.matches(got, want)) return;
         if (mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
             usedJunk(hit.getBlockPos());
             if (prop) {
                 props.add(job.target().immutable());
@@ -3334,7 +3335,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
             ? mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult)
             : mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
         if (!result.consumesAction()) return;
-        player.swing(InteractionHand.MAIN_HAND);
+        Swing.hand(player, InteractionHand.MAIN_HAND);
         // The next fill once the pool's filled back in; the next click once the server's caught up.
         useAfter = now + (j.kind() == Kind.FILL ? 400 : 250);
         if (j.kind() == Kind.FILL || j.kind() == Kind.CLICK) phaseSince = now;
@@ -3595,7 +3596,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         // With a menu open the game won't hold attack for us, so mine the way it would have.
         if (mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)
             && mc.gameMode.continueDestroyBlock(pos, hit.getDirection())) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
         }
     }
 
@@ -3670,7 +3671,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
             && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
             && hit.getBlockPos().equals(cell.below()) && hit.getDirection() == Direction.UP
             && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
             scaffold.add(cell.immutable());
             putJunk(cell, pillarWhy);
             usedJunk(hit.getBlockPos());
@@ -3791,7 +3792,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
                 : hit.isInside() && at.getX() == base.getX() && at.getZ() == base.getZ() && at.getY() >= base.getY() && at.getY() < base.getY() + in
                     && hit.getDirection().getAxis().isHorizontal();
             if (right && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-                player.swing(InteractionHand.MAIN_HAND);
+                Swing.hand(player, InteractionHand.MAIN_HAND);
                 ladderClickAt = now;
             }
             return true;
@@ -4094,7 +4095,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         // With a menu open the game won't hold attack for us, so mine the way it would have.
         if (mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(under)
             && mc.gameMode.continueDestroyBlock(under, hit.getDirection())) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
         }
     }
 

@@ -401,7 +401,7 @@ public class ChunkFinder extends Module {
         EVENTS.put(LevelEvent.COMPOSTER_FILL, "composter");
         EVENTS.put(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, "bone meal");
         EVENTS.put(LevelEvent.REDSTONE_TORCH_BURNOUT, "redstone");
-        EVENTS.put(LevelEvent.PARTICLES_AND_SOUND_WAX_ON, "copper waxing");
+        EVENTS.put(LevelEvent.PARTICLES_WAX_ON, "copper waxing");
         EVENTS.put(LevelEvent.PARTICLES_WAX_OFF, "copper waxing");
     }
 

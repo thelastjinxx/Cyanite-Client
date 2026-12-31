@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.movement;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.modules.donut.AuctionBuyer;
 import com.cyanite.client.modules.world.AreaMiner;
 import com.cyanite.client.modules.world.AutoMine;
@@ -497,8 +498,8 @@ public class AutoElytra extends Module {
         InteractionHand hand = rocketHand(player, true);
         if (hand == null || !usable(player.getItemInHand(hand))) return false;
         if (mc.gameMode.useItem(player, hand) instanceof InteractionResult.Success success
-            && success.swingSource() == InteractionResult.SwingSource.CLIENT) {
-            player.swing(hand);
+            && success.swingSource() == InteractionResult.SwingSource.PREDICTED) {
+            Swing.hand(player, hand);
         }
         firedAt = ticks;
         rocketsUsed++;

@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.world;
 
+import com.cyanite.client.system.Swing;
 import com.cyanite.client.gui.Theme;
 import com.cyanite.client.litematica.Litematica;
 import com.cyanite.client.modules.donut.AuctionBuyer;
@@ -1256,7 +1257,7 @@ public class AreaMiner extends Module {
         if (!hit.getBlockPos().relative(hit.getDirection()).equals(fill.cell()) || clicked.hasBlockEntity()
             || !clicked.isCollisionShapeFullBlock(mc.level, hit.getBlockPos())) return true;
         if (mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
             filled++;
             if (fills.addTo(fill.cell().asLong(), 1) + 1 >= MAX_FILLS) giveUpFilling(fill.cell());
             fill = null;
@@ -2172,7 +2173,7 @@ public class AreaMiner extends Module {
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
         if (!hit.getBlockPos().equals(column.atY(jumpBase - 1)) || hit.getDirection() != Direction.UP) return;
         if (mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
-            player.swing(InteractionHand.MAIN_HAND);
+            Swing.hand(player, InteractionHand.MAIN_HAND);
             placedThisJump = true;
             built++;
             climbProgressAt = now;
