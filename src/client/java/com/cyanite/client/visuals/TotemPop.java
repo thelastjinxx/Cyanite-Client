@@ -138,7 +138,7 @@ public final class TotemPop {
                 pose.rotate(Axis.ZP.rotationDegrees(6 * Mth.cos(g * 8)));
             }
         }
-        mc.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+        mc.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
         ItemStackRenderState state = new ItemStackRenderState();
         mc.getItemModelResolver().updateForTopItem(state, item, ItemDisplayContext.FIXED, mc.level, null, 0);
         state.submit(pose, collector, 15728880, OverlayTexture.NO_OVERLAY, 0);

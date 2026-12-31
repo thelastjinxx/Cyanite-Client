@@ -91,7 +91,7 @@ public class ClientPacketListenerMixin {
     // Chunk Finder: sounds from below Y 0 (chests, furnaces, villagers, farm animals).
     @Inject(method = "handleSoundEvent", at = @At("TAIL"))
     private void cyanite$chunkFinderSound(ClientboundSoundPacket packet, CallbackInfo ci) {
-        ChunkFinder.onSound(packet.getSound(), packet.x(), packet.getY(), packet.z());
+        ChunkFinder.onSound(packet.getSound(), packet.getX(), packet.getY(), packet.getZ());
     }
 
     @Inject(method = "handleBlockUpdate", at = @At("TAIL"))
@@ -131,8 +131,8 @@ public class ClientPacketListenerMixin {
         if (!Minecraft.getInstance().isSameThread()) return;
         HiddenPlayerFinder.onChunk(packet.x(), packet.z());
         if (!ChunkFinder.listening()) return;
-        packet.chunkData().getBlockEntitiesTagsConsumer(packet.x(), packet.z())
-            .accept((pos, type, tag) -> ChunkFinder.onChunkBlockEntity(pos, type));
+        packet.chunkData().forEachBlockEntityTag(packet.x(), packet.z(),
+            (pos, type, tag) -> ChunkFinder.onChunkBlockEntity(pos, type));
     }
 
     // Hidden Player Finder: whatever ticks past your own simulation distance. Moves, turns and
@@ -140,7 +140,7 @@ public class ClientPacketListenerMixin {
     // pickups before, while what was there is still there (HEAD runs twice: only the game thread's).
     @Inject(method = "handleMoveEntity", at = @At("TAIL"))
     private void cyanite$hiddenMove(ClientboundMoveEntityPacket packet, CallbackInfo ci) {
-        if (packet.hasPosition() && (packet.getXa() != 0 || packet.getYa() != 0 || packet.getZa() != 0) || packet.hasRotation()) {
+        if (packet.hasPosition() && (packet.getPositionDelta().hasDeltaX() || packet.getPositionDelta().hasDeltaZ()) || packet.hasRotation()) {
             Entity entity = packet.getEntity(Minecraft.getInstance().level);
             if (entity != null) HiddenPlayerFinder.onActive(entity);
         }
@@ -156,7 +156,7 @@ public class ClientPacketListenerMixin {
     private void cyanite$hiddenSync(ClientboundEntityPositionSyncPacket packet, CallbackInfo ci) {
         if (!Minecraft.getInstance().isSameThread()) return;
         Entity entity = Minecraft.getInstance().level.getEntity(packet.id());
-        if (entity != null && entity.position().distanceToSqr(packet.values().position()) > 1.0E-4) HiddenPlayerFinder.onActive(entity);
+        if (entity != null && entity.position().distanceToSqr(packet.position().endPosition()) > 1.0E-4) HiddenPlayerFinder.onActive(entity);
     }
 
     @Inject(method = "handleTeleportEntity", at = @At("TAIL"))
@@ -173,7 +173,7 @@ public class ClientPacketListenerMixin {
 
     @Inject(method = "handleRemoveEntities", at = @At("HEAD"))
     private void cyanite$hiddenRemove(ClientboundRemoveEntitiesPacket packet, CallbackInfo ci) {
-        if (Minecraft.getInstance().isSameThread()) HiddenPlayerFinder.onRemoving(packet.getEntityIds());
+        if (Minecraft.getInstance().isSameThread()) HiddenPlayerFinder.onRemoving(packet.entityIds());
     }
 
     @Inject(method = "handleDamageEvent", at = @At("TAIL"))
@@ -210,7 +210,7 @@ public class ClientPacketListenerMixin {
     // Sound ESP: sounds, and the events that make them, from under the ground. TAIL only runs on the game thread.
     @Inject(method = "handleSoundEvent", at = @At("TAIL"))
     private void cyanite$soundEsp(ClientboundSoundPacket packet, CallbackInfo ci) {
-        SoundEsp.onSound(packet.getSound(), packet.getSource(), packet.x(), packet.getY(), packet.z());
+        SoundEsp.onSound(packet.getSound(), packet.getSource(), packet.getX(), packet.getY(), packet.getZ());
     }
 
     @Inject(method = "handleSoundEntityEvent", at = @At("TAIL"))

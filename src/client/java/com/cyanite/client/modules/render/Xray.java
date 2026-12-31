@@ -85,6 +85,6 @@ public class Xray extends Module {
     }
 
     private static void rebuildChunks() {
-        if (inGame()) mc.levelRenderer.allChanged();
+        if (inGame()) mc.levelRenderer.invalidateCompiledGeometry(mc.level, mc.options, mc.gameRenderer.mainCamera(), mc.getBlockColors());
     }
 }

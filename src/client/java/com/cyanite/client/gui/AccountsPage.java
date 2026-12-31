@@ -153,7 +153,7 @@ final class AccountsPage extends Page {
 
             int bxx = bx + 6;
             bxx = textButton(g, "open", "Open link", bxx, by, mouseX, mouseY, dt, a, Theme.accentText(), 0xFFFFFFFF,
-                () -> Util.getPlatform().openUri(c.link())) + 12;
+                () -> com.mojang.blaze3d.Blaze3D.openUri(java.net.URI.create(c.link()))) + 12;
             bxx = textButton(g, "copy", "Copy code", bxx, by, mouseX, mouseY, dt, a, Theme.TEXT_DIM, Theme.accentText(),
                 () -> {
                     Minecraft.getInstance().keyboardHandler.setClipboard(c.userCode());

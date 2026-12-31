@@ -275,7 +275,7 @@ final class Polys implements GuiElementRenderState {
             .transformMaxBounds(pose);
         bounds = scissor != null ? scissor.intersection(area) : area;
         if (bounds == null) return;
-        g.guiRenderState.submitGuiElement(this);
+        g.guiRenderState.addGuiElement(this);
     }
 
     @Override

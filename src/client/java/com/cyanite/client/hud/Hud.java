@@ -93,7 +93,7 @@ public final class Hud {
     public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         float dt = frameTime();
-        if (mc.options.hideGui || mc.player == null || com.cyanite.client.system.Stealth.active()) return;
+        if (mc.gui.hud.isHidden() || mc.player == null || com.cyanite.client.system.Stealth.active()) return;
 
         begin(g);
         // Overlays like nametags belong to the world, so they stay even while the HUD is being edited.

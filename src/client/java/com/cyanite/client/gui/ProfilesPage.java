@@ -298,7 +298,7 @@ final class ProfilesPage extends Page {
     private void openFolder() {
         try {
             Files.createDirectories(Profiles.dir());
-            Util.getPlatform().openPath(Profiles.dir());
+            com.mojang.blaze3d.Blaze3D.openPath(Profiles.dir());
         } catch (IOException e) {
             setStatus("Couldn't open the folder", true);
         }

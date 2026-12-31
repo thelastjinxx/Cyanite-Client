@@ -206,8 +206,8 @@ public class ClickGuiScreen extends Screen {
         // Keep the world clear on the HUD tab so elements can be placed against it.
         boolean editingHud = page() instanceof HudPage;
         // Opened from the title screen or server list there's no world behind, so show the panorama.
-        if (minecraft.level == null) renderPanorama(g, partialTick);
-        if (GuiSettings.BLUR.get() && !editingHud) renderBlurredBackground(g);
+        if (minecraft.level == null) extractPanorama(g, partialTick);
+        if (GuiSettings.BLUR.get() && !editingHud) extractBlurredBackground(g);
         if (editingHud) a *= 0.4f;
         g.fillGradient(0, 0, width, height, Theme.fade(Theme.TINT_TOP, a), Theme.fade(Theme.TINT_BOTTOM, a));
     }

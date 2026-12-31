@@ -73,7 +73,7 @@ public final class ItemColors {
             tints[SLOT] = tint;
             for (int q = 0; q < quads.size(); q++) {
                 BakedQuad quad = quads.get(q);
-                if (!quad.isTinted()) quads.set(q, retinted(quad));
+                if (!quad.materialInfo().isTinted()) quads.set(q, retinted(quad));
             }
             layer.cyanite$setTintLayers(tints);
             any = true;
@@ -88,7 +88,7 @@ public final class ItemColors {
             if (RETINTED.size() > 60_000) RETINTED.clear();
             copy = new BakedQuad(quad.position0(), quad.position1(), quad.position2(), quad.position3(),
                 quad.packedUV0(), quad.packedUV1(), quad.packedUV2(), quad.packedUV3(),
-                SLOT, quad.direction(), quad.sprite(), quad.shade(), quad.lightEmission());
+                SLOT, quad.direction(), quad.sprite(), quad.shade(), quad.materialInfo().lightEmission());
             RETINTED.put(quad, copy);
         }
         return copy;

@@ -54,14 +54,14 @@ public final class CustomHud {
     private static HudElement moved(HudElement element, Pivot pivot, SliderSetting scale, SliderSetting x, SliderSetting y) {
         return (g, delta) -> {
             if (!GROUP.on()) {
-                element.render(g, delta);
+                element.extractRenderState(g, delta);
                 return;
             }
             float s = scale.get().floatValue();
             float dx = x == null ? 0 : x.get().floatValue();
             float dy = y.get().floatValue();
             if (s == 1 && dx == 0 && dy == 0) {
-                element.render(g, delta);
+                element.extractRenderState(g, delta);
                 return;
             }
             float px = pivot == Pivot.RIGHT ? g.guiWidth() : g.guiWidth() / 2f;
@@ -74,7 +74,7 @@ public final class CustomHud {
             g.pose().translate(px + dx, py + dy);
             g.pose().scale(s);
             g.pose().translate(-px, -py);
-            element.render(g, delta);
+            element.extractRenderState(g, delta);
             g.pose().popMatrix();
         };
     }
@@ -84,7 +84,7 @@ public final class CustomHud {
         return (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             if (!GROUP.on() || !XP_RECOLOR.get() || mc.player == null) {
-                original.render(g, delta);
+                original.extractRenderState(g, delta);
                 return;
             }
             Component text = Component.translatable("gui.experience.level", mc.player.experienceLevel);

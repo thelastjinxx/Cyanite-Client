@@ -60,7 +60,7 @@ public final class ArmorDurability {
         if (!READOUT.get()) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (mc.options.hideGui || player.isSpectator()) return;
+        if (mc.gui.hud.isHidden() || player.isSpectator()) return;
         List<ItemStack> pieces = new ArrayList<>();
         for (EquipmentSlot slot : ARMOR) {
             ItemStack stack = player.getItemBySlot(slot);

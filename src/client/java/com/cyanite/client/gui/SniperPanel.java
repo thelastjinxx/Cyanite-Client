@@ -68,8 +68,8 @@ public final class SniperPanel extends AbstractWidget {
         if (!PRICE.isFocused()) PRICE.setText(sniper.maxPrice.get());
         if (!ITEM.isFocused()) ITEM.setText(sniper.item.get());
         panel.layout();
-        Screens.getButtons(screen).add(panel);
-        ScreenEvents.beforeRender(screen).register((s, g, mouseX, mouseY, pt) -> panel.layout());
+        Screens.getWidgets(screen).add(panel);
+        ScreenEvents.beforeExtract(screen).register((s, g, mouseX, mouseY, pt) -> panel.layout());
         ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> panel.clickedAnywhere(event));
         ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> panel.keyAnywhere(event));
         ScreenEvents.remove(screen).register(s -> {

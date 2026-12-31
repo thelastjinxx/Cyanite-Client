@@ -29,7 +29,7 @@ public final class Keys {
 
         return switch (key.getType()) {
             case KEYBOARD -> key.getValue() != InputConstants.UNKNOWN.getValue() && InputConstants.isKeyDown(key.getValue());
-            case MOUSE -> (SDLMouse.SDL_GetMouseState((float[]) null, (float[]) null) & 1 << (key.getValue() - 1)) != 0;
+            case MOUSE -> (SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null) & 1 << (key.getValue() - 1)) != 0;
             default -> false;
         };
     }

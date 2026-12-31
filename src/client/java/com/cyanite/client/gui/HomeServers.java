@@ -36,7 +36,7 @@ public final class HomeServers extends HomeColumn {
     private StringWidget title;
 
     private HomeServers(JoinMultiplayerScreen screen) {
-        super(screen, b -> Screens.getButtons(screen).add(b), l -> Screens.getButtons(screen).remove(l));
+        super(screen, b -> Screens.getWidgets(screen).add(b), l -> Screens.getWidgets(screen).remove(l));
     }
 
     /** The game made the server list, or made its buttons again. */

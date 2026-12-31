@@ -58,9 +58,9 @@ public class JarWarningScreen extends Screen {
         int buttons = 20 + 4 + 20;
         top = Math.max(10, (height - contentHeight() - GAP * 2 - buttons) / 2);
         int y = top + contentHeight() + GAP * 2;
-        addRenderableWidget(Button.builder(Component.literal("Open GitHub releases"), b -> Util.getPlatform().openUri(URI.create(JarCheck.DOWNLOADS)))
+        addRenderableWidget(Button.builder(Component.literal("Open GitHub releases"), b -> com.mojang.blaze3d.Blaze3D.openUri(URI.create(JarCheck.DOWNLOADS)))
             .bounds(width / 2 - 152, y, 150, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Open mods folder"), b -> Util.getPlatform().openPath(result.jar().getParent()))
+        addRenderableWidget(Button.builder(Component.literal("Open mods folder"), b -> com.mojang.blaze3d.Blaze3D.openPath(result.jar().getParent()))
             .bounds(width / 2 + 2, y, 150, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Continue anyway"), b -> onClose())
             .bounds(width / 2 - 152, y + 24, 304, 20).build());

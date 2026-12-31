@@ -70,7 +70,7 @@ public final class SwordTrail {
             if (!(e instanceof Player player) || e.distanceToSqr(mc.player) > RANGE * RANGE) continue;
             if (e != mc.player && !OTHERS.get()) continue;
             if (Weapon.of(player.getMainHandItem()) != Weapon.SWORD) continue;
-            float swing = player.getAttackAnim(partial);
+            float swing = player.getSwingAnimation(partial);
             if (swing <= 0 || swing >= 1) continue;
             boolean firstPerson = e == mc.player && mc.options.getCameraType().isFirstPerson();
             Vec3 tip = firstPerson ? firstPersonTip(player, swing, partial) : tip(player, swing, partial);

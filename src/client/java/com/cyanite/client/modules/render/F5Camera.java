@@ -57,7 +57,7 @@ public class F5Camera extends Module {
         boolean wasFirst = mc.options.getCameraType().isFirstPerson();
         mc.options.setCameraType(view);
         if (wasFirst != view.isFirstPerson()) mc.gameRenderer.checkEntityPostEffect(view.isFirstPerson() ? mc.getCameraEntity() : null);
-        mc.levelRenderer.needsUpdate();
+        mc.levelRenderer.sectionOcclusionGraph().invalidate();
     }
 
     /** The camera distance to use in place of vanilla's 4 blocks (times the player's scale). */

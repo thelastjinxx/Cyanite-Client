@@ -47,10 +47,10 @@ public final class PotionHud {
     }
 
     static void register() {
-        HudElementRegistry.replaceElement(VanillaHudElements.STATUS_EFFECTS, original -> (g, delta) -> {
+        HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, original -> (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             if (!GROUP.on() || mc.player == null) {
-                original.render(g, delta);
+                original.extractRenderState(g, delta);
                 return;
             }
             if (Cinematic.hidesEffects() || mc.gui.screen() != null && mc.gui.screen().showsActiveEffects()) return;
@@ -130,7 +130,7 @@ public final class PotionHud {
                 alpha = Mth.clamp(Mth.clamp(m / 10.0F / 5.0F * 0.5F, 0, 0.5F) + Mth.cos(m * (float) Math.PI / 5.0F) * Mth.clamp(n / 10.0F * 0.25F, 0, 0.25F), 0, 1);
             }
             if (BACKGROUND.get()) g.blitSprite(RenderPipelines.GUI_TEXTURED, effect.isAmbient() ? BACK_AMBIENT : BACK, iconX, y, 24, 24);
-            g.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), iconX + 3, y + 3, 18, 18, ARGB.white(alpha));
+            g.blitSprite(RenderPipelines.GUI_TEXTURED, net.minecraft.client.gui.Hud.getMobEffectSprite(effect.getEffect()), iconX + 3, y + 3, 18, 18, ARGB.white(alpha));
             if (!text) continue;
             Component[] label = labels.get(i);
             int ink = 0xFF000000 | TEXT.get();

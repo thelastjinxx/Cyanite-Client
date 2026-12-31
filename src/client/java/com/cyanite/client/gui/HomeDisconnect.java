@@ -64,7 +64,7 @@ public final class HomeDisconnect extends HomeColumn {
     private StandIn row, stop;
 
     private HomeDisconnect(DisconnectedScreen screen) {
-        super(screen, b -> Screens.getButtons(screen).add(b), l -> Screens.getButtons(screen).remove(l));
+        super(screen, b -> Screens.getWidgets(screen).add(b), l -> Screens.getWidgets(screen).remove(l));
         DisconnectedScreenAccessor access = (DisconnectedScreenAccessor) screen;
         Component why = access.cyanite$details().reason();
         parent = access.cyanite$parent();

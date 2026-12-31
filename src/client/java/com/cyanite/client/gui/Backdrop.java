@@ -306,7 +306,7 @@ final class Backdrop {
             NativeImage img;
             if (file.getFileName().toString().endsWith(".png")) {
                 try (InputStream in = Files.newInputStream(file)) {
-                    img = NativeImage.read(NativeImage.Format.RGBA, in);
+                    img = NativeImage.read(in);
                 }
             } else {
                 BufferedImage src = ImageIO.read(file.toFile());

@@ -40,7 +40,7 @@ public final class HealthBars {
 
     static void render(GuiGraphicsExtractor g, float partial) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui) return;
+        if (mc.gui.hud.isHidden()) return;
         double range = RANGE.get();
         boolean mobs = WHO.is("Players and mobs");
         List<LivingEntity> near = new ArrayList<>();

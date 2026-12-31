@@ -593,7 +593,6 @@ public class Pets extends Module {
         if (mood == Mood.EXCITED && t < 20) yaw = lookYaw + t * 18;
         double rise = eyes.y - (next.y + entity.getEyeHeight());
         float pitch = moving ? 0 : (float) Mth.clamp(-Math.toDegrees(Math.atan2(rise, Math.hypot(eyes.x - next.x, eyes.z - next.z))), -40, 40);
-        if (entity instanceof LivingEntity living && living.getInterpolation() != null) living.getInterpolation().setInterpolationLength(2);
         entity.moveOrInterpolateTo(next, yaw, pitch);
         if (entity instanceof LivingEntity living) living.lerpHeadTo(mood == Mood.EXCITED && t < 20 || mood == null && moving ? yaw : lookYaw, 2);
         entity.setOnGround(!flying && hop(mood, t) < 0.05);

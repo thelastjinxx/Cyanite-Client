@@ -263,9 +263,9 @@ public class AcidMode extends Module {
         Vector3f position = new Vector3f();
         Vector3f normal = new Vector3f();
         for (BakedQuad quad : quads) {
-            int tint = quad.isTinted() && quad.tintIndex() < tints.length ? tints[quad.tintIndex()] : -1;
+            int tint = quad.materialInfo().isTinted() && quad.materialInfo().tintIndex() < tints.length ? tints[quad.materialInfo().tintIndex()] : -1;
             pose.transformNormal(quad.direction().getUnitVec3f(), normal);
-            int lightCoords = LightTexture.lightCoordsWithEmission(light, quad.lightEmission());
+            int lightCoords = LightTexture.lightCoordsWithEmission(light, quad.materialInfo().lightEmission());
             for (int i = 0; i < 4; i++) {
                 Vector3fc corner = quad.position(i);
                 // A short stretch of the wheel across the item: opposite hues at the corners would blend to grey.

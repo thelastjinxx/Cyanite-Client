@@ -7,7 +7,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -27,7 +27,7 @@ public final class Glint {
     static final SliderSetting SPEED = GROUP.add(new SliderSetting("Speed", 1, 0.1, 4, 0.05).format(Particles::times));
     static final BoolSetting ARMOR = GROUP.add(new BoolSetting("Armor too", true));
 
-    private static final Identifier[] TEXTURES = {ItemRenderer.ENCHANTED_GLINT_ITEM, ItemRenderer.ENCHANTED_GLINT_ARMOR};
+    private static final Identifier[] TEXTURES = {ItemFeatureRenderer.ENCHANTED_GLINT_ITEM, ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR};
     /** What's swapped in now, as colour, intensity and armour packed together; 0 when the game's own are in. */
     private static long baked;
     private static boolean armorBaked;

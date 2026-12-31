@@ -284,9 +284,9 @@ public class BetaGuiScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         float a = Anim.easeOut(progress);
-        if (minecraft.level == null) renderPanorama(g, partialTick);
+        if (minecraft.level == null) extractPanorama(g, partialTick);
         if (hudMode) a *= 0.4f;
-        else if (GuiSettings.BLUR.get()) renderBlurredBackground(g);
+        else if (GuiSettings.BLUR.get()) extractBlurredBackground(g);
         g.fillGradient(0, 0, width, height, Theme.fade(Theme.TINT_TOP, a), Theme.fade(Theme.TINT_BOTTOM, a));
     }
 

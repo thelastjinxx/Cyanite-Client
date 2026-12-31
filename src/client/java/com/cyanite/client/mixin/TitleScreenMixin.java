@@ -47,9 +47,9 @@ public abstract class TitleScreenMixin extends Screen {
         fading = false;
         cyanite$home.arrange();
         if (Home.panorama()) {
-            this.renderPanorama(g, partialTick);
+            this.extractPanorama(g, partialTick);
             // One blur a frame is all the game allows, and a screen drawn under another has had its turn.
-            if (GuiSettings.BLUR.get() && this.minecraft.gui.screen() == this) this.renderBlurredBackground(g);
+            if (GuiSettings.BLUR.get() && this.minecraft.gui.screen() == this) this.extractBlurredBackground(g);
         }
         // Cyanite's backdrop (or a tint over the panorama), crystal and wordmark on it.
         cyanite$home.backdrop(g);

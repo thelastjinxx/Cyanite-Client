@@ -14,7 +14,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PlainTextButton;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
@@ -236,7 +236,7 @@ public final class HomeTitle extends HomeColumn {
             case ACCOUNT -> mc.gui.setScreen(ClickGuiScreen.openAccounts(screen));
             case NEWS -> {
                 String page = Updater.releasePage(VERSION);
-                if (page != null) Util.getPlatform().openUri(URI.create(page));
+                if (page != null) com.mojang.blaze3d.Blaze3D.openUri(URI.create(page));
             }
             case DISMISS -> {
                 updatedFrom = null;
@@ -324,7 +324,7 @@ public final class HomeTitle extends HomeColumn {
         plate(g, x, y, b.pw, b.ph, b.hover, true, in);
         int head = m.u(14);
         int headX = x + m.u(4) + m.u(1);
-        PlayerFaceRenderer.draw(g, skin(), headX, y + (b.ph - head) / 2, head, Theme.fade(0xFFFFFFFF, in));
+        PlayerFaceExtractor.extractRenderState(g, skin(), headX, y + (b.ph - head) / 2, head, Theme.fade(0xFFFFFFFF, in));
         Text.Face face = Text.face(false, m.u(LINK), null);
         face.draw(g, b.label, headX + head + m.u(7), y + (b.ph - m.u(LINK)) / 2, Theme.fade(Theme.mix(Theme.TEXT_DIM, Theme.TEXT, b.hover), in));
     }

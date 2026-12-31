@@ -91,7 +91,7 @@ public final class Preview {
 
     public static void act(Group group) {
         Minecraft mc = Minecraft.getInstance();
-        if (group == TotemPop.GROUP && mc.level != null) mc.gameRenderer.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
+        if (group == TotemPop.GROUP && mc.level != null) mc.player.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
     }
 
     /** One of the game's GUI units, in the caller's: things drawn at real size. */

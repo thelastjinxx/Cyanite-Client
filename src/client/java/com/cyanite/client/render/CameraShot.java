@@ -189,7 +189,7 @@ public final class CameraShot {
         level = mc.level;
         Culling.hold(CameraShot.class);
         // Vanilla only works out what's visible again when told to.
-        mc.levelRenderer.needsUpdate();
+        mc.levelRenderer.sectionOcclusionGraph().invalidate();
     }
 
     private static void finish() {
@@ -197,7 +197,7 @@ public final class CameraShot {
         level = null;
         widened = !QUEUE.isEmpty();
         Culling.release(CameraShot.class);
-        mc.levelRenderer.needsUpdate();
+        mc.levelRenderer.sectionOcclusionGraph().invalidate();
     }
 
     private static void cancel() {

@@ -73,7 +73,7 @@ public final class Quads implements GuiElementRenderState {
         ScreenRectangle area = new ScreenRectangle(x, y, (int) Math.ceil(maxX) - x, (int) Math.ceil(maxY) - y).transformMaxBounds(pose);
         bounds = scissor != null ? scissor.intersection(area) : area;
         if (bounds == null) return;
-        g.guiRenderState.submitGuiElement(this);
+        g.guiRenderState.addGuiElement(this);
     }
 
     @Override
