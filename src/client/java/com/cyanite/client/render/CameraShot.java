@@ -220,7 +220,7 @@ public final class CameraShot {
         drawing = view;
         try {
             place(renderer, camera, view.position(), view.yaw(), view.pitch(), true, delta);
-            throw new UnsupportedOperationException("CameraShot is off on 26.3");
+            if (renderer != null) throw new UnsupportedOperationException("CameraShot is off on 26.3");
             if (done != null) Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), done);
             return true;
         } catch (RuntimeException e) {
