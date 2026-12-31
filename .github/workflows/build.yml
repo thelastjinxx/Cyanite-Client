@@ -31,10 +31,16 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew build --no-configuration-cache 2>&1 | tee build.log
+      - name: keep the jar
+        run: cp build/libs/*.jar "$RUNNER_TEMP/"
+      - name: smoke test
+        if: github.ref != 'refs/heads/main'
+        run: bash .github/smoke.sh
       - name: publish build log
         if: always() && github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
         run: |
           cp build.log "$RUNNER_TEMP/build.log"
+          cp run.log "$RUNNER_TEMP/run.log" || true
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git checkout --orphan build-log
@@ -45,6 +51,8 @@ jobs:
           git add -A -- build.log commit.txt
           git add api.txt.gz || true
           cp "$RUNNER_TEMP/calls.txt" . && git add calls.txt || true
+          cp "$RUNNER_TEMP/run.log" . 2>/dev/null && git add -f run.log || true
+          cp "$RUNNER_TEMP"/cyanite_client-*.jar . 2>/dev/null && git add -f cyanite_client-*.jar || true
           git commit -qm "build log for $GITHUB_SHA"
           git push -f origin build-log
       - name: capture build artifacts
