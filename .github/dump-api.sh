@@ -10,3 +10,6 @@ xargs -n 400 javap -p -cp "$CP" < build/classes.txt | gzip -9 > "$RUNNER_TEMP/ap
 # Which methods the client's own attack and use code call, so Cyanite can do the same.
 javap -c -p -cp "$CP" net.minecraft.client.Minecraft net.minecraft.client.multiplayer.MultiPlayerGameMode \
   | awk '/^  [^ ]/ {m=$0} /invoke/ && m ~ /(startAttack|continueAttack|startUseItem|continueDestroyBlock|attack\()/ {print m " => " $NF}' > "$RUNNER_TEMP/calls.txt"
+
+# Bytecode of the classes the mixins change, to check injection points against.
+python3 .github/mixin-targets.py | xargs javap -c -p -s -cp "$CP" 2>&1 | gzip -9 > "$RUNNER_TEMP/mixin-bytecode.txt.gz"

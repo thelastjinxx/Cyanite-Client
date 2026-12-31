@@ -51,6 +51,7 @@ jobs:
           git add -A -- build.log commit.txt
           git add api.txt.gz || true
           cp "$RUNNER_TEMP/calls.txt" . && git add calls.txt || true
+          cp "$RUNNER_TEMP/mixin-bytecode.txt.gz" . && git add -f mixin-bytecode.txt.gz || true
           cp "$RUNNER_TEMP/run.log" . 2>/dev/null && git add -f run.log || true
           cp "$RUNNER_TEMP"/cyanite_client-*.jar . 2>/dev/null && git add -f cyanite_client-*.jar || true
           git commit -qm "build log for $GITHUB_SHA"
