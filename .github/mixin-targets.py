@@ -10,4 +10,5 @@ for m in cfg['client']:
     for c in re.findall(r'([\w.]+)\.class', ann):
         head, *rest = c.split('.')
         if head in imports: out.add('$'.join([imports[head]] + rest))
+out.update(open(".github/mixin-extra.txt").read().split())
 print('\n'.join(sorted(out)))
