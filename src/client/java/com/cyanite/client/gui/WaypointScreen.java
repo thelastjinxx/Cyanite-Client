@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.hud.Hud;
@@ -7,14 +8,13 @@ import com.cyanite.client.modules.misc.StreamerMode;
 import com.cyanite.client.modules.render.Waypoints;
 import com.cyanite.client.modules.render.Waypoints.Waypoint;
 import com.mojang.blaze3d.platform.Window;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Locale;
@@ -69,7 +69,7 @@ public class WaypointScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // Nothing: the world (and the waypoints in it) stay in view.
     }
 
@@ -92,7 +92,7 @@ public class WaypointScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int guiMouseX, int guiMouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int guiMouseX, int guiMouseY, float partialTick) {
         List<Waypoint> list = list();
         Waypoint editing = editing();
         Window window = minecraft.getWindow();
@@ -170,7 +170,7 @@ public class WaypointScreen extends Screen {
     }
 
     /** One waypoint: its colour, name, coordinates and distance; Hide and Delete on the picked one. */
-    private void row(GuiGraphics g, Waypoint wp, int index, int ry, int mouseX, int mouseY) {
+    private void row(GuiGraphicsExtractor g, Waypoint wp, int index, int ry, int mouseX, int mouseY) {
         int s = Render2D.scale();
         boolean picked = index == selected;
         boolean over = Page.inside(mouseX, mouseY, x, ry, W, ROW);
@@ -211,7 +211,7 @@ public class WaypointScreen extends Screen {
         }
     }
 
-    private void pill(GuiGraphics g, int px, int py, int w, String label, int color, boolean over) {
+    private void pill(GuiGraphicsExtractor g, int px, int py, int w, String label, int color, boolean over) {
         int s = Render2D.scale();
         Render2D.pixels(g);
         Render2D.rect(g, px * s, py * s, w * s, BUTTON_H * s, BUTTON_H * s / 2, Theme.alpha(color, over ? 70 : 34));
@@ -292,32 +292,32 @@ public class WaypointScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
         boolean ctrl = event.hasControlDown() || minecraft.hasControlDown();
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             if (selected >= 0) pick(-1);
             else onClose();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
             enter();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_TAB) {
-            cycleColor((event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0 ? -1 : 1);
+        if (key == InputConstants.KEY_TAB) {
+            cycleColor((event.modifiers() & InputConstants.MOD_SHIFT) != 0 ? -1 : 1);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_DOWN) {
+        if (key == InputConstants.KEY_DOWN) {
             pick(Math.min(list().size() - 1, selected + 1));
             return true;
         }
-        if (key == GLFW.GLFW_KEY_UP) {
+        if (key == InputConstants.KEY_UP) {
             pick(selected - 1);
             return true;
         }
-        if (ctrl && key == GLFW.GLFW_KEY_H) {
+        if (ctrl && key == InputConstants.KEY_H) {
             toggleHidden();
             return true;
         }
-        if (ctrl && key == GLFW.GLFW_KEY_D) {
+        if (ctrl && key == InputConstants.KEY_D) {
             delete();
             return true;
         }

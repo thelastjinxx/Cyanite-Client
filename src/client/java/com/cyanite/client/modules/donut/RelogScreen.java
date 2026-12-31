@@ -1,7 +1,7 @@
 package com.cyanite.client.modules.donut;
 
 import com.cyanite.client.gui.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -46,7 +46,7 @@ public class RelogScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(serverList());
+        minecraft.gui.setScreen(serverList());
     }
 
     private static Screen serverList() {
@@ -54,11 +54,11 @@ public class RelogScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         long left = Math.max(0, connectAt - System.currentTimeMillis());
-        g.drawCenteredString(font, "Relogging to " + server.name, width / 2, height / 2 - 22, Theme.accentText());
+        g.centeredText(font, "Relogging to " + server.name, width / 2, height / 2 - 22, Theme.accentText());
         String status = left == 0 ? "Rejoining…" : String.format(Locale.ROOT, "Rejoining in %.1fs", left / 1000.0);
-        g.drawCenteredString(font, status, width / 2, height / 2 - 8, 0xFFB8C0CC);
+        g.centeredText(font, status, width / 2, height / 2 - 8, 0xFFB8C0CC);
     }
 }

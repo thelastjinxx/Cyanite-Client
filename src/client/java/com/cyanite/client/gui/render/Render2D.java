@@ -5,7 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * Shape drawing for the GUI. Everything here works in real framebuffer pixels, so wrap
- * calls in {@link #pixels(GuiGraphics)} / {@link #end(GuiGraphics)}. Shapes are baked into
+ * calls in {@link #pixels(GuiGraphicsExtractor)} / {@link #end(GuiGraphicsExtractor)}. Shapes are baked into
  * small textures once and drawn 1:1, which keeps corners and glows smooth at any GUI scale.
  */
 public final class Render2D {
@@ -42,16 +42,16 @@ public final class Render2D {
         return previous;
     }
 
-    public static void pixels(GuiGraphics g) {
+    public static void pixels(GuiGraphicsExtractor g) {
         g.pose().pushMatrix();
         g.pose().scale(1f / scale());
     }
 
-    public static void end(GuiGraphics g) {
+    public static void end(GuiGraphicsExtractor g) {
         g.pose().popMatrix();
     }
 
-    public static void rect(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
+    public static void rect(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int color) {
         if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
 
         int r = Math.min(radius, Math.min(w, h) / 2);
@@ -79,7 +79,7 @@ public final class Render2D {
     }
 
     /** Soft light (or shadow) spreading {@code blur} pixels out from the given rounded rect. */
-    public static void glow(GuiGraphics g, int x, int y, int w, int h, int radius, int blur, int color) {
+    public static void glow(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int blur, int color) {
         if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
 
         int r = Math.min(radius, Math.min(w, h) / 2);
@@ -122,7 +122,7 @@ public final class Render2D {
     }
 
     /** Horizontal gradient from {@code color} on the left to transparent on the right. */
-    public static void fadeRight(GuiGraphics g, int x, int y, int w, int h, int color) {
+    public static void fadeRight(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
         if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
 
         if (fade == null) {
@@ -140,7 +140,7 @@ public final class Render2D {
     private static Identifier ramp;
 
     /** A straight blend from {@code left} to {@code right}, across. */
-    public static void gradientRight(GuiGraphics g, int x, int y, int w, int h, int left, int right) {
+    public static void gradientRight(GuiGraphicsExtractor g, int x, int y, int w, int h, int left, int right) {
         if (w <= 0 || h <= 0) return;
         if (ramp == null) {
             NativeImage img = new NativeImage(FADE_WIDTH, 1, false);
@@ -152,7 +152,7 @@ public final class Render2D {
     }
 
     /** A strip running through every hue, left to right. */
-    public static void hueBar(GuiGraphics g, int x, int y, int w, int h, int tint) {
+    public static void hueBar(GuiGraphicsExtractor g, int x, int y, int w, int h, int tint) {
         if (w <= 0 || h <= 0) return;
 
         if (hue == null) {
@@ -167,7 +167,7 @@ public final class Render2D {
     }
 
     /** A "v" chevron centred on (cx, cy). Angle 0 points down. */
-    public static void chevron(GuiGraphics g, int cx, int cy, float angle, int color) {
+    public static void chevron(GuiGraphicsExtractor g, int cx, int cy, float angle, int color) {
         int s = scale();
         Identifier tex = CHEVRONS.computeIfAbsent(s, Render2D::bakeChevron);
         int n = 6 * s;
@@ -180,7 +180,7 @@ public final class Render2D {
     }
 
     /** A check mark centred on (cx, cy), six units across. */
-    public static void check(GuiGraphics g, int cx, int cy, int color) {
+    public static void check(GuiGraphicsExtractor g, int cx, int cy, int color) {
         int s = scale();
         Identifier tex = CHECKS.computeIfAbsent(s, Render2D::bakeCheck);
         int n = 6 * s;

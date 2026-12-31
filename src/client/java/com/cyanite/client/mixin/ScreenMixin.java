@@ -5,7 +5,7 @@ import com.cyanite.client.modules.render.Cinematic;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -23,21 +23,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ScreenMixin {
     // The tint behind in-game menus (inventory, chests): top and bottom colors of its gradient.
     @ModifyArg(method = "renderTransparentBackground", index = 4,
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fillGradient(IIIIII)V"))
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V"))
     private int cyanite$fadeTop(int color) {
         return fade(color);
     }
 
     @ModifyArg(method = "renderTransparentBackground", index = 5,
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fillGradient(IIIIII)V"))
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V"))
     private int cyanite$fadeBottom(int color) {
         return fade(color);
     }
 
     // The dark texture behind the pause menu, options and the like.
     @WrapOperation(method = "renderMenuBackgroundTexture", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"))
-    private static void cyanite$fadeMenuTexture(GuiGraphics graphics, RenderPipeline pipeline, Identifier texture, int x, int y,
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"))
+    private static void cyanite$fadeMenuTexture(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture, int x, int y,
                                                 float u, float v, int width, int height, int textureWidth, int textureHeight,
                                                 Operation<Void> original) {
         float progress = Cinematic.menuProgress();
@@ -50,7 +50,7 @@ public class ScreenMixin {
 
     // Out of a world the menus show Cyanite's backdrop instead of the panorama ("Cyanite title screen").
     @Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)
-    private void cyanite$backdrop(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
+    private void cyanite$backdrop(GuiGraphicsExtractor graphics, float partialTick, CallbackInfo ci) {
         if (Home.backdrop(graphics)) ci.cancel();
     }
 

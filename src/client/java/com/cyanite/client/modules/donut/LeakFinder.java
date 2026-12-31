@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.donut;
 
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import com.cyanite.client.gui.Theme;
 import com.cyanite.client.modules.render.EspStyle;
 import com.cyanite.client.render.Badge;
@@ -14,7 +15,7 @@ import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -192,13 +193,13 @@ public class LeakFinder extends Module {
     }
 
     private String name(Found f) {
-        if (f.type() == BlockEntityType.MOB_SPAWNER) {
+        if (f.type() == BlockEntityTypes.MOB_SPAWNER) {
             EntityType<?> mob = BlockEntityLeaks.mob(f);
             return mob == null ? "Spawner" : mob.getDescription().getString() + " spawner";
         }
         // The client's own block names itself ("Red shulker box"); a hidden one has only its type to go by.
         if (!f.hidden()) return mc.level.getBlockState(f.pos()).getBlock().getName().getString();
-        if (f.type() == BlockEntityType.DISPENSER && f.source() == BlockEntityLeaks.Source.EVENT) return "Dispenser or dropper";
+        if (f.type() == BlockEntityTypes.DISPENSER && f.source() == BlockEntityLeaks.Source.EVENT) return "Dispenser or dropper";
         String id = switch (f.id()) {
             case "skull" -> "head";
             case "brushable_block" -> "suspicious block";
@@ -240,7 +241,7 @@ public class LeakFinder extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get() || shown.isEmpty()) return;
         var window = mc.getWindow();
         double midX = window.getWidth() / 2.0;

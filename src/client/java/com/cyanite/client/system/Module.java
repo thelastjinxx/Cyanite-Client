@@ -6,7 +6,7 @@ import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.KeybindSetting;
 import com.cyanite.client.system.setting.Setting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -180,6 +180,6 @@ public abstract class Module {
     }
 
     /** Draw screen-space overlays in HUD units. Runs every frame while enabled and in a world. */
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
     }
 }

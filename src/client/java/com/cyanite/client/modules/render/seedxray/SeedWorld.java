@@ -218,11 +218,11 @@ public final class SeedWorld {
 
         for (int dx = -8; dx <= 8; dx++) {
             for (int dz = -8; dz <= 8; dz++) {
-                ChunkPos from = new ChunkPos(pos.x + dx, pos.z + dz);
+                ChunkPos from = new ChunkPos(pos.x() + dx, pos.z() + dz);
                 int carver = 0;
                 for (Holder<ConfiguredWorldCarver<?>> holder : carverSettings(from).getCarvers()) {
                     ConfiguredWorldCarver<?> configured = holder.value();
-                    random.setLargeFeatureSeed(seed + carver, from.x, from.z);
+                    random.setLargeFeatureSeed(seed + carver, from.x(), from.z());
                     if (configured.isStartChunk(random)) configured.carve(context, chunk, carverBiomes::getBiome, random, aquifer, from, mask);
                     carver++;
                 }
@@ -233,7 +233,7 @@ public final class SeedWorld {
 
     private BiomeGenerationSettings carverSettings(ChunkPos pos) {
         if (carverSettings.size() > 20_000) carverSettings.clear();
-        return carverSettings.computeIfAbsent(pos.toLong(), k -> generator.getBiomeGenerationSettings(generator.getBiomeSource()
+        return carverSettings.computeIfAbsent(pos.pack(), k -> generator.getBiomeGenerationSettings(generator.getBiomeSource()
             .getNoiseBiome(QuartPos.fromBlock(pos.getMinBlockX()), 0, QuartPos.fromBlock(pos.getMinBlockZ()), randomState.sampler())));
     }
 
@@ -268,7 +268,7 @@ public final class SeedWorld {
 
         Set<Holder<Biome>> biomes = new ObjectArraySet<>();
         ChunkPos.rangeClosed(pos, 1).forEach(near -> {
-            for (LevelChunkSection section : level.getChunk(near.x, near.z).getSections()) section.getBiomes().getAll(biomes::add);
+            for (LevelChunkSection section : level.getChunk(near.x(), near.z()).getSections()) section.getBiomes().getAll(biomes::add);
         });
         biomes.retainAll(possibleBiomes);
 

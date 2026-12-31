@@ -5,7 +5,7 @@ import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Modules;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -60,7 +60,7 @@ public class PerformancePanel extends HudElement {
     }
 
     @Override
-    public void draw(GuiGraphics g, float alpha, boolean editing) {
+    public void draw(GuiGraphicsExtractor g, float alpha, boolean editing) {
         int s = Render2D.scale();
         int accent = Theme.accent();
         int r = Math.round(Theme.radius() * s);

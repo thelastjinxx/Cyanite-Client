@@ -8,7 +8,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
@@ -91,7 +91,7 @@ final class Backdrop {
     }
 
     /** The whole backdrop at {@code alpha}, the loading screen's fade over the screen underneath. */
-    static void draw(GuiGraphics g, Home.Metrics m, float alpha) {
+    static void draw(GuiGraphicsExtractor g, Home.Metrics m, float alpha) {
         if (alpha <= 0.004f) return;
         int w = m.width();
         int h = m.height();
@@ -123,7 +123,7 @@ final class Backdrop {
     }
 
     /** Over the game's panorama on the title screen: a navy tint and the crystal's light, so the buttons read. */
-    static void overPanorama(GuiGraphics g, Home.Metrics m) {
+    static void overPanorama(GuiGraphicsExtractor g, Home.Metrics m) {
         look();
         g.fillGradient(0, 0, m.width(), m.height(), PANORAMA_TOP, PANORAMA_BOTTOM);
         lights(g, m, clock(), 1, false, 0.8f);
@@ -131,7 +131,7 @@ final class Backdrop {
     }
 
     /** Over the blurred world behind the pause menu: lighter, so where you are still shows through. */
-    static void overWorld(GuiGraphics g, Home.Metrics m) {
+    static void overWorld(GuiGraphicsExtractor g, Home.Metrics m) {
         look();
         g.fillGradient(0, 0, m.width(), m.height(), WORLD_TOP, WORLD_BOTTOM);
         lights(g, m, clock(), 1, false, 0.7f);
@@ -147,7 +147,7 @@ final class Backdrop {
     }
 
     /** The crystal's light breathing slowly, and with {@code all} two faint ones drifting low down. */
-    private static void lights(GuiGraphics g, Home.Metrics m, float t, float alpha, boolean all, float scale) {
+    private static void lights(GuiGraphicsExtractor g, Home.Metrics m, float t, float alpha, boolean all, float scale) {
         float strength = Math.min(Theme.glow(), 1.5f) * alpha * scale;
         if (strength <= 0.004f) return;
         int w = m.width();
@@ -162,7 +162,7 @@ final class Backdrop {
         light(g, dx + m.cx(), dy + lightY(m), m.u(430), m.u(300), Theme.fade(accent, 0.20f * (0.9f + 0.1f * wave(t, 8, 0)) * strength));
     }
 
-    private static void grain(GuiGraphics g, Home.Metrics m, float alpha) {
+    private static void grain(GuiGraphicsExtractor g, Home.Metrics m, float alpha) {
         Quads noise = Quads.of(g, grain(), Theme.fade(WHITE, alpha));
         noise.add(0, 0, m.width(), m.height(), 0, 0, m.width() / (float) GRAIN, m.height() / (float) GRAIN);
         noise.submit(g);
@@ -190,14 +190,14 @@ final class Backdrop {
     }
 
     /** A soft round light, {@code rx} by {@code ry} pixels from its middle to where it's gone. */
-    private static void light(GuiGraphics g, float x, float y, float rx, float ry, int color) {
+    private static void light(GuiGraphicsExtractor g, float x, float y, float rx, float ry, int color) {
         if ((color >>> 24) == 0) return;
         Quads q = Quads.of(g, light(), color);
         q.add(x - rx, y - ry, x + rx, y + ry, 0, 0, 1, 1);
         q.submit(g);
     }
 
-    private static void motes(GuiGraphics g, Home.Metrics m, float t, int accent, float alpha) {
+    private static void motes(GuiGraphicsExtractor g, Home.Metrics m, float t, int accent, float alpha) {
         int w = m.width();
         int h = m.height();
         float margin = m.u(12);
@@ -231,7 +231,7 @@ final class Backdrop {
 
     /** "Picture" was just picked: says where it goes when there isn't one yet. */
     static void picked() {
-        if (!GuiSettings.BACKGROUND.is("Picture") || !Home.isReady() || Minecraft.getInstance().screen == null) return;
+        if (!GuiSettings.BACKGROUND.is("Picture") || !Home.isReady() || Minecraft.getInstance().gui.screen() == null) return;
         if (pictureFile() == null) Notify.send("Title background", "Put background.png or .jpg in the cyanite folder", true, false, false);
     }
 
@@ -244,7 +244,7 @@ final class Backdrop {
     }
 
     /** Your picture filling the window and fading in once it's read; false while there's none to show. */
-    private static boolean picture(GuiGraphics g, Home.Metrics m, float alpha) {
+    private static boolean picture(GuiGraphicsExtractor g, Home.Metrics m, float alpha) {
         long now = Util.getMillis();
         // A look for a new or changed file now and then, read off the game's thread.
         if (!reading && pictureRead == null && now - pictureChecked > 1000) {

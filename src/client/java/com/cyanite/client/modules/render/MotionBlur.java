@@ -33,6 +33,6 @@ public class MotionBlur extends Module {
         if (!isEnabled() || mc.level == null) return;
         Identifier id = Identifier.fromNamespaceAndPath("cyanite_client", "motion_blur_" + strength.get().toLowerCase(Locale.ROOT));
         PostChain chain = mc.getShaderManager().getPostChain(id, LevelTargetBundle.MAIN_TARGETS);
-        if (chain != null) chain.process(mc.getMainRenderTarget(), ((GameRendererAccessor) mc.gameRenderer).cyanite$resourcePool());
+        if (chain != null) chain.process(mc.gameRenderer.mainRenderTarget(), ((GameRendererAccessor) mc.gameRenderer).cyanite$resourcePool());
     }
 }

@@ -17,7 +17,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -343,7 +343,7 @@ public class ChunkChangeFinder extends Module {
         try {
             f.sync();
             LevelChunk chunk = loaded(x, z);
-            if (chunk != null && f.inRange(ChunkPos.asLong(x, z))) f.remember(chunk);
+            if (chunk != null && f.inRange(ChunkPos.pack(x, z))) f.remember(chunk);
         } catch (RuntimeException e) {
             f.fail("reading a chunk before it was sent again", e);
         }
@@ -367,8 +367,8 @@ public class ChunkChangeFinder extends Module {
         if (f == null) return;
         try {
             f.sync();
-            long key = pos.toLong();
-            LevelChunk chunk = loaded(pos.x, pos.z);
+            long key = pos.pack();
+            LevelChunk chunk = loaded(pos.x(), pos.z());
             if (chunk != null && f.inRange(key)) f.remember(chunk);
             f.realMask.remove(key);
         } catch (RuntimeException e) {
@@ -381,7 +381,7 @@ public class ChunkChangeFinder extends Module {
     }
 
     private boolean inRange(long key) {
-        return Simulation.apart(key, mc.player.chunkPosition().toLong()) <= range.get().intValue();
+        return Simulation.apart(key, mc.player.chunkPosition().pack()) <= range.get().intValue();
     }
 
     /** The first section that's all at Y 32 or over. */
@@ -394,7 +394,7 @@ public class ChunkChangeFinder extends Module {
      * under that the sections that came in real (made-up rock leaves what was known from before).
      */
     private void remember(LevelChunk chunk) {
-        long key = chunk.getPos().toLong();
+        long key = chunk.getPos().pack();
         LevelChunkSection[] live = chunk.getSections();
         int firstUpper = firstUpper(live.length);
         long real = deep.get() ? realMask.get(key) : 0;
@@ -409,7 +409,7 @@ public class ChunkChangeFinder extends Module {
     }
 
     private void arrived(int x, int z) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         LevelChunk chunk = loaded(x, z);
         PalettedContainer<BlockState>[] was = known.get(key);
         if (chunk == null) return;
@@ -452,7 +452,7 @@ public class ChunkChangeFinder extends Module {
         if (r < 1) return 0;
         long mask = 0;
         for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) mask |= visited.get(ChunkPos.asLong(cx + dx, cz + dz));
+            for (int dz = -r; dz <= r; dz++) mask |= visited.get(ChunkPos.pack(cx + dx, cz + dz));
         }
         return mask | mask << 1 | mask >>> 1;
     }
@@ -584,7 +584,7 @@ public class ChunkChangeFinder extends Module {
         // Where you are: what changes near there may be your own doing.
         BlockPos at = mc.player.blockPosition();
         int section = Math.max(0, Math.min(63, mc.level.getSectionIndex(at.getY())));
-        long column = ChunkPos.asLong(at.getX() >> 4, at.getZ() >> 4);
+        long column = ChunkPos.pack(at.getX() >> 4, at.getZ() >> 4);
         visited.put(column, visited.get(column) | 1L << section);
 
         for (Diff d; (d = results.poll()) != null; ) accept(d);
@@ -690,7 +690,7 @@ public class ChunkChangeFinder extends Module {
 
     /** What's known of chunks far off goes: you're not getting them back soon, and they take room. */
     private void prune() {
-        long here = mc.player.chunkPosition().toLong();
+        long here = mc.player.chunkPosition().pack();
         int keep = range.get().intValue() + 16;
         known.long2ObjectEntrySet().removeIf(e -> Simulation.apart(e.getLongKey(), here) > keep);
         if (known.size() > MAX_KNOWN) {
@@ -786,7 +786,7 @@ public class ChunkChangeFinder extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get()) return;
         var window = mc.getWindow();
         double midX = window.getWidth() / 2.0;

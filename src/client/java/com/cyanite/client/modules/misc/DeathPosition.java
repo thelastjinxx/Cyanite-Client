@@ -13,7 +13,7 @@ import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -93,7 +93,7 @@ public class DeathPosition extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         BlockPos spot = current();
         if (!waypoint.get() || spot == null || mc.player.isDeadOrDying()) return;
         Vec3 point = Vec3.atCenterOf(spot).add(0, 1.2, 0);

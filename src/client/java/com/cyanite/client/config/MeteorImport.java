@@ -176,12 +176,12 @@ public final class MeteorImport {
                 Identifier id = element.asString().map(Identifier::tryParse).orElse(null);
                 EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
                 if (type == null) continue;
-                if (type == EntityType.PLAYER) players = true;
-                else if (type == EntityType.ITEM) items = true;
+                if (type == EntityTypes.PLAYER) players = true;
+                else if (type == EntityTypes.ITEM) items = true;
                 else if (type.getCategory() == MobCategory.MONSTER) hostiles = true;
                 // Villagers and golems are filed under "misc" with arrows and boats, but they're mobs: passive.
-                else if (type.getCategory() != MobCategory.MISC || type == EntityType.VILLAGER || type == EntityType.WANDERING_TRADER
-                    || type == EntityType.IRON_GOLEM || type == EntityType.SNOW_GOLEM) passives = true;
+                else if (type.getCategory() != MobCategory.MISC || type == EntityTypes.VILLAGER || type == EntityTypes.WANDERING_TRADER
+                    || type == EntityTypes.IRON_GOLEM || type == EntityTypes.SNOW_GOLEM) passives = true;
             }
             out.put("Players", new JsonPrimitive(players));
             out.put("Hostiles", new JsonPrimitive(hostiles));

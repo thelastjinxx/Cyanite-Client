@@ -11,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Collections;
@@ -51,8 +50,8 @@ public final class Stealth {
         InputConstants.Key menu = KeyBindingHelper.getBoundKeyOf(CyaniteClientMod.clickGuiKey());
         if (menu.getType() != InputConstants.Type.KEYSYM || menu.getValue() == InputConstants.UNKNOWN.getValue()) return false;
         var window = Minecraft.getInstance().getWindow();
-        return key == GLFW.GLFW_KEY_I && InputConstants.isKeyDown(window, menu.getValue())
-            || key == menu.getValue() && InputConstants.isKeyDown(window, GLFW.GLFW_KEY_I);
+        return key == InputConstants.KEY_I && InputConstants.isKeyDown(window, menu.getValue())
+            || key == menu.getValue() && InputConstants.isKeyDown(window, InputConstants.KEY_I);
     }
 
     public static void toggle() {
@@ -83,7 +82,7 @@ public final class Stealth {
     /** Controls open right now: swapped for a fresh one, so the menu key goes from it (or comes back) straight away. */
     public static void refreshControls() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof KeyBindsScreen screen) mc.setScreen(new KeyBindsScreen(((OptionsSubScreenAccessor) screen).cyanite$lastScreen(), mc.options));
+        if (mc.gui.screen() instanceof KeyBindsScreen screen) mc.gui.setScreen(new KeyBindsScreen(((OptionsSubScreenAccessor) screen).cyanite$lastScreen(), mc.options));
     }
 
     /** A disconnect screen's text: what the module says, or just "Disconnected" while hidden. */
@@ -102,11 +101,11 @@ public final class Stealth {
     public static void scrub() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui != null && !OURS.isEmpty()) {
-            var chat = mc.gui.getChat();
+            var chat = mc.gui.hud.getChat();
             if (((ChatComponentAccessor) chat).cyanite$allMessages().removeIf(m -> OURS.contains(m.content()))) chat.rescaleChat();
         }
         OURS.clear();
         ORDER.clear();
-        if (mc.getToastManager() != null) mc.getToastManager().clear();
+        if (mc.gui.toastManager() != null) mc.gui.toastManager().clear();
     }
 }

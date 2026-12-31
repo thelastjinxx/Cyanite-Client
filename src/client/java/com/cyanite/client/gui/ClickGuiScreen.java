@@ -11,7 +11,7 @@ import com.cyanite.client.system.Modules;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -201,7 +201,7 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         float a = Anim.easeOut(progress);
         // Keep the world clear on the HUD tab so elements can be placed against it.
         boolean editingHud = page() instanceof HudPage;
@@ -213,11 +213,11 @@ public class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int guiMouseX, int guiMouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int guiMouseX, int guiMouseY, float partialTick) {
         // Beta UI switched on from the GUI tab: over to it.
         if (GuiSettings.BETA.get()) {
             if (!BetaGuiScreen.tourPending()) BetaGuiScreen.openOnLook();
-            minecraft.setScreen(new BetaGuiScreen(parent));
+            minecraft.gui.setScreen(new BetaGuiScreen(parent));
             return;
         }
         long now = System.nanoTime();
@@ -228,7 +228,7 @@ public class ClickGuiScreen extends Screen {
         else progress = closing ? 0 : 1;
 
         if (closing && progress <= 0) {
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
             return;
         }
 
@@ -264,7 +264,7 @@ public class ClickGuiScreen extends Screen {
         g.pose().popMatrix();
     }
 
-    private void renderFooter(GuiGraphics g, float a) {
+    private void renderFooter(GuiGraphicsExtractor g, float a) {
         if (a < 0.05f) return;
 
         String name = "Cyanite";

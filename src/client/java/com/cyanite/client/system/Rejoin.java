@@ -74,7 +74,7 @@ public final class Rejoin {
             }
             return;
         }
-        if (mc.screen instanceof DisconnectedScreen screen && screen != handled) {
+        if (mc.gui.screen() instanceof DisconnectedScreen screen && screen != handled) {
             handled = screen;
             disconnected(mc, screen);
             return;
@@ -82,12 +82,12 @@ public final class Rejoin {
         if (who == null) return;
         if (connectAt > 0) {
             // Back to the server list from the game's own screen (it stays up in Stealth Mode): called off.
-            if (!(mc.screen instanceof RejoinScreen) && mc.screen != handled) {
+            if (!(mc.gui.screen() instanceof RejoinScreen) && mc.gui.screen() != handled) {
                 end("Rejoin called off");
                 return;
             }
             if (System.currentTimeMillis() >= connectAt) connect(mc);
-        } else if (connecting && (mc.screen instanceof JoinMultiplayerScreen || mc.screen instanceof TitleScreen)) {
+        } else if (connecting && (mc.gui.screen() instanceof JoinMultiplayerScreen || mc.gui.screen() instanceof TitleScreen)) {
             // Cancel on the connecting screen.
             end("Rejoin called off");
         }
@@ -130,7 +130,7 @@ public final class Rejoin {
         // Doubled after every try that didn't get in, up to two minutes apart.
         long first = Math.max(1000, client.rejoinDelay() * kind.scale);
         connectAt = System.currentTimeMillis() + Math.min(first << Math.min(tries - 1, 6), Math.max(first, LONGEST));
-        mc.setScreen(new RejoinScreen());
+        mc.gui.setScreen(new RejoinScreen());
     }
 
     private static void connect(Minecraft mc) {

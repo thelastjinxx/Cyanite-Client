@@ -1,11 +1,11 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -113,7 +113,7 @@ final class Tutorial {
         closing = true;
     }
 
-    void render(GuiGraphics g, int width, int height, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int width, int height, int mouseX, int mouseY, float dt, float alpha) {
         buttons.clear();
         shown = Anim.approach(shown, closing ? 0 : 1, dt, closing ? 20 : 12);
         stepShown = Anim.approach(stepShown, 1, dt, 14);
@@ -187,7 +187,7 @@ final class Tutorial {
 
     // ---- The chooser: which menu, then its tour
 
-    private void renderChooser(GuiGraphics g, int width, int height, int mouseX, int mouseY, float dt, float a) {
+    private void renderChooser(GuiGraphicsExtractor g, int width, int height, int mouseX, int mouseY, float dt, float a) {
         g.fill(0, 0, width, height, Theme.fade(DIM, a));
         List<String> lines = wrap("Two menus with the same features. Pick the one you like and a short tour shows you round it. "
             + "You can switch any time from the menu's settings.", CW - PAD * 2);
@@ -216,7 +216,7 @@ final class Tutorial {
     }
 
     /** One menu to pick: a little drawing of it, its name, and what it's like. */
-    private void option(GuiGraphics g, int which, int x, int y, int w, int mouseX, int mouseY, boolean overAny, float dt, float a) {
+    private void option(GuiGraphicsExtractor g, int which, int x, int y, int w, int mouseX, int mouseY, boolean overAny, float dt, float a) {
         boolean over = Page.inside(mouseX, mouseY, x, y, w, OPTION_H);
         float h = hover("option" + which, over || !overAny && pick == which, dt);
         if (over) {
@@ -264,7 +264,7 @@ final class Tutorial {
     }
 
     /** The classic menu in miniature: three category windows side by side. */
-    private static void drawClassic(GuiGraphics g, int x, int y, int w, int h, float a) {
+    private static void drawClassic(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
         int s = Render2D.scale();
         int accent = Theme.accent();
         Render2D.pixels(g);
@@ -291,7 +291,7 @@ final class Tutorial {
     }
 
     /** The Beta UI in miniature: search across the top, sidebar, module list, settings with their card. */
-    private static void drawBeta(GuiGraphics g, int x, int y, int w, int h, float a) {
+    private static void drawBeta(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
         int s = Render2D.scale();
         int accent = Theme.accent();
         Render2D.pixels(g);
@@ -358,7 +358,7 @@ final class Tutorial {
         return new float[]{x, y};
     }
 
-    private void drawDim(GuiGraphics g, int width, int height, float a) {
+    private void drawDim(GuiGraphicsExtractor g, int width, int height, float a) {
         int dim = Theme.fade(DIM, a);
         if (spot < 0.02f || Float.isNaN(sx)) {
             g.fill(0, 0, width, height, dim);
@@ -401,7 +401,7 @@ final class Tutorial {
         Render2D.end(g);
     }
 
-    private void drawDots(GuiGraphics g, int x, int y, float a) {
+    private void drawDots(GuiGraphicsExtractor g, int x, int y, float a) {
         int s = Render2D.scale();
         int d = Math.max(2, Math.round(2.5f * s));
         Render2D.pixels(g);
@@ -414,7 +414,7 @@ final class Tutorial {
         Render2D.end(g);
     }
 
-    private void button(GuiGraphics g, String key, int x, int y, int w, String label, boolean primary,
+    private void button(GuiGraphicsExtractor g, String key, int x, int y, int w, String label, boolean primary,
                         int mouseX, int mouseY, float dt, float a, Runnable action) {
         boolean over = Page.inside(mouseX, mouseY, x, y, w, BUTTON_H);
         float h = hover(key, over, dt);
@@ -434,7 +434,7 @@ final class Tutorial {
         buttons.add(new Button(x, y, w, BUTTON_H, action));
     }
 
-    private void textButton(GuiGraphics g, String key, String label, int x, int y, int mouseX, int mouseY,
+    private void textButton(GuiGraphicsExtractor g, String key, String label, int x, int y, int mouseX, int mouseY,
                             float dt, float a, Runnable action) {
         int w = Text.width(label);
         boolean over = Page.inside(mouseX, mouseY, x - 3, y, w + 6, BUTTON_H);
@@ -465,21 +465,21 @@ final class Tutorial {
     boolean keyPressed(KeyEvent event) {
         if (closing) return false;
         int key = event.key();
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             finish();
             return true;
         }
         if (index < 0) {
-            if (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT || key == GLFW.GLFW_KEY_TAB) pick = 1 - pick;
-            else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE) choose(pick);
+            if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_TAB) pick = 1 - pick;
+            else if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) choose(pick);
             return true;
         }
-        boolean forward = key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_RIGHT || key == GLFW.GLFW_KEY_SPACE;
+        boolean forward = key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_SPACE;
         if (forward) {
             go(index + 1);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_LEFT && index > 0) {
+        if (key == InputConstants.KEY_LEFT && index > 0) {
             go(index - 1);
             return true;
         }

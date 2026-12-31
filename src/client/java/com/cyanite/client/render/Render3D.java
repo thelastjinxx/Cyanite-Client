@@ -244,7 +244,7 @@ public final class Render3D {
             return;
         }
 
-        Camera cam = mc.gameRenderer.getMainCamera();
+        Camera cam = mc.gameRenderer.mainCamera();
         Render3D frame = new Render3D(cam, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
         try {
             Modules.render3D(frame);

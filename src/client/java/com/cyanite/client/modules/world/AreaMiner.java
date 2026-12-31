@@ -41,7 +41,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -470,7 +470,7 @@ public class AreaMiner extends Module {
     /** Whether vanilla should treat attack as held: only with the crosshair on the planned face. */
     public boolean shouldAttack() {
         if (!isEnabled() || state != State.RUNNING || phase != Phase.MINE || job == null) return false;
-        if (mc.screen != null || mc.player == null || System.nanoTime() < slotReadyAt) return false;
+        if (mc.gui.screen() != null || mc.player == null || System.nanoTime() < slotReadyAt) return false;
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return false;
         if (!job.edge && job.face.getAxis().isHorizontal() && mc.player.getDirection() != job.face.getOpposite()) return false;
         return steadyTicks >= 2 && hit.getBlockPos().equals(job.center) && hit.getDirection() == job.face;
@@ -703,7 +703,7 @@ public class AreaMiner extends Module {
 
     @Override
     public void onFrame() {
-        if (state != State.RUNNING || mc.screen != null) {
+        if (state != State.RUNNING || mc.gui.screen() != null) {
             aim.idle();
             return;
         }
@@ -742,7 +742,7 @@ public class AreaMiner extends Module {
             tickBuy();
             return;
         }
-        if (mc.screen != null) {
+        if (mc.gui.screen() != null) {
             steering = Input.EMPTY;
             return;
         }
@@ -2218,7 +2218,7 @@ public class AreaMiner extends Module {
         }
         if (into < 0) return FILLER_NO_ROOM;
         if (player.containerMenu != player.inventoryMenu) return FILLER_MOVING;
-        mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from, into, ClickType.SWAP, player);
+        mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from, into, ContainerInput.SWAP, player);
         return FILLER_MOVING;
     }
 

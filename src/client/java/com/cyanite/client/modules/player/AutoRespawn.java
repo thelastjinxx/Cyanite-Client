@@ -16,14 +16,14 @@ public class AutoRespawn extends Module {
 
     @Override
     public void onTick() {
-        if (!(mc.screen instanceof DeathScreen)) {
+        if (!(mc.gui.screen() instanceof DeathScreen)) {
             waited = 0;
             return;
         }
         if (waited++ < delay.get()) return;
 
         mc.player.respawn();
-        mc.setScreen(null);
+        mc.gui.setScreen(null);
         waited = 0;
     }
 }

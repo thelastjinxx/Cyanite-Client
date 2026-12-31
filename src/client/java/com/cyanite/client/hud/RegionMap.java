@@ -7,7 +7,7 @@ import com.cyanite.client.modules.misc.StreamerMode;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 import java.util.Locale;
@@ -154,7 +154,7 @@ public class RegionMap extends HudElement {
     }
 
     @Override
-    public void draw(GuiGraphics g, float alpha, boolean editing) {
+    public void draw(GuiGraphicsExtractor g, float alpha, boolean editing) {
         if (!shown) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -228,7 +228,7 @@ public class RegionMap extends HudElement {
     }
 
     /** A white arrow with an accent glow where you are on the grid, pointing the way you face (north is up). */
-    private void arrow(GuiGraphics g, int gx, int gy, int pitch, LocalPlayer player, float alpha) {
+    private void arrow(GuiGraphicsExtractor g, int gx, int gy, int pitch, LocalPlayer player, float alpha) {
         double size = regionSize.get();
         double fx = 4 + (player.getX() + size / 2) / size;
         double fz = 4 + (player.getZ() + size / 2) / size;
@@ -254,7 +254,7 @@ public class RegionMap extends HudElement {
      * long and narrow with a notch in the back, so which end is the point is never in doubt.
      * Filled a pixel row at a time straight on the screen, so it points true at any angle.
      */
-    private static void dart(GuiGraphics g, double cx, double cy, double dx, double dy, double r, int color) {
+    private static void dart(GuiGraphicsExtractor g, double cx, double cy, double dx, double dy, double r, int color) {
         // (-dy, dx) is a quarter turn round from the way it points.
         double[] tip = {cx + dx * r, cy + dy * r};
         double[] left = {cx - dx * r * 0.85 - dy * r * 0.62, cy - dy * r * 0.85 + dx * r * 0.62};
@@ -264,7 +264,7 @@ public class RegionMap extends HudElement {
     }
 
     /** A solid shape (corners in order, any shape), a pixel row at a time: inside is between each pair of edge crossings. */
-    static void fill(GuiGraphics g, double[][] p, int color) {
+    static void fill(GuiGraphicsExtractor g, double[][] p, int color) {
         double top = Double.MAX_VALUE;
         double bottom = -Double.MAX_VALUE;
         for (double[] v : p) {

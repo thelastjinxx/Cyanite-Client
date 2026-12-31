@@ -11,7 +11,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,9 +67,9 @@ public final class Hud {
 
     /**
      * Switches the pose into HUD units. Expects the pose to be in Minecraft's GUI space.
-     * Pair with {@link #end(GuiGraphics)}.
+     * Pair with {@link #end(GuiGraphicsExtractor)}.
      */
-    public static void begin(GuiGraphics g) {
+    public static void begin(GuiGraphicsExtractor g) {
         Window window = Minecraft.getInstance().getWindow();
         int unit = unit();
         g.pose().pushMatrix();
@@ -77,7 +77,7 @@ public final class Hud {
         previousScale = Render2D.setScale(unit);
     }
 
-    public static void end(GuiGraphics g) {
+    public static void end(GuiGraphicsExtractor g) {
         Render2D.setScale(previousScale);
         g.pose().popMatrix();
     }
@@ -90,7 +90,7 @@ public final class Hud {
     }
 
     /** Fabric HUD callback. */
-    public static void render(GuiGraphics g, DeltaTracker delta) {
+    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         float dt = frameTime();
         if (mc.options.hideGui || mc.player == null || com.cyanite.client.system.Stealth.active()) return;

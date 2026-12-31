@@ -45,7 +45,7 @@ public class AimAssist extends Module {
 
     @Override
     public void onFrame() {
-        if (mc.screen != null || (clicking.get() && !mc.options.keyAttack.isDown())
+        if (mc.gui.screen() != null || (clicking.get() && !mc.options.keyAttack.isDown())
             || (weaponOnly.get() && !isWeapon(mc.player.getMainHandItem()))) {
             release();
             return;

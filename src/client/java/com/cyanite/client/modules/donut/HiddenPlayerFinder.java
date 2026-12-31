@@ -19,7 +19,7 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -182,7 +182,7 @@ public class HiddenPlayerFinder extends Module {
 
     public static void onChunk(int x, int z) {
         HiddenPlayerFinder f = on();
-        if (f != null) f.loadedAt.put(ChunkPos.asLong(x, z), System.currentTimeMillis());
+        if (f != null) f.loadedAt.put(ChunkPos.pack(x, z), System.currentTimeMillis());
     }
 
     /** A mob moved, turned, or changed: it's being ticked. */
@@ -264,7 +264,7 @@ public class HiddenPlayerFinder extends Module {
     /** Counts what ticked at {@code pos} if it's out in the ring, nothing explains it, and it's had time to settle. @return whether it counted. */
     private boolean sign(BlockPos pos, String what) {
         long now = System.currentTimeMillis();
-        long chunk = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+        long chunk = ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4);
         if (now < quietUntil || !inRing(chunk, now, SETTLE)) return false;
         List<Sign> list = signs.computeIfAbsent(chunk, k -> new ArrayList<>());
         list.add(new Sign(now, pos, what));
@@ -285,13 +285,13 @@ public class HiddenPlayerFinder extends Module {
      * loaded that long, and not near a player you can see.
      */
     private boolean inRing(long chunk, long now, long settle) {
-        long here = mc.player.chunkPosition().toLong();
+        long here = mc.player.chunkPosition().pack();
         if (Simulation.apart(chunk, here) < ringStart()) return false;
         if (now - yoursAt.getOrDefault(chunk, Long.MIN_VALUE / 2) < settle) return false;
         if (now - loadedAt.getOrDefault(chunk, Long.MIN_VALUE / 2) < SETTLE) return false;
         int reach = reach();
         for (Player p : mc.level.players()) {
-            if (p != mc.player && Simulation.apart(chunk, p.chunkPosition().toLong()) <= reach + 1) return false;
+            if (p != mc.player && Simulation.apart(chunk, p.chunkPosition().pack()) <= reach + 1) return false;
         }
         return true;
     }
@@ -319,13 +319,13 @@ public class HiddenPlayerFinder extends Module {
         // A jump (teleport, respawn): what comes in for a moment after is the server catching up.
         if (lastPos != null && at.distanceToSqr(lastPos) > 64) quietUntil = now + SETTLE;
         lastPos = at;
-        long here = mc.player.chunkPosition().toLong();
+        long here = mc.player.chunkPosition().pack();
         if (here != lastChunk || ++tick % 10 == 0) {
             lastChunk = here;
             int r = reach() + 1;
             int cx = ChunkPos.getX(here), cz = ChunkPos.getZ(here);
             for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) yoursAt.put(ChunkPos.asLong(cx + dx, cz + dz), now);
+                for (int dz = -r; dz <= r; dz++) yoursAt.put(ChunkPos.pack(cx + dx, cz + dz), now);
             }
         }
         if (tick % 20 != 0) return;
@@ -342,7 +342,7 @@ public class HiddenPlayerFinder extends Module {
                     continue;
                 }
                 if (now - seen < hold || now - activeAt.get(mob.getId()) < hold) continue;
-                long chunk = ChunkPos.asLong(mob.getBlockX() >> 4, mob.getBlockZ() >> 4);
+                long chunk = ChunkPos.pack(mob.getBlockX() >> 4, mob.getBlockZ() >> 4);
                 if (inRing(chunk, now, hold)) {
                     if (stillAt.put(chunk, now) == 0) stale = true;
                 }
@@ -377,7 +377,7 @@ public class HiddenPlayerFinder extends Module {
         for (Simulation.Area a : Simulation.hottest(heat, ruledOut, least.get().intValue())) {
             // What ticked within reach of it, the most-seen first.
             Map<String, Integer> kinds = new java.util.HashMap<>();
-            long at = ChunkPos.asLong(a.cx(), a.cz());
+            long at = ChunkPos.pack(a.cx(), a.cz());
             for (Long2ObjectOpenHashMap.Entry<List<Sign>> e : signs.long2ObjectEntrySet()) {
                 if (Simulation.apart(e.getLongKey(), at) > reach) continue;
                 for (Sign s : e.getValue()) kinds.merge(s.what(), 1, Integer::sum);
@@ -435,7 +435,7 @@ public class HiddenPlayerFinder extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get()) return;
         var window = mc.getWindow();
         double midX = window.getWidth() / 2.0;

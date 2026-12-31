@@ -11,7 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -40,7 +40,7 @@ public class AutoArmor extends Module {
             return;
         }
         // Clicks go to the player's own inventory menu, so don't fire while another container is open.
-        if (mc.screen != null && !(mc.screen instanceof InventoryScreen)) return;
+        if (mc.gui.screen() != null && !(mc.gui.screen() instanceof InventoryScreen)) return;
         if (!mc.player.containerMenu.getCarried().isEmpty()) return;
 
         Inventory inventory = mc.player.getInventory();
@@ -76,12 +76,12 @@ public class AutoArmor extends Module {
         int armor = 5 + (3 - slot.getIndex());
 
         if (slotEmpty) {
-            mc.gameMode.handleInventoryMouseClick(id, from, 0, ClickType.QUICK_MOVE, mc.player);
+            mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.QUICK_MOVE, mc.player);
         } else {
             // Pick up the new piece, swap it into the armor slot, drop the old piece where the new one was.
-            mc.gameMode.handleInventoryMouseClick(id, from, 0, ClickType.PICKUP, mc.player);
-            mc.gameMode.handleInventoryMouseClick(id, armor, 0, ClickType.PICKUP, mc.player);
-            mc.gameMode.handleInventoryMouseClick(id, from, 0, ClickType.PICKUP, mc.player);
+            mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
+            mc.gameMode.handleInventoryMouseClick(id, armor, 0, ContainerInput.PICKUP, mc.player);
+            mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
         }
     }
 

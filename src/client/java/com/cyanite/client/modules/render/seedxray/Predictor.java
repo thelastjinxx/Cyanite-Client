@@ -87,7 +87,7 @@ public final class Predictor {
 
     /** A chunk's predicted blocks, or null until it's done. */
     public @Nullable Found found(int chunkX, int chunkZ) {
-        return found.get(ChunkPos.asLong(chunkX, chunkZ));
+        return found.get(ChunkPos.pack(chunkX, chunkZ));
     }
 
     /** What went wrong on the thread, once (so the game thread can throw it where the module sees it). */
@@ -196,7 +196,7 @@ public final class Predictor {
         int pending = 0;
         for (int tx = minTx; tx <= maxTx; tx++) {
             for (int tz = minTz; tz <= maxTz; tz++) {
-                if (found.containsKey(ChunkPos.asLong(tx * TILE, tz * TILE))) continue;
+                if (found.containsKey(ChunkPos.pack(tx * TILE, tz * TILE))) continue;
                 pending++;
                 double dx = tx * TILE + (TILE - 1) / 2.0 - r.centerX();
                 double dz = tz * TILE + (TILE - 1) / 2.0 - r.centerZ();
@@ -230,12 +230,12 @@ public final class Predictor {
         for (int i = TILE * TILE - 1; i >= 0; i--) {
             int x = x0 + i % TILE;
             int z = z0 + i / TILE;
-            found.put(ChunkPos.asLong(x, z), collect(Objects.requireNonNull(level.chunk(x, z)), r.blocks()));
+            found.put(ChunkPos.pack(x, z), collect(Objects.requireNonNull(level.chunk(x, z)), r.blocks()));
         }
     }
 
     private static LevelChunkSection[] terrain(SeedWorld world, Map<Long, LevelChunkSection[]> cache, int x, int z) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         LevelChunkSection[] sections = cache.get(key);
         if (sections == null) {
             sections = world.terrain(x, z);

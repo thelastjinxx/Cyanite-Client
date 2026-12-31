@@ -21,7 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +30,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Watches what you do and writes it into a macro as blocks, on the end of the script as you go.
@@ -138,7 +137,7 @@ public final class MacroRecorder {
         summary = null;
         clock = 0;
         lastTickAt = System.currentTimeMillis();
-        lastScreen = mc.screen;
+        lastScreen = mc.gui.screen();
         lastAt = 0;
         slot = player.getInventory().getSelectedSlot();
         slotKnown = false;
@@ -201,7 +200,7 @@ public final class MacroRecorder {
             return;
         }
         long wall = System.currentTimeMillis();
-        if (!offClock(lastScreen) && !offClock(mc.screen)) clock += Math.max(0, Math.min(wall - lastTickAt, 1000));
+        if (!offClock(lastScreen) && !offClock(mc.gui.screen())) clock += Math.max(0, Math.min(wall - lastTickAt, 1000));
         lastTickAt = wall;
         long t = clock;
         if (player != owner) {
@@ -216,8 +215,8 @@ public final class MacroRecorder {
             slot = selected;
             slotChanged();
         }
-        if (mc.screen instanceof InventoryScreen && !(lastScreen instanceof InventoryScreen)) add(new MacroStep(MacroStep.Type.OPEN_INVENTORY), t);
-        lastScreen = mc.screen;
+        if (mc.gui.screen() instanceof InventoryScreen && !(lastScreen instanceof InventoryScreen)) add(new MacroStep(MacroStep.Type.OPEN_INVENTORY), t);
+        lastScreen = mc.gui.screen();
         if (using != null && !player.isUsingItem()) finishUse(t);
         if (macro != null) walk(player, t);
     }
@@ -229,7 +228,7 @@ public final class MacroRecorder {
 
     /** The recording's clock right now, between ticks too. */
     private long now() {
-        if (offClock(mc.screen)) return clock;
+        if (offClock(mc.gui.screen())) return clock;
         return clock + Math.max(0, Math.min(System.currentTimeMillis() - lastTickAt, 1000));
     }
 
@@ -558,9 +557,9 @@ public final class MacroRecorder {
     }
 
     /** A click on a slot of the menu you have open. Drags, double clicks and Q on a slot have no block. */
-    public void clicked(int containerId, int slotId, int button, ClickType type) {
+    public void clicked(int containerId, int slotId, int button, ContainerInput type) {
         if (macro == null) return;
-        if (!(mc.screen instanceof AbstractContainerScreen<?> screen) || screen instanceof CreativeModeInventoryScreen
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen) || screen instanceof CreativeModeInventoryScreen
             || screen.getMenu().containerId != containerId) return;
         MacroStep step = null;
         if (slotId >= 0 && slotId <= 89) {
@@ -593,12 +592,12 @@ public final class MacroRecorder {
 
     /** You closed the menu yourself; the server closing it doesn't come through here. */
     public void closedMenu() {
-        if (macro == null || !(mc.screen instanceof AbstractContainerScreen<?>) || mc.screen instanceof CreativeModeInventoryScreen) return;
+        if (macro == null || !(mc.gui.screen() instanceof AbstractContainerScreen<?>) || mc.gui.screen() instanceof CreativeModeInventoryScreen) return;
         add(new MacroStep(MacroStep.Type.CLOSE), now());
     }
 
     public void dropped(boolean wholeStack) {
-        if (macro == null || mc.screen != null) return;
+        if (macro == null || mc.gui.screen() != null) return;
         MacroStep step = new MacroStep(MacroStep.Type.DROP);
         step.set("amount", wholeStack ? "Whole stack" : "One");
         add(step, now());
@@ -642,7 +641,7 @@ public final class MacroRecorder {
 
     /** Whether a key goes in as a key block: not one another block covers, or that isn't part of playing. */
     private static boolean keyBlock(int key) {
-        if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_F1 || key == GLFW.GLFW_KEY_F3 || key == GLFW.GLFW_KEY_F11) return false;
+        if (key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_F1 || key == InputConstants.KEY_F3 || key == InputConstants.KEY_F11) return false;
         Options o = mc.options;
         // Walking, jumping, slots, chat, the inventory, dropping and clicks have their own blocks.
         for (KeyMapping m : new KeyMapping[] {o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyInventory, o.keyDrop,

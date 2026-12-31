@@ -3,7 +3,7 @@ package com.cyanite.client.mixin;
 import com.cyanite.client.gui.Home;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -37,8 +37,8 @@ public abstract class LoadingOverlayMixin {
     @Shadow private long fadeOutStart;
     @Shadow private long fadeInStart;
 
-    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("HEAD"), cancellable = true)
-    private void cyanite$render(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD"), cancellable = true)
+    private void cyanite$render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!Home.themed()) return;
         long now = Util.getMillis();
         if (fadeIn && fadeInStart == -1L) fadeInStart = now;
@@ -46,7 +46,7 @@ public abstract class LoadingOverlayMixin {
         float in = fadeInStart > -1L ? (now - fadeInStart) / 500f : -1f;
 
         // The same three cases as the game's: fading out over the screen, fading in over it, or nothing under it yet.
-        Screen screen = minecraft.screen;
+        Screen screen = minecraft.gui.screen();
         boolean beneath = false;
         float cover;
         if (out >= BAR_OUT) {
@@ -57,7 +57,7 @@ public abstract class LoadingOverlayMixin {
             else cyanite$beneath(g, null, 0, 0, partialTick);
             cover = Mth.clamp(in, 0.15f, 1f);
         } else {
-            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(minecraft.getMainRenderTarget().getColorTexture(), BACKDROP);
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(minecraft.gameRenderer.mainRenderTarget().getColorTexture(), BACKDROP);
             cover = 1f;
         }
 
@@ -78,13 +78,13 @@ public abstract class LoadingOverlayMixin {
         // The game's font is only there once something has loaded: not on the first screen of a start.
         Home.loading(g, cover, mark, fadeIn || out >= 0f, currentProgress, bar, secondsLeft);
 
-        if (out >= GONE) minecraft.setOverlay(null);
+        if (out >= GONE) minecraft.gui.setOverlay(null);
         ci.cancel();
     }
 
     /** Draws the screen under this one, as the game does; whether there was one to draw. */
     @Unique
-    private boolean cyanite$beneath(GuiGraphics g, Screen screen, int mouseX, int mouseY, float partialTick) {
+    private boolean cyanite$beneath(GuiGraphicsExtractor g, Screen screen, int mouseX, int mouseY, float partialTick) {
         if (screen == null) {
             minecraft.gui.renderDeferredSubtitles();
             g.nextStratum();

@@ -1,7 +1,7 @@
 package com.cyanite.client.mixin;
 
 import com.cyanite.client.gui.HomeServers;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
 import org.spongepowered.asm.mixin.Final;
@@ -19,7 +19,7 @@ public abstract class NetworkServerEntryMixin {
     private JoinMultiplayerScreen screen;
 
     @Inject(method = "renderContent", at = @At("HEAD"))
-    private void cyanite$card(GuiGraphics g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
+    private void cyanite$card(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         ServerSelectionList list = ((JoinMultiplayerScreenAccessor) screen).cyanite$list();
         if (!HomeServers.styles(list)) return;
         ServerSelectionList.Entry row = (ServerSelectionList.Entry) (Object) this;

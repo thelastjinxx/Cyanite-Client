@@ -1,16 +1,16 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.config.Profiles;
 import com.cyanite.client.donut.DonutSmp;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,7 +48,7 @@ final class DonutPage extends Page {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         buttons.clear();
         statusLeft = Math.max(0, statusLeft - dt);
@@ -63,7 +63,7 @@ final class DonutPage extends Page {
         renderCommands(g, x + SERVER_W + GAP, y, mouseX, mouseY, dt, a);
     }
 
-    private void renderServer(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    private void renderServer(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         int body = PAD + 10 + FIELD + 8 + ROW * 4 + PAD;
         boolean hovered = inside(mouseX, mouseY, x, y, SERVER_W, HEADER + body);
         Panel.draw(g, x, y, SERVER_W, HEADER, body, a, hovered || address.isFocused() ? 0.6f : 0.35f, 0, 1);
@@ -92,7 +92,7 @@ final class DonutPage extends Page {
         profileRow(g, x, rowY + ROW * 3, mouseX, mouseY, dt, a);
     }
 
-    private void statusDot(GuiGraphics g, int cx, int cy, float a) {
+    private void statusDot(GuiGraphicsExtractor g, int cx, int cy, float a) {
         int s = Render2D.scale();
         int d = 4 * s;
         int color = Theme.mix(Theme.TEXT_FAINT, 0xFF5BE07A, online);
@@ -102,13 +102,13 @@ final class DonutPage extends Page {
         Render2D.end(g);
     }
 
-    private void row(GuiGraphics g, int x, int y, String label, String value, int valueColor, float a) {
+    private void row(GuiGraphicsExtractor g, int x, int y, String label, String value, int valueColor, float a) {
         int textY = y + (ROW - Text.CAP) / 2;
         Text.draw(g, label, x + PAD + 2, textY, Theme.fade(Theme.TEXT_DIM, a));
         Text.draw(g, value, x + SERVER_W - PAD - 2 - Text.width(value), textY, Theme.fade(valueColor, a));
     }
 
-    private void profileRow(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    private void profileRow(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         String value = DonutSmp.joinProfile();
         boolean over = inside(mouseX, mouseY, x + 2, y, SERVER_W - 4, ROW);
         float h = hover("profile", over, dt);
@@ -137,7 +137,7 @@ final class DonutPage extends Page {
         DonutSmp.setJoinProfile(options.get(Math.floorMod(index + direction, options.size())));
     }
 
-    private void renderCommands(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    private void renderCommands(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         List<String> commands = DonutSmp.commands();
         int innerW = COMMANDS_W - PAD * 2;
 
@@ -187,7 +187,7 @@ final class DonutPage extends Page {
         }
     }
 
-    private void chip(GuiGraphics g, String command, int x, int y, int w, int mouseX, int mouseY, float dt, float a) {
+    private void chip(GuiGraphicsExtractor g, String command, int x, int y, int w, int mouseX, int mouseY, float dt, float a) {
         boolean over = inside(mouseX, mouseY, x, y, w, CHIP);
         float h = hover("chip:" + command, over, dt);
         if (over) g.requestCursor(CursorTypes.POINTING_HAND);
@@ -208,7 +208,7 @@ final class DonutPage extends Page {
         }));
     }
 
-    private void button(GuiGraphics g, String key, int x, int y, int w, int h, String label, boolean enabled,
+    private void button(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, String label, boolean enabled,
                         int mouseX, int mouseY, float dt, float a, Runnable action, Runnable rightAction) {
         boolean over = enabled && inside(mouseX, mouseY, x, y, w, h);
         float hv = hover(key, over, dt);
@@ -269,7 +269,7 @@ final class DonutPage extends Page {
 
     @Override
     boolean keyPressed(KeyEvent event) {
-        boolean enter = event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER;
+        boolean enter = event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER;
         if (enter && newCommand.isFocused() && !newCommand.text().isBlank()) {
             addCommand();
             return true;

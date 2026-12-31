@@ -8,7 +8,7 @@ import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.setting.Setting;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -173,7 +173,7 @@ public class CategoryWindow {
         }
     }
 
-    public void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha, boolean hovered) {
+    public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha, boolean hovered) {
         float target = shownOpen() ? 1 : 0;
         expand = Math.abs(expand - target) < 0.002f ? target : Anim.approach(expand, target, dt, 16);
         // Nothing in here matches: it steps back so the windows that do stand out.
@@ -203,7 +203,7 @@ public class CategoryWindow {
             g.pose().pushMatrix();
             g.pose().translate(x + 5, y + (HEADER - ICON) / 2f);
             g.pose().scale(ICON / 16f);
-            g.renderItem(icon, 0, 0);
+            g.item(icon, 0, 0);
             g.pose().popMatrix();
         }
         int textY = y + (HEADER - Text.CAP) / 2;
@@ -227,7 +227,7 @@ public class CategoryWindow {
         if (body > 0) renderBody(g, mouseX, mouseY, dt, alpha, hovered, body);
     }
 
-    private void renderBody(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha, boolean hovered, int body) {
+    private void renderBody(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha, boolean hovered, int body) {
         g.enableScissor(x, y + HEADER, x + WIDTH, y + HEADER + body);
 
         List<Module> modules = modules();
@@ -272,7 +272,7 @@ public class CategoryWindow {
         g.disableScissor();
     }
 
-    private void renderMoreRow(GuiGraphics g, Row row, int rowY, int mouseX, int mouseY, float dt, float alpha, boolean interactive) {
+    private void renderMoreRow(GuiGraphicsExtractor g, Row row, int rowY, int mouseX, int mouseY, float dt, float alpha, boolean interactive) {
         boolean over = interactive && editing == null && Page.inside(mouseX, mouseY, x + 5, rowY, WIDTH - 9, MORE_ROW);
         row.moreHover = Anim.approach(row.moreHover, over ? 1 : 0, dt, 16);
         if (over) g.requestCursor(CursorTypes.POINTING_HAND);
@@ -290,7 +290,7 @@ public class CategoryWindow {
         Text.draw(g, "+" + row.hidden, x + 13 + Text.width(label), textY, Theme.fade(Theme.TEXT_FAINT, alpha));
     }
 
-    private void drawScrollbar(GuiGraphics g, int body, float alpha) {
+    private void drawScrollbar(GuiGraphicsExtractor g, int body, float alpha) {
         int s = Render2D.scale();
         int content = contentHeight();
         int thumb = Math.max(12, body * body / content);
@@ -308,7 +308,7 @@ public class CategoryWindow {
         return true;
     }
 
-    private void renderRow(GuiGraphics g, Module module, Row row, int rowY, int mouseX, int mouseY,
+    private void renderRow(GuiGraphicsExtractor g, Module module, Row row, int rowY, int mouseX, int mouseY,
                            float dt, float alpha, boolean hovered) {
         boolean over = hovered && !dragging && editing == null && expand > 0.98f && mouseY >= y + HEADER
             && Page.inside(mouseX, mouseY, x, rowY, WIDTH, ROW);
@@ -387,7 +387,7 @@ public class CategoryWindow {
     }
 
     /** Why a module matched: what was typed underlined in its name, or the setting it matched by. */
-    private void drawWhy(GuiGraphics g, Module module, ModuleSearch.Hit hit, int namePx, int textY, float alpha) {
+    private void drawWhy(GuiGraphicsExtractor g, Module module, ModuleSearch.Hit hit, int namePx, int textY, float alpha) {
         int s = Render2D.scale();
         int at = module.name.toLowerCase(Locale.ROOT).indexOf(query);
         if (hit.score() <= ModuleSearch.INSIDE && at >= 0) {

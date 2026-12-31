@@ -3,7 +3,7 @@ package com.cyanite.client.gui.render;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
@@ -33,7 +33,7 @@ public final class Quads implements GuiElementRenderState {
     private float maxY = -Float.MAX_VALUE;
     private ScreenRectangle bounds;
 
-    private Quads(GuiGraphics g, Identifier textureId, int color) {
+    private Quads(GuiGraphicsExtractor g, Identifier textureId, int color) {
         AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(textureId);
         this.texture = TextureSetup.singleTexture(tex.getTextureView(), tex.getSampler());
         this.pose = new Matrix3x2f(g.pose());
@@ -41,7 +41,7 @@ public final class Quads implements GuiElementRenderState {
         this.color = color;
     }
 
-    public static Quads of(GuiGraphics g, Identifier texture, int color) {
+    public static Quads of(GuiGraphicsExtractor g, Identifier texture, int color) {
         return new Quads(g, texture, color);
     }
 
@@ -66,7 +66,7 @@ public final class Quads implements GuiElementRenderState {
     }
 
     /** Hands it to the game; nothing happens if it's empty or wholly clipped away. */
-    public void submit(GuiGraphics g) {
+    public void submit(GuiGraphicsExtractor g) {
         if (n == 0) return;
         int x = (int) Math.floor(minX);
         int y = (int) Math.floor(minY);

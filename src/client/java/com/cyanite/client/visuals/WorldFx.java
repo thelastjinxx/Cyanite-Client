@@ -3,7 +3,7 @@ package com.cyanite.client.visuals;
 import com.cyanite.client.render.Render3D;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -95,7 +95,7 @@ public final class WorldFx {
     static void render3D(Render3D render) {
         if (rings.isEmpty() && words.isEmpty() && bursts.isEmpty()) return;
         long now = System.nanoTime();
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
         for (Burst b : bursts) {
             float t = age(b.start, now) / b.seconds;
             if (t >= 1) continue;
@@ -142,7 +142,7 @@ public final class WorldFx {
         return new Quaternionf().rotationYXZ((float) Math.PI - camera.yRot() * Mth.DEG_TO_RAD, -camera.xRot() * Mth.DEG_TO_RAD, 0);
     }
 
-    static void render2D(GuiGraphics g) {
+    static void render2D(GuiGraphicsExtractor g) {
         if (flashStrength <= 0) return;
         float t = age(flashStart, System.nanoTime()) / flashSeconds;
         if (t >= 1) {

@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.CyaniteClientMod;
 import com.cyanite.client.config.Config;
 import com.cyanite.client.donut.DonutSmp;
@@ -16,13 +17,12 @@ import com.google.gson.JsonElement;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -282,7 +282,7 @@ public class BetaGuiScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         float a = Anim.easeOut(progress);
         if (minecraft.level == null) renderPanorama(g, partialTick);
         if (hudMode) a *= 0.4f;
@@ -291,10 +291,10 @@ public class BetaGuiScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int guiMouseX, int guiMouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int guiMouseX, int guiMouseY, float partialTick) {
         // Beta UI switched off from Look & feel: straight back to the classic menu, on its GUI tab.
         if (!GuiSettings.BETA.get()) {
-            minecraft.setScreen(new ClickGuiScreen(parent, 3));
+            minecraft.gui.setScreen(new ClickGuiScreen(parent, 3));
             return;
         }
         long now = System.nanoTime();
@@ -303,7 +303,7 @@ public class BetaGuiScreen extends Screen {
         if (Anim.enabled()) progress = Anim.clamp(progress + (closing ? -dt / CLOSE_TIME : dt / OPEN_TIME));
         else progress = closing ? 0 : 1;
         if (closing && progress <= 0) {
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
             return;
         }
 
@@ -346,7 +346,7 @@ public class BetaGuiScreen extends Screen {
         }
     }
 
-    private void renderHudMode(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderHudMode(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         hudPage.resize(uiW, uiH);
         hudPage.shownFor += dt;
         hudPage.render(g, mouseX, mouseY, dt, a);
@@ -361,7 +361,7 @@ public class BetaGuiScreen extends Screen {
         Widgets.button(g, bx, 8, bw, 16, back, h[0], true, a);
     }
 
-    private void renderWindow(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderWindow(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         int[] size = searching() ? null : WIDE_PAGES.get(nav.key);
         int targetW = Math.min(uiW - 24, size == null ? WIDTH : size[0]);
         int targetH = Math.min(uiH - 24, size == null ? HEIGHT : size[1]);
@@ -420,7 +420,7 @@ public class BetaGuiScreen extends Screen {
 
     // ---- Top bar: name, search, how many are on, close
 
-    private void renderTopBar(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderTopBar(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         int accent = Theme.accent();
         int mid = wy + TOPBAR / 2;
@@ -496,7 +496,7 @@ public class BetaGuiScreen extends Screen {
         return Math.max(s + 1, Math.round(s * 1.5f));
     }
 
-    private static void drawBig(GuiGraphics g, String text, int x, int y, int color) {
+    private static void drawBig(GuiGraphicsExtractor g, String text, int x, int y, int color) {
         int s = Render2D.scale();
         int big = bigScale();
         g.pose().pushMatrix();
@@ -531,7 +531,7 @@ public class BetaGuiScreen extends Screen {
         return 0xFF000000 | java.awt.Color.HSBtoRGB(h - (float) Math.floor(h), 0.55f, 0.95f);
     }
 
-    private void renderSidebar(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderSidebar(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         int y = cy + 6;
         String group = null;
@@ -719,7 +719,7 @@ public class BetaGuiScreen extends Screen {
         listW = Math.max(220, Math.round(cw * 0.47f));
     }
 
-    private void renderList(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderList(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         layoutColumns();
         List<Row> list = rows();
         int x = listX();
@@ -770,7 +770,7 @@ public class BetaGuiScreen extends Screen {
         Render2D.end(g);
     }
 
-    private void row(GuiGraphics g, Row row, int index, int x, int y, int w, int mouseX, int mouseY, float dt, float a) {
+    private void row(GuiGraphicsExtractor g, Row row, int index, int x, int y, int w, int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         Module m = row.module;
         boolean current = m != null && m == selected || index == cursor;
@@ -844,7 +844,7 @@ public class BetaGuiScreen extends Screen {
 
     // ---- The right: the picked module's settings
 
-    private void renderInspector(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderInspector(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         int x = listX() + listW + 12;
         int w = cx + cw - x - 12;
         int s = Render2D.scale();
@@ -910,7 +910,7 @@ public class BetaGuiScreen extends Screen {
     }
 
     /** A small rounded tag. @return where the next one can go */
-    private static int chip(GuiGraphics g, String text, int x, int y, int fill, int color) {
+    private static int chip(GuiGraphicsExtractor g, String text, int x, int y, int fill, int color) {
         int s = Render2D.scale();
         int w = Text.width(text) + 10;
         Render2D.pixels(g);
@@ -921,7 +921,7 @@ public class BetaGuiScreen extends Screen {
     }
 
     /** Nothing picked yet: a few pointers instead of an empty column. */
-    private void emptyInspector(GuiGraphics g, int x, int w, float a) {
+    private void emptyInspector(GuiGraphicsExtractor g, int x, int w, float a) {
         int s = Render2D.scale();
         String head = "Pick a module";
         int y = cy + ch / 2 - 34;
@@ -942,7 +942,7 @@ public class BetaGuiScreen extends Screen {
     }
 
     /** A soft accent band behind the setting search found, so the eye lands on it. */
-    private static void highlight(GuiGraphics g, List<Setting<?>> settings, Setting<?> target, int x, int y, int w, float a) {
+    private static void highlight(GuiGraphicsExtractor g, List<Setting<?>> settings, Setting<?> target, int x, int y, int w, float a) {
         int s = Render2D.scale();
         int ry = y;
         for (Setting<?> st : settings) {
@@ -969,7 +969,7 @@ public class BetaGuiScreen extends Screen {
 
     // ---- Look & feel
 
-    private void renderLook(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderLook(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         int w = 260;
         int x = cx + (cw - w) / 2;
         int y = cy + 12;
@@ -1022,7 +1022,7 @@ public class BetaGuiScreen extends Screen {
         return cy + 4 - Page.TOP;
     }
 
-    private void renderPage(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderPage(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         Page page = nav.page;
         page.resize(cw, ch + Page.TOP - 4);
         page.shownFor += dt;
@@ -1037,7 +1037,7 @@ public class BetaGuiScreen extends Screen {
     // ---- Footer
 
     /** Hints as keycaps: the key in a little cap, what it does beside it. As many as fit. */
-    private void renderFooter(GuiGraphics g, float a) {
+    private void renderFooter(GuiGraphicsExtractor g, float a) {
         int s = Render2D.scale();
         int y = wy + wh - FOOT + (FOOT - Text.CAP) / 2;
         String[][] hints = nav.kind == Kind.PAGE || nav.kind == Kind.LOOK
@@ -1305,7 +1305,7 @@ public class BetaGuiScreen extends Screen {
         int key = event.key();
         if (hudMode) {
             if (hudPage.keyPressed(event)) return true;
-            if (key == GLFW.GLFW_KEY_ESCAPE || CyaniteClientMod.clickGuiKey().matches(event)) {
+            if (key == InputConstants.KEY_ESCAPE || CyaniteClientMod.clickGuiKey().matches(event)) {
                 leaveHud();
                 return true;
             }
@@ -1313,15 +1313,15 @@ public class BetaGuiScreen extends Screen {
         }
         if (nav.kind == Kind.PAGE && !searching() && !search.isFocused() && nav.page.keyPressed(event)) return true;
 
-        if (key == GLFW.GLFW_KEY_F && event.hasControlDown()) {
+        if (key == InputConstants.KEY_F && event.hasControlDown()) {
             search.setFocused(true);
             return true;
         }
         boolean listShown = searching() || nav.kind == Kind.FAVOURITES || nav.kind == Kind.ACTIVE || nav.kind == Kind.CATEGORY;
-        if (listShown && (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_UP)) {
+        if (listShown && (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_UP)) {
             List<Row> list = rows();
             if (list.isEmpty()) return true;
-            cursor = Math.max(0, Math.min(list.size() - 1, cursor + (key == GLFW.GLFW_KEY_DOWN ? 1 : -1)));
+            cursor = Math.max(0, Math.min(list.size() - 1, cursor + (key == InputConstants.KEY_DOWN ? 1 : -1)));
             Row row = list.get(cursor);
             if (row.module != null) select(row.module, row.setting);
             int top = cursor * ROW;
@@ -1330,7 +1330,7 @@ public class BetaGuiScreen extends Screen {
             else if (top + ROW > listScroll + visible) listScroll = top + ROW - visible;
             return true;
         }
-        if (listShown && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
+        if (listShown && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
             List<Row> list = rows();
             if (cursor < 0 && !list.isEmpty()) cursor = 0;
             if (cursor >= 0 && cursor < list.size()) {
@@ -1344,7 +1344,7 @@ public class BetaGuiScreen extends Screen {
             }
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             // One Esc clears a search, the next closes: never a third just to leave the box.
             if (searching()) {
                 search.clear();
@@ -1356,7 +1356,7 @@ public class BetaGuiScreen extends Screen {
             return true;
         }
         // The menu key closes it even from the search box, unless it's a key that types (rebound to a letter).
-        boolean types = key >= GLFW.GLFW_KEY_SPACE && key <= GLFW.GLFW_KEY_GRAVE_ACCENT;
+        boolean types = key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_GRAVE;
         if (CyaniteClientMod.clickGuiKey().matches(event) && !SettingsList.isEditing() && !(search.isFocused() && types)) {
             onClose();
             return true;

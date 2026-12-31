@@ -8,7 +8,7 @@ import com.cyanite.client.system.WorldScan;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -84,7 +84,7 @@ public class TargetHud extends HudElement {
     }
 
     @Override
-    public void draw(GuiGraphics g, float alpha, boolean editing) {
+    public void draw(GuiGraphicsExtractor g, float alpha, boolean editing) {
         if (target == null) return;
         Minecraft mc = Minecraft.getInstance();
         int s = Render2D.scale();
@@ -142,8 +142,8 @@ public class TargetHud extends HudElement {
                 g.pose().pushMatrix();
                 g.pose().translate(ix, ty);
                 g.pose().scale(ITEM / 16f);
-                g.renderItem(stack, 0, 0);
-                g.renderItemDecorations(mc.font, stack, 0, 0);
+                g.item(stack, 0, 0);
+                g.itemDecorations(mc.font, stack, 0, 0);
                 g.pose().popMatrix();
                 if (stack.isDamageableItem()) {
                     int pct = Math.round(100f * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage());

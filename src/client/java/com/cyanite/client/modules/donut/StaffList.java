@@ -114,7 +114,7 @@ public class StaffList extends Module {
             .thenComparing(p -> p.getProfile().name(), String.CASE_INSENSITIVE_ORDER));
         for (PlayerInfo info : players) {
             String name = info.getProfile().name();
-            int star = starColor(mc.gui.getTabList().getNameForDisplay(info));
+            int star = starColor(mc.gui.hud.getTabList().getNameForDisplay(info));
             if (star != 0) online.add(new Staff(name, star));
             else if (named.contains(name.toLowerCase(Locale.ROOT))) online.add(new Staff(name, NAMED));
         }

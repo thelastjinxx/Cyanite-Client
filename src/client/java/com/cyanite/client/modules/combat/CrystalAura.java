@@ -95,7 +95,7 @@ public class CrystalAura extends Module {
     public void onTick() {
         if (wait > 0) wait--;
         target = null;
-        if (mc.screen != null || ThrowAtFeet.busy()) return;
+        if (mc.gui.screen() != null || ThrowAtFeet.busy()) return;
         if (pauseOnUse.get() && (mc.player.isUsingItem() || AutoGap.busy())) return;
         target = findTarget();
         if (target == null) return;

@@ -2,7 +2,7 @@ package com.cyanite.client.gui.render;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -155,11 +155,11 @@ final class TrueTypeFont {
         return width + tracking * Math.max(0, count - 1);
     }
 
-    void draw(GuiGraphics g, String text, int x, int y, int color) {
+    void draw(GuiGraphicsExtractor g, String text, int x, int y, int color) {
         draw(g, text, x, y, color, 0);
     }
 
-    void draw(GuiGraphics g, String text, int x, int y, int color, float tracking) {
+    void draw(GuiGraphicsExtractor g, String text, int x, int y, int color, float tracking) {
         float pen = x;
         int base = y + baseline;
         // The whole string as one piece for the game's GUI, not one per letter.

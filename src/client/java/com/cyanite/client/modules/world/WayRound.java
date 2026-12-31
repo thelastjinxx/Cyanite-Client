@@ -180,7 +180,7 @@ final class WayRound {
     }
 
     private boolean lavaAt(int x, int z) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         byte known = lava.get(key);
         if (known == 0) {
             // Not loaded: nothing's known about it, so it's no place to dig.
@@ -196,7 +196,7 @@ final class WayRound {
     }
 
     private boolean hardAt(int x, int z) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         byte known = hard.get(key);
         if (known == 0) {
             boolean any = !loaded(x, z);
@@ -211,7 +211,7 @@ final class WayRound {
     }
 
     private boolean floorAt(int x, int z) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         byte known = floor.get(key);
         if (known == 0) {
             boolean solid = false;

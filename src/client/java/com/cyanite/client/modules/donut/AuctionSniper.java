@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -462,7 +462,7 @@ public class AuctionSniper extends Module {
     /** Clicks a slot the way a left click does, leaving the menu looking as it did: the server says what's really there. */
     private void click(AbstractContainerMenu menu, int slot, Kind kind, long now) {
         ItemStack shown = menu.slots.get(slot).getItem().copy();
-        mc.gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ClickType.PICKUP, mc.player);
+        mc.gameMode.handleInventoryMouseClick(menu.containerId, slot, 0, ContainerInput.PICKUP, mc.player);
         // The click picked it up here; until the server answers, it stays where it was, and nothing's on the cursor.
         menu.slots.get(slot).set(shown);
         menu.setCarried(ItemStack.EMPTY);
@@ -564,7 +564,7 @@ public class AuctionSniper extends Module {
         if (goneSince == 0) goneSince = now;
         // The purchase closed it (a moment's grace, in case the server is opening it again itself): back to the auction house.
         boolean asked = out != null && out.containerId == -1 && now - out.at < 1000;
-        if (afterBuy && reopens < 3 && mc.screen == null && now - goneSince > 250 && !asked) {
+        if (afterBuy && reopens < 3 && mc.gui.screen() == null && now - goneSince > 250 && !asked) {
             reopens++;
             out = new Out(Kind.ANVIL, -1, -1, now);
             lastPurchaseClick = now;
@@ -585,7 +585,7 @@ public class AuctionSniper extends Module {
 
     /** The open auction house page: a chest menu titled "Auction..." with the anvil in its bottom row. */
     public AbstractContainerMenu auctionMenu() {
-        if (mc.player == null || !(mc.screen instanceof AbstractContainerScreen<?> screen) || !isAuctionTitle(screen.getTitle().getString())) return null;
+        if (mc.player == null || !(mc.gui.screen() instanceof AbstractContainerScreen<?> screen) || !isAuctionTitle(screen.getTitle().getString())) return null;
         AbstractContainerMenu menu = screen.getMenu();
         if (menu != mc.player.containerMenu || menu == mc.player.inventoryMenu) return null;
         int size = containerSize(menu);
@@ -601,7 +601,7 @@ public class AuctionSniper extends Module {
 
     /** The server's menu that's open, whatever it is. */
     private AbstractContainerMenu serverMenu() {
-        if (mc.player == null || !(mc.screen instanceof AbstractContainerScreen<?> screen)) return null;
+        if (mc.player == null || !(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) return null;
         AbstractContainerMenu menu = screen.getMenu();
         return menu == mc.player.inventoryMenu || menu != mc.player.containerMenu ? null : menu;
     }

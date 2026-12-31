@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
@@ -326,7 +326,7 @@ public final class Visuals {
     }
 
     /** Under the HUD: health bars over heads, the hurt tint, the armor readout. */
-    private static void renderWorldOverlay(GuiGraphics g, DeltaTracker delta) {
+    private static void renderWorldOverlay(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!live() || mc.player == null) return;
         float partial = delta.getGameTimeDeltaPartialTick(true);

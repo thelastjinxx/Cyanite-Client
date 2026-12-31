@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.render;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.config.Config;
 import com.cyanite.client.gui.Theme;
 import com.cyanite.client.gui.WaypointScreen;
@@ -19,12 +20,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Camera;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -64,8 +64,8 @@ public class Waypoints extends Module {
     private static final int BADGE = 7;
     private static final int PAD = 3;
 
-    private final KeybindSetting addKey = add(new KeybindSetting("Add key", GLFW.GLFW_KEY_B));
-    private final KeybindSetting menuKey = add(new KeybindSetting("Menu key", GLFW.GLFW_KEY_N));
+    private final KeybindSetting addKey = add(new KeybindSetting("Add key", InputConstants.KEY_B));
+    private final KeybindSetting menuKey = add(new KeybindSetting("Menu key", InputConstants.KEY_N));
     private final BoolSetting beams = add(new BoolSetting("Beams", true));
     private final BoolSetting arrows = add(new BoolSetting("Arrows", true));
     private final BoolSetting coordinates = add(new BoolSetting("Coordinates", true));
@@ -117,12 +117,12 @@ public class Waypoints extends Module {
 
     @Override
     public void onKey(int key) {
-        if (!inGame() || mc.screen != null) return;
+        if (!inGame() || mc.gui.screen() != null) return;
         if (addKey.isBound() && key == addKey.get()) {
             Waypoint wp = add("", nextColor());
             Notify.send("Waypoint added", wp.name + " at " + wp.coords(), false, false, false);
         } else if (menuKey.isBound() && key == menuKey.get()) {
-            mc.setScreen(new WaypointScreen(this, key));
+            mc.gui.setScreen(new WaypointScreen(this, key));
         }
     }
 
@@ -265,8 +265,8 @@ public class Waypoints extends Module {
     // ---- On screen
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
-        Camera camera = mc.gameRenderer.getMainCamera();
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
+        Camera camera = mc.gameRenderer.mainCamera();
         Vec3 eye = camera.position();
         var window = mc.getWindow();
         double midX = window.getWidth() / 2.0;
@@ -294,7 +294,7 @@ public class Waypoints extends Module {
     }
 
     /** The round badge with its initial, and under it the name and distance (the coordinates too, when focused). */
-    private void badge(GuiGraphics g, Shown shown, boolean focused) {
+    private void badge(GuiGraphicsExtractor g, Shown shown, boolean focused) {
         Waypoint wp = shown.wp();
         int unit = Render2D.scale();
         g.pose().pushMatrix();
@@ -338,7 +338,7 @@ public class Waypoints extends Module {
     }
 
     /** A little arrow of its colour on a ring round the crosshair, pointing the way to turn. */
-    private void arrow(GuiGraphics g, Shown shown, Camera camera) {
+    private void arrow(GuiGraphicsExtractor g, Shown shown, Camera camera) {
         Vec3 eye = camera.position();
         float towards = (float) Math.toDegrees(Math.atan2(shown.at().z - eye.z, shown.at().x - eye.x)) - 90f;
         double turn = Math.toRadians(Mth.wrapDegrees(towards - camera.yRot()));

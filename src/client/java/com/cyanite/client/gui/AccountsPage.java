@@ -1,16 +1,16 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.account.Accounts;
 import com.cyanite.client.account.MicrosoftAuth;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -58,7 +58,7 @@ final class AccountsPage extends Page {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         x = (width - W) / 2;
         y = TOP + Math.round((1 - entrance()) * -6);
@@ -126,7 +126,7 @@ final class AccountsPage extends Page {
         }
     }
 
-    private void renderAdding(GuiGraphics g, int boxY, int mouseX, int mouseY, float dt, float a) {
+    private void renderAdding(GuiGraphicsExtractor g, int boxY, int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         int bx = x + PAD;
         int bw = W - PAD * 2;
@@ -171,7 +171,7 @@ final class AccountsPage extends Page {
         }
     }
 
-    private void renderRow(GuiGraphics g, String key, String name, String tag, boolean active, boolean removable, int rowY,
+    private void renderRow(GuiGraphicsExtractor g, String key, String name, String tag, boolean active, boolean removable, int rowY,
                            int mouseX, int mouseY, float dt, float a, Runnable use, Runnable remove) {
         int s = Render2D.scale();
         boolean over = inside(mouseX, mouseY, x + 3, rowY, W - 6, ROW);
@@ -212,7 +212,7 @@ final class AccountsPage extends Page {
         }
     }
 
-    private void addButton(GuiGraphics g, int bx, int by, int mouseX, int mouseY, float dt, float a) {
+    private void addButton(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY, float dt, float a) {
         boolean over = inside(mouseX, mouseY, bx, by, ADD_W, FIELD);
         float h = hover("addcracked", over, dt);
         if (over) g.requestCursor(CursorTypes.POINTING_HAND);
@@ -232,7 +232,7 @@ final class AccountsPage extends Page {
     }
 
     /** @return the x just past the button, for laying out a row of them. */
-    private int textButton(GuiGraphics g, String key, String label, int bx, int by, int mouseX, int mouseY,
+    private int textButton(GuiGraphicsExtractor g, String key, String label, int bx, int by, int mouseX, int mouseY,
                            float dt, float a, int color, int hoverColor, Runnable action) {
         int w = Text.width(label);
         boolean over = inside(mouseX, mouseY, bx - 3, by - 3, w + 6, Text.CAP + 6);
@@ -363,11 +363,11 @@ final class AccountsPage extends Page {
     boolean keyPressed(KeyEvent event) {
         if (!crackedOpen) return false;
         int key = event.key();
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
             addCracked();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             closeCracked();
             return true;
         }

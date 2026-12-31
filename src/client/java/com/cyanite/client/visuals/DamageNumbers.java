@@ -98,7 +98,7 @@ public final class DamageNumbers {
     static void render3D(Render3D render) {
         if (pops.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        Quaternionf facing = WorldFx.facing(mc.gameRenderer.getMainCamera());
+        Quaternionf facing = WorldFx.facing(mc.gameRenderer.mainCamera());
         long now = System.nanoTime();
         float length = LENGTH.get().floatValue();
         float scale = SCALE.get().floatValue();

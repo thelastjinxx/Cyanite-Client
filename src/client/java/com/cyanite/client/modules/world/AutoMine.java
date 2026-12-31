@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.world;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.cyanite.client.modules.combat.AntiBot;
 import com.cyanite.client.modules.donut.AuctionBuyer;
 import com.cyanite.client.modules.donut.DrillCut;
@@ -36,7 +37,7 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -442,7 +443,7 @@ public class AutoMine extends Module implements Rejoin.Client {
 
     /** Whether vanilla should treat attack as held this tick: only with the crosshair on the planned block. */
     public boolean shouldAttack() {
-        return mc.screen == null && wantsToMine();
+        return mc.gui.screen() == null && wantsToMine();
     }
 
     /** The crosshair's on the planned block, with the right tool, facing the right way. */
@@ -607,7 +608,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         if (unstick(player)) return;
         move(player, walk && !backOff, backOff);
         // With a menu open the game won't hold attack for us, so mine the way it would have.
-        if (mc.screen != null && wantsToMine() && mc.hitResult instanceof BlockHitResult hit
+        if (mc.gui.screen() != null && wantsToMine() && mc.hitResult instanceof BlockHitResult hit
             && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
             player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         }
@@ -1190,7 +1191,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             if (inventory.getSelectedSlot() != eatSlot) inventory.setSelectedSlot(eatSlot);
             steering = Input.EMPTY;
             // Held use keeps it going; starting it straight off means no clicking the block ahead.
-            if (mc.screen == null) mc.options.keyUse.setDown(true);
+            if (mc.gui.screen() == null) mc.options.keyUse.setDown(true);
             if (!player.isUsingItem()) mc.gameMode.useItem(player, InteractionHand.MAIN_HAND);
             return true;
         }
@@ -1251,7 +1252,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             stop("Stopped", "Tool almost broken, and no spare");
             return true;
         }
-        mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, drillSlot, ClickType.SWAP, player);
+        mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, drillSlot, ContainerInput.SWAP, player);
         Notify.send("Auto Mine", "Tool almost broken: swapped in a spare " + inventory.getItem(drillSlot).getHoverName().getString(), false, false, false);
         // Another tool might cut differently: check it again.
         watched = 0;
@@ -1327,7 +1328,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             dumpForRoom = false;
             return false;
         }
-        mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, 1, ClickType.THROW, player);
+        mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, 1, ContainerInput.THROW, player);
         dumpNext = now + 120 + random.nextInt(180);
         return true;
     }
@@ -1563,7 +1564,7 @@ public class AutoMine extends Module implements Rejoin.Client {
             } else {
                 // Whatever the off hand held lands where the bottles were: remember it, to put it back.
                 if (offhandWas < 0 && !player.getOffhandItem().isEmpty()) offhandWas = slot;
-                mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ClickType.SWAP, player);
+                mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ContainerInput.SWAP, player);
                 repairNext = Math.max(repairNext, now + 150);
                 return true;
             }
@@ -1654,7 +1655,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         repairing = false;
         if (offhandWas >= 0) {
             int menuSlot = menuSlot(offhandWas);
-            if (menuSlot >= 0) mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ClickType.SWAP, player);
+            if (menuSlot >= 0) mc.gameMode.handleInventoryMouseClick(player.containerMenu.containerId, menuSlot, OFFHAND_BUTTON, ContainerInput.SWAP, player);
         }
         offhandWas = -1;
     }
@@ -1735,7 +1736,7 @@ public class AutoMine extends Module implements Rejoin.Client {
         if (into < 0) into = drillSlot == 8 ? 7 : 8;
         int menuSlot = menuSlot(slot);
         if (menuSlot < 0) return -1;
-        mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, menuSlot, into, ClickType.SWAP, mc.player);
+        mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, menuSlot, into, ContainerInput.SWAP, mc.player);
         return into;
     }
 
@@ -1807,11 +1808,11 @@ public class AutoMine extends Module implements Rejoin.Client {
             double range = spawnerRange.get();
             int chunks = (int) Math.ceil(range / 16);
             ChunkPos centre = player.chunkPosition();
-            for (int cx = centre.x - chunks; cx <= centre.x + chunks; cx++) {
-                for (int cz = centre.z - chunks; cz <= centre.z + chunks; cz++) {
+            for (int cx = centre.x() - chunks; cx <= centre.x() + chunks; cx++) {
+                for (int cz = centre.z() - chunks; cz <= centre.z() + chunks; cz++) {
                     if (!mc.level.hasChunk(cx, cz)) continue;
                     for (BlockEntity entity : mc.level.getChunk(cx, cz).getBlockEntities().values()) {
-                        if (!(entity instanceof SpawnerBlockEntity spawner) || SpawnerFinder.mobOf(spawner) != EntityType.SKELETON) continue;
+                        if (!(entity instanceof SpawnerBlockEntity spawner) || SpawnerFinder.mobOf(spawner) != EntityTypes.SKELETON) continue;
                         BlockPos pos = spawner.getBlockPos();
                         double distance = Math.sqrt(pos.distToCenterSqr(player.position()));
                         if (distance > range || !reportedSpawners.add(pos.immutable())) continue;

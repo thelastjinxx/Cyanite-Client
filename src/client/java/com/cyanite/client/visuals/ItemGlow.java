@@ -85,7 +85,7 @@ public final class ItemGlow {
             if (NAMES.get()) {
                 String text = stack.getHoverName().getString() + (stack.getCount() > 1 ? " x" + stack.getCount() : "");
                 var font = mc.font;
-                render.text(at.add(0, bob + 0.6, 0), WorldFx.facing(mc.gameRenderer.getMainCamera()), 0.02f,
+                render.text(at.add(0, bob + 0.6, 0), WorldFx.facing(mc.gameRenderer.mainCamera()), 0.02f,
                     -font.width(text) / 2f, -font.lineHeight, text, 0xFF000000 | rgb, 0x60000000, false);
             }
         }

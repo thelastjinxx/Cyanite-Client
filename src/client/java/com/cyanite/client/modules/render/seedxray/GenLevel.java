@@ -81,11 +81,11 @@ final class GenLevel implements WorldGenLevel {
     }
 
     void put(ProtoChunk chunk) {
-        chunks.put(chunk.getPos().toLong(), chunk);
+        chunks.put(chunk.getPos().pack(), chunk);
     }
 
     @Nullable ProtoChunk chunk(int x, int z) {
-        return chunks.get(ChunkPos.asLong(x, z));
+        return chunks.get(ChunkPos.pack(x, z));
     }
 
     /** The chunk being decorated: writes go only as far as the chunks around it. */
@@ -101,14 +101,14 @@ final class GenLevel implements WorldGenLevel {
 
     @Override
     public @Nullable ChunkAccess getChunk(int x, int z, ChunkStatus status, boolean required) {
-        ProtoChunk chunk = chunks.get(ChunkPos.asLong(x, z));
+        ProtoChunk chunk = chunks.get(ChunkPos.pack(x, z));
         if (chunk == null && required) throw new IllegalStateException("Chunk " + x + ", " + z + " is outside what's generated");
         return chunk;
     }
 
     @Override
     public boolean hasChunk(int x, int z) {
-        return chunks.containsKey(ChunkPos.asLong(x, z));
+        return chunks.containsKey(ChunkPos.pack(x, z));
     }
 
     @Override
@@ -125,7 +125,7 @@ final class GenLevel implements WorldGenLevel {
     public boolean ensureCanWrite(BlockPos pos) {
         int x = SectionPos.blockToSectionCoord(pos.getX());
         int z = SectionPos.blockToSectionCoord(pos.getZ());
-        return Math.abs(center.x - x) <= 1 && Math.abs(center.z - z) <= 1 && hasChunk(x, z);
+        return Math.abs(center.x() - x) <= 1 && Math.abs(center.z() - z) <= 1 && hasChunk(x, z);
     }
 
     @Override

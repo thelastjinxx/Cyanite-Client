@@ -1,7 +1,7 @@
 package com.cyanite.client.gui;
 
 import com.cyanite.client.gui.render.Render2D;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Window chrome shared by every panel: shadow, glow, border, body and header. */
 final class Panel {
@@ -13,7 +13,7 @@ final class Panel {
      * @param headerHover 0 to 1
      * @param line        0 to 1, how much of the accent separator under the header shows
      */
-    static void draw(GuiGraphics g, int x, int y, int w, int header, int body,
+    static void draw(GuiGraphicsExtractor g, int x, int y, int w, int header, int body,
                      float alpha, float focus, float headerHover, float line) {
         int s = Render2D.scale();
         int px = x * s;

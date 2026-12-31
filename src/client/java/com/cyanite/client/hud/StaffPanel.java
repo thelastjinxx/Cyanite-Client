@@ -5,7 +5,7 @@ import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.modules.donut.StaffList;
 import com.cyanite.client.system.Modules;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +45,7 @@ public class StaffPanel extends HudElement {
     }
 
     @Override
-    public void draw(GuiGraphics g, float alpha, boolean editing) {
+    public void draw(GuiGraphicsExtractor g, float alpha, boolean editing) {
         if (!shown) return;
         int s = Render2D.scale();
         int accent = Theme.accent();
@@ -82,7 +82,7 @@ public class StaffPanel extends HudElement {
     }
 
     /** A five-pointed star centred on (cx, cy), {@code r} pixels to each point. */
-    private static void star(GuiGraphics g, double cx, double cy, double r, int color) {
+    private static void star(GuiGraphicsExtractor g, double cx, double cy, double r, int color) {
         double[][] p = new double[10][];
         for (int i = 0; i < 10; i++) {
             double a = Math.toRadians(-90 + i * 36);

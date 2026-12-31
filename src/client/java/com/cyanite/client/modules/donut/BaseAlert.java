@@ -20,7 +20,7 @@ import com.cyanite.client.system.setting.StringSetting;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -264,8 +264,8 @@ public class BaseAlert extends Module {
     private void collect(List<Container> containers, List<BlockPos> structures) {
         ChunkPos center = mc.player.chunkPosition();
         int radius = mc.options.getEffectiveRenderDistance();
-        for (int cx = center.x - radius; cx <= center.x + radius; cx++) {
-            for (int cz = center.z - radius; cz <= center.z + radius; cz++) {
+        for (int cx = center.x() - radius; cx <= center.x() + radius; cx++) {
+            for (int cz = center.z() - radius; cz <= center.z() + radius; cz++) {
                 if (!mc.level.hasChunk(cx, cz)) continue;
                 LevelChunk chunk = mc.level.getChunk(cx, cz);
                 for (BlockEntity entity : chunk.getBlockEntities().values()) {
@@ -672,7 +672,7 @@ public class BaseAlert extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!markers.get()) return;
         Vec3 eye = mc.player.getEyePosition(partialTick);
         int unit = Render2D.scale();
@@ -687,7 +687,7 @@ public class BaseAlert extends Module {
         }
     }
 
-    private void drawMarker(GuiGraphics g, Base base, double distance) {
+    private void drawMarker(GuiGraphicsExtractor g, Base base, double distance) {
         int s = Render2D.scale();
         int rgb = 0xFF000000 | color.get();
         int r = 9 * s;

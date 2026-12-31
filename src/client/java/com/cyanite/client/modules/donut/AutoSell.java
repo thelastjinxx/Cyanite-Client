@@ -87,14 +87,14 @@ public class AutoSell extends Module {
     @Override
     public void onTick() {
         // A confirmation menu from the server: let the player answer it, then carry on.
-        if (mc.screen instanceof AbstractContainerScreen<?>) {
+        if (mc.gui.screen() instanceof AbstractContainerScreen<?>) {
             if (!waitingForMenu) {
                 waitingForMenu = true;
                 Notify.send("Auto Sell", "Confirm in the menu, then it carries on", false, false, false);
             }
             return;
         }
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
         waitingForMenu = false;
 
         if (wait > 0) {

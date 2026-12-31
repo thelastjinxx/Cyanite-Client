@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.CyaniteClientMod;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
@@ -8,10 +9,9 @@ import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Modules;
 import com.google.gson.JsonObject;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -140,7 +140,7 @@ final class ModulesPage extends Page {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         String q = search.text().strip().toLowerCase(Locale.ROOT);
         if (!q.equals(query)) {
             query = q;
@@ -197,7 +197,7 @@ final class ModulesPage extends Page {
         }
     }
 
-    private void renderSearch(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    private void renderSearch(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         // Level with the tabs, on whichever side has room; above the footer if neither does.
         int h = TabBar.HEIGHT;
         int y = tabs.isEmpty() ? 8 : tabs.y();
@@ -228,24 +228,24 @@ final class ModulesPage extends Page {
     @Override
     boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        if (key == GLFW.GLFW_KEY_F && event.hasControlDown()) {
+        if (key == InputConstants.KEY_F && event.hasControlDown()) {
             search.setFocused(true);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             // One Esc clears the search, the next closes: never a third just to leave the box.
             search.setFocused(false);
             if (query.isEmpty()) return false;
             search.clear();
             return true;
         }
-        if (!query.isEmpty() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
+        if (!query.isEmpty() && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
             if (best != null) best.toggle();
             return true;
         }
         if (!search.isFocused()) return false;
         // The menu key still closes the menu from the box, unless it's been rebound to a key that types.
-        boolean types = key >= GLFW.GLFW_KEY_SPACE && key <= GLFW.GLFW_KEY_GRAVE_ACCENT;
+        boolean types = key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_GRAVE;
         if (CyaniteClientMod.clickGuiKey().matches(event) && !types) return false;
         return search.keyPressed(event);
     }

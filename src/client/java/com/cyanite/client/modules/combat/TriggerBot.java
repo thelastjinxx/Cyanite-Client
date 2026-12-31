@@ -32,7 +32,7 @@ public class TriggerBot extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null || mc.player.isUsingItem()) return;
+        if (mc.gui.screen() != null || mc.player.isUsingItem()) return;
         if (!(mc.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity target)) return;
         if (!target.isAlive() || !isTarget(target)) return;
         if (weaponOnly.get() && !isWeapon(mc.player.getMainHandItem())) return;

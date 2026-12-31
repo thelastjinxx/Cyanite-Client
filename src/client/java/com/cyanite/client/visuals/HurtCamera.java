@@ -34,7 +34,7 @@ public final class HurtCamera {
         // The roll as you die stays as it is.
         if (e.isDeadOrDying()) {
             float h = Math.min(e.deathTime + partial, 20);
-            pose.mulPose(Axis.ZP.rotationDegrees(40 - 8000 / (h + 200)));
+            pose.rotate(Axis.ZP.rotationDegrees(40 - 8000 / (h + 200)));
         }
         if (!SHAKE.get()) return true;
         float t = e.hurtTime - partial;
@@ -46,20 +46,20 @@ public final class HurtCamera {
             case "Bounce" -> {
                 float s = Mth.sin(g * g * Mth.PI);
                 pose.translate(0, -s * 0.09f * k, 0);
-                pose.mulPose(Axis.XP.rotationDegrees(s * 5 * k));
+                pose.rotate(Axis.XP.rotationDegrees(s * 5 * k));
             }
             case "Shake" -> {
                 float amp = g * g * k;
-                pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(t * 5.3f) * 5 * amp));
-                pose.mulPose(Axis.XP.rotationDegrees(Mth.cos(t * 7.1f) * 2.5f * amp));
+                pose.rotate(Axis.ZP.rotationDegrees(Mth.sin(t * 5.3f) * 5 * amp));
+                pose.rotate(Axis.XP.rotationDegrees(Mth.cos(t * 7.1f) * 2.5f * amp));
                 pose.translate(Mth.sin(t * 6.7f) * 0.03f * amp, Mth.cos(t * 4.9f) * 0.03f * amp, 0);
             }
             default -> {
                 float s = Mth.sin(g * g * g * g * Mth.PI);
                 float dir = e.getHurtDir();
-                pose.mulPose(Axis.YP.rotationDegrees(-dir));
-                pose.mulPose(Axis.ZP.rotationDegrees(-s * 14 * k));
-                pose.mulPose(Axis.YP.rotationDegrees(dir));
+                pose.rotate(Axis.YP.rotationDegrees(-dir));
+                pose.rotate(Axis.ZP.rotationDegrees(-s * 14 * k));
+                pose.rotate(Axis.YP.rotationDegrees(dir));
             }
         }
         return true;

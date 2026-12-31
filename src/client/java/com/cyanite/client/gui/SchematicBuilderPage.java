@@ -10,7 +10,7 @@ import com.cyanite.client.modules.world.area.Region;
 import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.setting.Setting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.List;
 import java.util.Locale;
@@ -43,7 +43,7 @@ final class SchematicBuilderPage extends ToolPage {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         frame(dt);
         int total = LEFT_W + GAP + RUN_W + GAP + SETTINGS_W;
@@ -57,7 +57,7 @@ final class SchematicBuilderPage extends ToolPage {
 
     // ---- The schematic, and what it takes
 
-    private Rect renderSchematic(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    private Rect renderSchematic(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         SchematicBuilder b = builder();
         boolean running = b.state() != SchematicBuilder.State.IDLE;
         List<Litematica.Placement> placements = Litematica.installed() ? Litematica.placements() : List.of();
@@ -138,7 +138,7 @@ final class SchematicBuilderPage extends ToolPage {
         return new Rect(x, y, LEFT_W, HEADER + body);
     }
 
-    private void scrollbar(GuiGraphics g, int x, int top, int trackH, int rows, int count, int scroll, float a) {
+    private void scrollbar(GuiGraphicsExtractor g, int x, int top, int trackH, int rows, int count, int scroll, float a) {
         if (count <= rows) return;
         int s = Render2D.scale();
         int thumbH = Math.max(8, trackH * rows / count);
@@ -151,7 +151,7 @@ final class SchematicBuilderPage extends ToolPage {
 
     // ---- The run
 
-    private Rect renderRun(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    private Rect renderRun(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         SchematicBuilder b = builder();
         SchematicBuilder.State state = b.state();
         boolean active = state != SchematicBuilder.State.IDLE;

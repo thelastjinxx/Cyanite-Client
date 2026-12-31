@@ -1,7 +1,7 @@
 package com.cyanite.client.gui;
 
 import com.cyanite.client.system.setting.BlockListSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
@@ -113,12 +113,12 @@ public class BlockPickerScreen extends PickerScreen<BlockPickerScreen.Entry> {
     }
 
     @Override
-    protected void drawIcon(GuiGraphics g, Entry e, int x, int y) {
+    protected void drawIcon(GuiGraphicsExtractor g, Entry e, int x, int y) {
         if (e.icon.isEmpty()) return;
         g.pose().pushMatrix();
         g.pose().translate(x, y + 1.5f);
         g.pose().scale(0.75f);
-        g.renderItem(e.icon, 0, 0);
+        g.item(e.icon, 0, 0);
         g.pose().popMatrix();
     }
 }

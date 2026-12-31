@@ -2,7 +2,7 @@ package com.cyanite.client.gui;
 
 import com.cyanite.client.gui.render.Text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 final class GuiPage extends Page {
     private static final int W = 196;
@@ -19,7 +19,7 @@ final class GuiPage extends Page {
     private int y;
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         x = (width - W) / 2;
         y = TOP + Math.round((1 - entrance()) * -6);

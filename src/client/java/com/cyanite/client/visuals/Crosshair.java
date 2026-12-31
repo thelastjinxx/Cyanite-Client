@@ -5,7 +5,7 @@ import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 import java.util.List;
@@ -35,7 +35,7 @@ public final class Crosshair {
     }
 
     /** In place of the game's crosshair sprite: true when it's been drawn here. */
-    public static boolean render(GuiGraphics g) {
+    public static boolean render(GuiGraphicsExtractor g) {
         if (!GROUP.on()) return false;
         Minecraft mc = Minecraft.getInstance();
         int scale = mc.getWindow().getGuiScale();
@@ -64,7 +64,7 @@ public final class Crosshair {
      * Draws it centred on ({@code cx, cy}) in whatever units the pose is in, {@code k} of them per 1080p pixel.
      * Also used by the Visuals tab's preview.
      */
-    public static void draw(GuiGraphics g, float cx, float cy, float k, int argb, float extraGap) {
+    public static void draw(GuiGraphicsExtractor g, float cx, float cy, float k, int argb, float extraGap) {
         float t = Math.max(1, Math.round(THICKNESS.get() * k));
         float size = Math.max(1, Math.round(SIZE.get() * k));
         float gap = Math.round((GAP.get() + extraGap) * k);

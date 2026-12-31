@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -53,7 +53,7 @@ public final class PotionHud {
                 original.render(g, delta);
                 return;
             }
-            if (Cinematic.hidesEffects() || mc.screen != null && mc.screen.showsActiveEffects()) return;
+            if (Cinematic.hidesEffects() || mc.gui.screen() != null && mc.gui.screen().showsActiveEffects()) return;
             List<MobEffectInstance> effects = new ArrayList<>();
             for (MobEffectInstance effect : Ordering.natural().reverse().sortedCopy(mc.player.getActiveEffects())) {
                 if (effect.showIcon()) effects.add(effect);
@@ -70,7 +70,7 @@ public final class PotionHud {
     }
 
     /** Lays the effects out in a {@code w} by {@code h} area (already scaled). Also the tab's preview. */
-    static void draw(GuiGraphics g, List<MobEffectInstance> effects, int w, int h) {
+    static void draw(GuiGraphicsExtractor g, List<MobEffectInstance> effects, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
         boolean names = NAMES.get();
@@ -136,11 +136,11 @@ public final class PotionHud {
             int ink = 0xFF000000 | TEXT.get();
             int timeInk = 0xFF000000 | TIME.get();
             if (names && timers) {
-                g.drawString(font, label[0], align(font, label[0], textX, labelW, right), y + 3, ink, true);
-                g.drawString(font, label[1], align(font, label[1], textX, labelW, right), y + 13, timeInk, true);
+                g.text(font, label[0], align(font, label[0], textX, labelW, right), y + 3, ink, true);
+                g.text(font, label[1], align(font, label[1], textX, labelW, right), y + 13, timeInk, true);
             } else {
                 Component only = names ? label[0] : label[1];
-                g.drawString(font, only, align(font, only, textX, labelW, right), y + 8, names ? ink : timeInk, true);
+                g.text(font, only, align(font, only, textX, labelW, right), y + 8, names ? ink : timeInk, true);
             }
         }
     }

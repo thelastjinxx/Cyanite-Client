@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.misc;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.Theme;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Ffmpeg;
@@ -19,7 +20,6 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -61,7 +61,7 @@ public class Clips extends Module {
     /** Frames waiting for ffmpeg; past this it's behind and frames are skipped (ffmpeg fills the gaps). */
     private static final int MAX_QUEUED = 3;
 
-    private final KeybindSetting saveKey = add(new KeybindSetting("Save clip", GLFW.GLFW_KEY_F8));
+    private final KeybindSetting saveKey = add(new KeybindSetting("Save clip", InputConstants.KEY_F8));
     private final SliderSetting length = add(new SliderSetting("Length", 60, 10, 120, 5).format(v -> (int) (double) v + " s"));
     private final ModeSetting quality = add(new ModeSetting("Quality", "High", List.of("Low", "Medium", "High")));
 
@@ -160,7 +160,7 @@ public class Clips extends Module {
         if (ffmpeg == null || encoder == null) return;
         long now = System.nanoTime();
         if (now - lastCapture < 1_000_000_000L / FPS - 2_000_000L) return;
-        RenderTarget target = mc.getMainRenderTarget();
+        RenderTarget target = mc.gameRenderer.mainRenderTarget();
         GpuTexture texture = target.getColorTexture();
         if (texture == null || texture.getFormat().pixelSize() != 4) return;
         int w = target.width;
@@ -442,7 +442,7 @@ public class Clips extends Module {
             Component link = Component.literal("  Open clips folder").withStyle(st -> st
                 .withColor(Theme.accent() & 0xFFFFFF).withUnderlined(true).withClickEvent(new ClickEvent.OpenFile(folder)));
             Stealth.wrote(link);
-            mc.gui.getChat().addMessage(link);
+            mc.gui.hud.getChat().addMessage(link);
         });
     }
 

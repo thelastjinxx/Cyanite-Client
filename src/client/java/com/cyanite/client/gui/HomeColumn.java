@@ -7,7 +7,7 @@ import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.mixin.AbstractWidgetAccessor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -240,7 +240,7 @@ abstract class HomeColumn {
 
     // ---- Drawing a stand-in
 
-    private void draw(GuiGraphics g, StandIn b) {
+    private void draw(GuiGraphicsExtractor g, StandIn b) {
         if (m == null) return;
         b.hover = Anim.approach(b.hover, b.active && b.isHoveredOrFocused() ? 1 : 0, dt, 16);
         float in = entrance(b.index);
@@ -252,12 +252,12 @@ abstract class HomeColumn {
     }
 
     /** One of Cyanite's own that isn't a button in the column. */
-    void drawOwn(GuiGraphics g, StandIn b, float in) {
+    void drawOwn(GuiGraphicsExtractor g, StandIn b, float in) {
         button(g, b, in);
     }
 
     /** The edge and fill every button and card has, lit by {@code t} (hover). */
-    void plate(GuiGraphics g, int x, int y, int w, int h, float t, boolean active, float in) {
+    void plate(GuiGraphicsExtractor g, int x, int y, int w, int h, float t, boolean active, float in) {
         int radius = Math.round(Theme.radius() * 1.4f * m.s());
         int edge = Math.max(1, Math.round(m.s() / 2f));
         int accent = Theme.accent();
@@ -267,7 +267,7 @@ abstract class HomeColumn {
             Theme.fade(active ? Theme.mix(Theme.HEADER, Theme.HEADER_HOVER, t) : Theme.FIELD, in));
     }
 
-    private void button(GuiGraphics g, StandIn b, float in) {
+    private void button(GuiGraphicsExtractor g, StandIn b, float in) {
         int x = b.px;
         int y = b.py + Math.round((1 - in) * m.u(8));
         plate(g, x, y, b.pw + b.trail, b.ph, b.hover, b.active, in);
@@ -275,7 +275,7 @@ abstract class HomeColumn {
     }
 
     /** What's on a button: its label, and for Cyanite Menu the crystal and the key that also opens it. */
-    void inside(GuiGraphics g, StandIn b, int x, int y, int w, int h, float in) {
+    void inside(GuiGraphicsExtractor g, StandIn b, int x, int y, int w, int h, float in) {
         int cap = m.u(LABEL);
         int side = m.u(INSET);
         Text.Face face = Text.face(false, cap, null);
@@ -290,7 +290,7 @@ abstract class HomeColumn {
     }
 
     /** A small key cap ending at {@code right}, centred on {@code midY}; how wide it is. */
-    int keyChip(GuiGraphics g, String text, int right, int midY, float in) {
+    int keyChip(GuiGraphicsExtractor g, String text, int right, int midY, float in) {
         int edge = Math.max(1, Math.round(m.s() / 2f));
         int keyCap = m.u(KEY);
         Text.Face small = Text.face(false, keyCap, null);
@@ -311,7 +311,7 @@ abstract class HomeColumn {
      * A row back onto {@code server}: its icon (or first letter), {@code verb} and its name, and on the right
      * {@code note} when there is one, otherwise how the server is doing if it's the one the title screen asks.
      */
-    void serverRow(GuiGraphics g, ServerData server, String verb, String note, int x, int y, int w, int h, float in) {
+    void serverRow(GuiGraphicsExtractor g, ServerData server, String verb, String note, int x, int y, int w, int h, float in) {
         boolean asked = HomeServer.tracks(server);
         int cap = m.u(LABEL);
         Text.Face face = Text.face(false, cap, null);
@@ -365,7 +365,7 @@ abstract class HomeColumn {
     }
 
     /** Four signal bars ending at {@code right}, as many lit as the ping deserves (a slow wave while asking); how wide. */
-    int bars(GuiGraphics g, int right, int midY, long ping, boolean asking, float in) {
+    int bars(GuiGraphicsExtractor g, int right, int midY, long ping, boolean asking, float in) {
         int bw = Math.max(1, m.u(2));
         int gap = Math.max(1, m.u(1.5f));
         int total = 4 * bw + 3 * gap;
@@ -392,7 +392,7 @@ abstract class HomeColumn {
 
     /** What one of Cyanite's own does when pressed; the screen's buttons press themselves. */
     void press(StandIn b, InputWithModifiers input) {
-        if (b.kind == Kind.MENU) Minecraft.getInstance().setScreen(ClickGuiScreen.open(screen));
+        if (b.kind == Kind.MENU) Minecraft.getInstance().gui.setScreen(ClickGuiScreen.open(screen));
     }
 
     /** A button of the screen's or one of Cyanite's, redrawn. Its place is kept in framebuffer pixels; the game gets the GUI box around that. */
@@ -452,7 +452,7 @@ abstract class HomeColumn {
         }
 
         @Override
-        protected void renderContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
             draw(g, this);
         }
 

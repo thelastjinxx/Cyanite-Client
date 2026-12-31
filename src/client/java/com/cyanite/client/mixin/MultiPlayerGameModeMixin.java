@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.entity.Entity;
@@ -103,7 +103,7 @@ public class MultiPlayerGameModeMixin {
     }
 
     @Inject(method = "handleInventoryMouseClick", at = @At("HEAD"))
-    private void cyanite$recordMenuClick(int containerId, int slot, int button, ClickType type, Player player, CallbackInfo ci) {
+    private void cyanite$recordMenuClick(int containerId, int slot, int button, ContainerInput type, Player player, CallbackInfo ci) {
         Macros.recorder().clicked(containerId, slot, button, type);
     }
 }

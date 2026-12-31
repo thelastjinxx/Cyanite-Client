@@ -1,5 +1,6 @@
 package com.cyanite.client.modules.world;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.config.Config;
 import com.cyanite.client.gui.ChestSearchScreen;
 import com.cyanite.client.gui.Theme;
@@ -17,7 +18,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -40,7 +41,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -70,7 +70,7 @@ public class ChestIndex extends Module {
     private static final long USE_WINDOW = 2000;
     private static final int GOLD = 0xFFFFC94A;
 
-    private final KeybindSetting searchKey = add(new KeybindSetting("Search key", GLFW.GLFW_KEY_K));
+    private final KeybindSetting searchKey = add(new KeybindSetting("Search key", InputConstants.KEY_K));
     private final BoolSetting shulkers = add(new BoolSetting("Look in shulkers", true));
     private final SliderSetting showFor = add(new SliderSetting("Light up for", 60, 10, 600, 10).format(v -> (int) v + "s"));
 
@@ -132,7 +132,7 @@ public class ChestIndex extends Module {
 
     @Override
     public void onKey(int key) {
-        if (searchKey.isBound() && key == searchKey.get() && inGame()) mc.setScreen(new ChestSearchScreen(this, key));
+        if (searchKey.isBound() && key == searchKey.get() && inGame()) mc.gui.setScreen(new ChestSearchScreen(this, key));
     }
 
     // ---- Noting what's in containers
@@ -150,7 +150,7 @@ public class ChestIndex extends Module {
         LocalPlayer player = mc.player;
         long now = System.currentTimeMillis();
         ticks++;
-        boolean menuOpen = mc.screen instanceof AbstractContainerScreen<?> && player.containerMenu != player.inventoryMenu;
+        boolean menuOpen = mc.gui.screen() instanceof AbstractContainerScreen<?> && player.containerMenu != player.inventoryMenu;
         if (!menuOpen) {
             if (open != null) {
                 open = null;
@@ -333,7 +333,7 @@ public class ChestIndex extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (shown == null) return;
         int unit = Render2D.scale();
         Vec3 eye = mc.player.getEyePosition(partialTick);

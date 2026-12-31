@@ -7,7 +7,7 @@ import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -38,7 +38,7 @@ public final class HealthBars {
     private HealthBars() {
     }
 
-    static void render(GuiGraphics g, float partial) {
+    static void render(GuiGraphicsExtractor g, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui) return;
         double range = RANGE.get();
@@ -69,7 +69,7 @@ public final class HealthBars {
     }
 
     /** One bar centred on x, its bottom edge at y. Also the tab's preview. */
-    static void draw(GuiGraphics g, float x, float y, float k, float health, float max, float absorption) {
+    static void draw(GuiGraphicsExtractor g, float x, float y, float k, float health, float max, float absorption) {
         Minecraft mc = Minecraft.getInstance();
         float w = 40 * k;
         float h = 4 * k;
@@ -93,7 +93,7 @@ public final class HealthBars {
         g.pose().pushMatrix();
         g.pose().translate(left + w + 3 * k, top + h / 2);
         g.pose().scale(Math.max(0.5f, 0.75f * k));
-        g.drawString(mc.font, text, 0, -mc.font.lineHeight / 2 + 1, absorption > 0 ? 0xFF000000 | ABSORPTION.get() : color, true);
+        g.text(mc.font, text, 0, -mc.font.lineHeight / 2 + 1, absorption > 0 ? 0xFF000000 | ABSORPTION.get() : color, true);
         g.pose().popMatrix();
     }
 

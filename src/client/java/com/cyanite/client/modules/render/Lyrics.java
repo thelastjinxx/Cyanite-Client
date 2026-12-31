@@ -153,7 +153,7 @@ public class Lyrics extends Module {
 
     /** Where the words hang this frame: straight ahead of the camera, or catching up with it. */
     private Panel place(Render3D render) {
-        Camera cam = mc.gameRenderer.getMainCamera();
+        Camera cam = mc.gameRenderer.mainCamera();
         long nanos = System.nanoTime();
         if (follow.is("Locked") || lastFrame == 0) {
             yaw = cam.yRot();

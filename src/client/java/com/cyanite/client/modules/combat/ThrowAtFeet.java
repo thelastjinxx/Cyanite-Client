@@ -56,13 +56,13 @@ abstract class ThrowAtFeet extends Module {
             return;
         }
         if (throwing != this) {
-            if (busy() || mc.screen != null || mc.player.isUsingItem() || AutoGap.busy() || !mayStart() || find() < 0) return;
+            if (busy() || mc.gui.screen() != null || mc.player.isUsingItem() || AutoGap.busy() || !mayStart() || find() < 0) return;
             throwing = this;
             previousSlot = mc.player.getInventory().getSelectedSlot();
             pitchBefore = mc.player.getXRot();
         }
         int slot = find();
-        if (slot < 0 || mc.screen != null) {
+        if (slot < 0 || mc.gui.screen() != null) {
             finish();
             return;
         }

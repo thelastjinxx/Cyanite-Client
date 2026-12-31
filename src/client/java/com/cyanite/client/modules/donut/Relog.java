@@ -42,6 +42,6 @@ public class Relog extends Module {
     private static void relog(ServerData server, long waitMillis) {
         if (mc.level == null) return;
         mc.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
-        mc.setScreen(new RelogScreen(server, waitMillis));
+        mc.gui.setScreen(new RelogScreen(server, waitMillis));
     }
 }

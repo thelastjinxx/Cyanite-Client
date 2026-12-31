@@ -114,7 +114,7 @@ public final class Resume {
         ChunkPos at = player.chunkPosition();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                if (!player.level().hasChunk(at.x + dx, at.z + dz)) return false;
+                if (!player.level().hasChunk(at.x() + dx, at.z() + dz)) return false;
             }
         }
         return true;

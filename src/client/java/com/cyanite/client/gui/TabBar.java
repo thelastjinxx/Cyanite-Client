@@ -3,7 +3,7 @@ package com.cyanite.client.gui;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 final class TabBar {
     static final int HEIGHT = 16;
@@ -34,7 +34,7 @@ final class TabBar {
         selected = index;
     }
 
-    void render(GuiGraphics g, int centerX, int y, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int centerX, int y, int mouseX, int mouseY, float dt, float alpha) {
         this.y = y;
 
         int total = 4;

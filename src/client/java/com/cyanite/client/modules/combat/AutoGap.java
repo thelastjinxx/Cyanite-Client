@@ -57,7 +57,7 @@ public class AutoGap extends Module {
             return;
         }
 
-        if (mc.screen != null || mc.player.isUsingItem() || mc.player.getHealth() > health.get()) return;
+        if (mc.gui.screen() != null || mc.player.isUsingItem() || mc.player.getHealth() > health.get()) return;
         if (skipRegen.get() && mc.player.hasEffect(MobEffects.REGENERATION)) return;
 
         if (isGap(mc.player.getOffhandItem())) {

@@ -27,7 +27,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Fireworks;
@@ -483,7 +483,7 @@ public class AutoElytra extends Module {
                 }
             }
             // The inventory menu numbers the main inventory 9-35 as the inventory does; a swap's button is the hotbar slot.
-            mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from, to, ClickType.SWAP, player);
+            mc.gameMode.handleInventoryMouseClick(player.inventoryMenu.containerId, from, to, ContainerInput.SWAP, player);
             slot = to;
         }
         inventory.setSelectedSlot(slot);
@@ -493,7 +493,7 @@ public class AutoElytra extends Module {
     /** Fires a rocket, the way right click would. @return false if there are none */
     private boolean fire(LocalPlayer player) {
         // A menu of yours in the way (it would take the click): later.
-        if (mc.screen instanceof AbstractContainerScreen<?>) return true;
+        if (mc.gui.screen() instanceof AbstractContainerScreen<?>) return true;
         InteractionHand hand = rocketHand(player, true);
         if (hand == null || !usable(player.getItemInHand(hand))) return false;
         if (mc.gameMode.useItem(player, hand) instanceof InteractionResult.Success success

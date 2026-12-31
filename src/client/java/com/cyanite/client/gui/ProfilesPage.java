@@ -1,16 +1,16 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.config.Imports;
 import com.cyanite.client.config.Profiles;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -62,7 +62,7 @@ final class ProfilesPage extends Page {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         x = (width - W) / 2;
         y = TOP + Math.round((1 - entrance()) * -6);
@@ -123,7 +123,7 @@ final class ProfilesPage extends Page {
         }
     }
 
-    private void renderEntry(GuiGraphics g, Profiles.Entry entry, int rowY, int mouseX, int mouseY, float dt, float a) {
+    private void renderEntry(GuiGraphicsExtractor g, Profiles.Entry entry, int rowY, int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         boolean active = entry.name().equals(Profiles.active());
         boolean over = inside(mouseX, mouseY, x + 3, rowY, W - 6, ROW);
@@ -178,7 +178,7 @@ final class ProfilesPage extends Page {
         return cut.strip() + "\u2026";
     }
 
-    private void renderScrollbar(GuiGraphics g, int listY, int rows, float a) {
+    private void renderScrollbar(GuiGraphicsExtractor g, int listY, int rows, float a) {
         int s = Render2D.scale();
         int trackH = rows * ROW;
         int thumbH = Math.max(8, trackH * rows / entries.size());
@@ -191,7 +191,7 @@ final class ProfilesPage extends Page {
         Render2D.end(g);
     }
 
-    private void saveButton(GuiGraphics g, int bx, int by, int mouseX, int mouseY, float dt, float a) {
+    private void saveButton(GuiGraphicsExtractor g, int bx, int by, int mouseX, int mouseY, float dt, float a) {
         boolean over = inside(mouseX, mouseY, bx, by, SAVE_W, FIELD);
         float h = hover("savenew", over, dt);
         if (over) g.requestCursor(CursorTypes.POINTING_HAND);
@@ -212,7 +212,7 @@ final class ProfilesPage extends Page {
         buttons.add(new Button("savenew", bx, by, SAVE_W, FIELD, this::saveNew));
     }
 
-    private void textButton(GuiGraphics g, String key, String label, int bx, int by, int mouseX, int mouseY,
+    private void textButton(GuiGraphicsExtractor g, String key, String label, int bx, int by, int mouseX, int mouseY,
                             float dt, float a, int color, int hoverColor, Runnable action) {
         int w = Text.width(label);
         boolean over = inside(mouseX, mouseY, bx - 3, by - 3, w + 6, Text.CAP + 6);
@@ -292,7 +292,7 @@ final class ProfilesPage extends Page {
     /** Asks, then copies other clients' setups in (Meteor, Wurst, Xaero's waypoints); the menu comes back once it's answered. */
     private void importOthers() {
         Minecraft mc = Minecraft.getInstance();
-        mc.setScreen(new ImportScreen(mc.screen));
+        mc.gui.setScreen(new ImportScreen(mc.gui.screen()));
     }
 
     private void openFolder() {
@@ -335,7 +335,7 @@ final class ProfilesPage extends Page {
 
     @Override
     boolean keyPressed(KeyEvent event) {
-        boolean enter = event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER;
+        boolean enter = event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER;
         if (name.isFocused() && enter) {
             saveNew();
             return true;

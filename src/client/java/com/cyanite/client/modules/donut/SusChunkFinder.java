@@ -14,7 +14,7 @@ import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
@@ -237,7 +237,7 @@ public class SusChunkFinder extends Module {
                 var player = mc.player;
                 if (player == null) return false;
                 ChunkPos at = player.chunkPosition();
-                return Math.max(Math.abs(cx - at.x), Math.abs(cz - at.z)) <= radius.get().intValue();
+                return Math.max(Math.abs(cx - at.x()), Math.abs(cz - at.z())) <= radius.get().intValue();
             }
 
             @Override
@@ -266,7 +266,7 @@ public class SusChunkFinder extends Module {
     @Override
     public void onTick() {
         // Where you are, a second at a time: your own ticking grows things too.
-        if (++tick % 20 == 0) own.computeIfAbsent(where(), k -> new HashMap<>()).merge(mc.player.chunkPosition().toLong(), 1, Integer::sum);
+        if (++tick % 20 == 0) own.computeIfAbsent(where(), k -> new HashMap<>()).merge(mc.player.chunkPosition().pack(), 1, Integer::sum);
         if (tick % 20 == 0 && (sittersStale || sittersFor != simulationDistance())) {
             sittersStale = false;
             sittersFor = simulationDistance();
@@ -575,7 +575,7 @@ public class SusChunkFinder extends Module {
         int n = 0;
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
-                if (lookedAt.contains(ChunkPos.asLong(cx + dx, cz + dz))) n++;
+                if (lookedAt.contains(ChunkPos.pack(cx + dx, cz + dz))) n++;
             }
         }
         return (double) n / (side * side);
@@ -619,7 +619,7 @@ public class SusChunkFinder extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get()) return;
         var window = mc.getWindow();
         double midX = window.getWidth() / 2.0;

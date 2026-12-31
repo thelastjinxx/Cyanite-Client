@@ -11,7 +11,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -107,7 +107,7 @@ public final class StandIns {
     }
 
     /** "Needs Glass" over the mark nearest the crosshair. */
-    public static void render2D(GuiGraphics g) {
+    public static void render2D(GuiGraphicsExtractor g) {
         if (!shown || mc.level == null || mc.player == null) return;
         load();
         String where = where();

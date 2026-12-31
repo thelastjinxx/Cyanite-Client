@@ -3,7 +3,7 @@ package com.cyanite.client.mixin;
 import com.cyanite.client.gui.GuiSettings;
 import com.cyanite.client.gui.Home;
 import com.cyanite.client.gui.HomeTitle;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
@@ -36,8 +36,8 @@ public abstract class TitleScreenMixin extends Screen {
         if (cyanite$home != null) cyanite$home.forget();
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("HEAD"), cancellable = true)
-    private void cyanite$render(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD"), cancellable = true)
+    private void cyanite$render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!Home.themed()) {
             if (cyanite$home != null) cyanite$home.restore();
             return;
@@ -49,11 +49,11 @@ public abstract class TitleScreenMixin extends Screen {
         if (Home.panorama()) {
             this.renderPanorama(g, partialTick);
             // One blur a frame is all the game allows, and a screen drawn under another has had its turn.
-            if (GuiSettings.BLUR.get() && this.minecraft.screen == this) this.renderBlurredBackground(g);
+            if (GuiSettings.BLUR.get() && this.minecraft.gui.screen() == this) this.renderBlurredBackground(g);
         }
         // Cyanite's backdrop (or a tint over the panorama), crystal and wordmark on it.
         cyanite$home.backdrop(g);
-        super.render(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         cyanite$home.footer(g);
         Home.titleDrawn++;
         ci.cancel();

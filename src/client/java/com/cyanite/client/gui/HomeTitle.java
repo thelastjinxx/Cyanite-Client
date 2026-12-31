@@ -10,7 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PlainTextButton;
@@ -187,7 +187,7 @@ public final class HomeTitle extends HomeColumn {
     }
 
     /** Under the buttons: Cyanite's backdrop, then the crystal and wordmark. */
-    public void backdrop(GuiGraphics g) {
+    public void backdrop(GuiGraphicsExtractor g) {
         if (m == null) return;
         Home.begin(g, m);
         // With "Panorama" the screen has just drawn the game's own: it only needs tinting.
@@ -198,7 +198,7 @@ public final class HomeTitle extends HomeColumn {
     }
 
     /** The versions, bottom left; the links on the right draw themselves. */
-    public void footer(GuiGraphics g) {
+    public void footer(GuiGraphicsExtractor g) {
         if (m == null) return;
         Home.begin(g, m);
         Text.Face face = Text.face(false, m.u(LINK), null);
@@ -233,7 +233,7 @@ public final class HomeTitle extends HomeColumn {
         Minecraft mc = Minecraft.getInstance();
         switch (b.kind) {
             case SERVER -> HomeServer.join(screen);
-            case ACCOUNT -> mc.setScreen(ClickGuiScreen.openAccounts(screen));
+            case ACCOUNT -> mc.gui.setScreen(ClickGuiScreen.openAccounts(screen));
             case NEWS -> {
                 String page = Updater.releasePage(VERSION);
                 if (page != null) Util.getPlatform().openUri(URI.create(page));
@@ -248,7 +248,7 @@ public final class HomeTitle extends HomeColumn {
     }
 
     @Override
-    void drawOwn(GuiGraphics g, StandIn b, float in) {
+    void drawOwn(GuiGraphicsExtractor g, StandIn b, float in) {
         switch (b.kind) {
             case LINK -> link(g, b, in);
             case NEWS -> news(g, b, in);
@@ -259,12 +259,12 @@ public final class HomeTitle extends HomeColumn {
     }
 
     @Override
-    void inside(GuiGraphics g, StandIn b, int x, int y, int w, int h, float in) {
+    void inside(GuiGraphicsExtractor g, StandIn b, int x, int y, int w, int h, float in) {
         if (b.kind == Kind.SERVER) serverRow(g, server, "Rejoin", null, x, y, w, h, in);
         else super.inside(g, b, x, y, w, h, in);
     }
 
-    private void link(GuiGraphics g, StandIn b, float in) {
+    private void link(GuiGraphicsExtractor g, StandIn b, float in) {
         float t = b.hover;
         int cap = m.u(LINK);
         Text.Face face = Text.face(false, cap, null);
@@ -277,7 +277,7 @@ public final class HomeTitle extends HomeColumn {
     }
 
     /** The update note: what this is now and what it was, and a way to what's new. The close cross draws itself. */
-    private void news(GuiGraphics g, StandIn b, float in) {
+    private void news(GuiGraphicsExtractor g, StandIn b, float in) {
         int x = b.px;
         int y = b.py + Math.round((1 - in) * m.u(8));
         int w = b.pw + dismiss.pw;
@@ -309,7 +309,7 @@ public final class HomeTitle extends HomeColumn {
         }
     }
 
-    private void dismiss(GuiGraphics g, StandIn b, float in) {
+    private void dismiss(GuiGraphicsExtractor g, StandIn b, float in) {
         Text.Face face = Text.face(false, m.u(9), null);
         String cross = "×";
         int y = b.py + Math.round((1 - in) * m.u(8));
@@ -318,7 +318,7 @@ public final class HomeTitle extends HomeColumn {
     }
 
     /** Your head and name, top right. */
-    private void account(GuiGraphics g, StandIn b, float in) {
+    private void account(GuiGraphicsExtractor g, StandIn b, float in) {
         int x = b.px;
         int y = b.py - Math.round((1 - in) * m.u(6));
         plate(g, x, y, b.pw, b.ph, b.hover, true, in);

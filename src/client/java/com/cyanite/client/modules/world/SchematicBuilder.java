@@ -34,7 +34,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -491,7 +491,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
      * Mine; mined from here instead, the game let go of it every tick and it started over.
      */
     public boolean shouldAttack() {
-        return isEnabled() && digAt != null && mc.screen == null && mc.hitResult instanceof BlockHitResult hit
+        return isEnabled() && digAt != null && mc.gui.screen() == null && mc.hitResult instanceof BlockHitResult hit
             && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(digAt);
     }
 
@@ -3378,7 +3378,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
             if (i != target && stack.is(Items.BUCKET) && stack.getCount() < stack.getMaxStackSize()
                 && (single < 0 || stack.getCount() < inventory.getItem(single).getCount())) single = i;
         }
-        if (target < 0 || single < 0 || mc.screen != null || !mc.player.containerMenu.getCarried().isEmpty()) return false;
+        if (target < 0 || single < 0 || mc.gui.screen() != null || !mc.player.containerMenu.getCarried().isEmpty()) return false;
         int from = -1;
         int to = -1;
         for (Slot slot : mc.player.containerMenu.slots) {
@@ -3388,10 +3388,10 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         }
         if (from < 0 || to < 0) return false;
         int id = mc.player.containerMenu.containerId;
-        mc.gameMode.handleInventoryMouseClick(id, from, 0, ClickType.PICKUP, mc.player);
-        mc.gameMode.handleInventoryMouseClick(id, to, 0, ClickType.PICKUP, mc.player);
+        mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
+        mc.gameMode.handleInventoryMouseClick(id, to, 0, ContainerInput.PICKUP, mc.player);
         // More than the stack takes: what's left goes back where it came from.
-        if (!mc.player.containerMenu.getCarried().isEmpty()) mc.gameMode.handleInventoryMouseClick(id, from, 0, ClickType.PICKUP, mc.player);
+        if (!mc.player.containerMenu.getCarried().isEmpty()) mc.gameMode.handleInventoryMouseClick(id, from, 0, ContainerInput.PICKUP, mc.player);
         return true;
     }
 
@@ -3408,7 +3408,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
      */
     private void splitOff(Item item, int n) {
         Inventory inventory = mc.player.getInventory();
-        if (mc.screen != null || !mc.player.containerMenu.getCarried().isEmpty()) return;
+        if (mc.gui.screen() != null || !mc.player.containerMenu.getCarried().isEmpty()) return;
         int from = -1;
         int to = -1;
         for (int i = 0; i < 36; i++) {
@@ -3429,11 +3429,11 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         if (fromSlot < 0 || toSlot < 0) return;
         int id = mc.player.containerMenu.containerId;
         int rest = inventory.getItem(from).getCount() - n;
-        mc.gameMode.handleInventoryMouseClick(id, fromSlot, 0, ClickType.PICKUP, mc.player);
+        mc.gameMode.handleInventoryMouseClick(id, fromSlot, 0, ContainerInput.PICKUP, mc.player);
         // Right clicks put one down each.
         int one = n <= rest ? toSlot : fromSlot;
-        for (int k = Math.min(n, rest); k > 0; k--) mc.gameMode.handleInventoryMouseClick(id, one, 1, ClickType.PICKUP, mc.player);
-        mc.gameMode.handleInventoryMouseClick(id, n <= rest ? fromSlot : toSlot, 0, ClickType.PICKUP, mc.player);
+        for (int k = Math.min(n, rest); k > 0; k--) mc.gameMode.handleInventoryMouseClick(id, one, 1, ContainerInput.PICKUP, mc.player);
+        mc.gameMode.handleInventoryMouseClick(id, n <= rest ? fromSlot : toSlot, 0, ContainerInput.PICKUP, mc.player);
     }
 
     private int freeSlots() {
@@ -3593,7 +3593,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         }
         digAt = pos.immutable();
         // With a menu open the game won't hold attack for us, so mine the way it would have.
-        if (mc.screen != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)
+        if (mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos)
             && mc.gameMode.continueDestroyBlock(pos, hit.getDirection())) {
             player.swing(InteractionHand.MAIN_HAND);
         }
@@ -4092,7 +4092,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         digAt = under.immutable();
         if (isLadder(under)) ladderDug = true;
         // With a menu open the game won't hold attack for us, so mine the way it would have.
-        if (mc.screen != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(under)
+        if (mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(under)
             && mc.gameMode.continueDestroyBlock(under, hit.getDirection())) {
             player.swing(InteractionHand.MAIN_HAND);
         }
@@ -4432,7 +4432,7 @@ public class SchematicBuilder extends Module implements Rejoin.Client {
         if (into < 0) into = 8;
         for (Slot slot : mc.player.containerMenu.slots) {
             if (slot.container == inventory && slot.getContainerSlot() == from) {
-                mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot.index, into, ClickType.SWAP, mc.player);
+                mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot.index, into, ContainerInput.SWAP, mc.player);
                 return into;
             }
         }

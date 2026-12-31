@@ -1,7 +1,7 @@
 package com.cyanite.client.gui;
 
 import com.cyanite.client.gui.render.Text;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -91,7 +91,7 @@ public final class HomePause extends HomeColumn {
     }
 
     /** Under the buttons, over the blurred world: a tint, and the crystal over the menu's title. */
-    public void backdrop(GuiGraphics g) {
+    public void backdrop(GuiGraphicsExtractor g) {
         if (m == null) return;
         Home.begin(g, m);
         Backdrop.overWorld(g, m);

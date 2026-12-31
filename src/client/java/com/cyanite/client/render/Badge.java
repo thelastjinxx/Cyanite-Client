@@ -5,7 +5,7 @@ import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.modules.misc.StreamerMode;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -17,7 +17,7 @@ public final class Badge {
     }
 
     /** {@code screen} is where the spot is on screen ({@link Projection#toScreen}); {@code c} the spot, for the distance and where. */
-    public static void draw(GuiGraphics g, String title, Vec3 c, String reasons, int rgb, double[] screen, boolean focused) {
+    public static void draw(GuiGraphicsExtractor g, String title, Vec3 c, String reasons, int rgb, double[] screen, boolean focused) {
         var mc = Minecraft.getInstance();
         int scale = Render2D.scale();
         String dist = Math.round(Math.hypot(c.x - mc.player.getX(), c.z - mc.player.getZ())) + "m";

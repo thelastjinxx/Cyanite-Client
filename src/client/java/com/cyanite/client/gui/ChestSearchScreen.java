@@ -1,18 +1,18 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.hud.Hud;
 import com.cyanite.client.modules.misc.StreamerMode;
 import com.cyanite.client.modules.world.ChestIndex;
 import com.mojang.blaze3d.platform.Window;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Locale;
@@ -55,7 +55,7 @@ public class ChestSearchScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // Nothing: the world stays in view round the bar.
     }
 
@@ -68,7 +68,7 @@ public class ChestSearchScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int guiMouseX, int guiMouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int guiMouseX, int guiMouseY, float partialTick) {
         if (!field.text().equals(query)) {
             query = field.text();
             hits = index.search(query);
@@ -119,7 +119,7 @@ public class ChestSearchScreen extends Screen {
                 g.pose().pushMatrix();
                 g.pose().translate(x + PAD + 1, ry + 2);
                 g.pose().scale(0.75f);
-                g.renderItem(hit.icon(), 0, 0);
+                g.item(hit.icon(), 0, 0);
                 g.pose().popMatrix();
                 int tx = x + PAD + 17;
                 int ty = ry + (ITEM_ROW - Text.CAP) / 2;
@@ -179,26 +179,26 @@ public class ChestSearchScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             onClose();
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
             if (!hits.isEmpty()) {
                 index.show(hits.get(selected));
                 onClose();
             }
             return true;
         }
-        if (key == GLFW.GLFW_KEY_DOWN && !hits.isEmpty()) {
+        if (key == InputConstants.KEY_DOWN && !hits.isEmpty()) {
             selected = Math.min(Math.min(MAX_HITS, hits.size()) - 1, selected + 1);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_UP && !hits.isEmpty()) {
+        if (key == InputConstants.KEY_UP && !hits.isEmpty()) {
             selected = Math.max(0, selected - 1);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_DELETE) {
+        if (key == InputConstants.KEY_DELETE) {
             index.clearShown();
             return true;
         }

@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.system.Keys;
@@ -16,10 +17,9 @@ import com.cyanite.client.system.setting.SliderSetting;
 import com.cyanite.client.system.setting.StringSetting;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -68,7 +68,7 @@ final class SettingsList {
         return h;
     }
 
-    void render(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY, float dt, float alpha, boolean interactive) {
+    void render(GuiGraphicsExtractor g, int x, int y, int w, int mouseX, int mouseY, float dt, float alpha, boolean interactive) {
         this.x = x;
         this.y = y;
         this.w = w;
@@ -109,13 +109,13 @@ final class SettingsList {
         }
     }
 
-    private void drawBool(GuiGraphics g, BoolSetting bool, float[] a, int rowY, float dt, float alpha) {
+    private void drawBool(GuiGraphicsExtractor g, BoolSetting bool, float[] a, int rowY, float dt, float alpha) {
         float target = bool.get() ? 1 : 0;
         a[1] = Float.isNaN(a[1]) ? target : Anim.approach(a[1], target, dt, 14);
         Widgets.toggle(g, x + w - INSET - Widgets.TOGGLE_W, rowY + 3, a[1], alpha);
     }
 
-    private void drawMode(GuiGraphics g, ModeSetting mode, float[] a, int rowY, float alpha) {
+    private void drawMode(GuiGraphicsExtractor g, ModeSetting mode, float[] a, int rowY, float alpha) {
         int s = Render2D.scale();
         String value = mode.get();
         if (Widgets.classic() && fits(mode, Text.width(value) + 15)) {
@@ -133,7 +133,7 @@ final class SettingsList {
         Render2D.end(g);
     }
 
-    private void drawSlider(GuiGraphics g, SliderSetting slider, float[] a, int rowY, float dt, float alpha) {
+    private void drawSlider(GuiGraphicsExtractor g, SliderSetting slider, float[] a, int rowY, float dt, float alpha) {
         float target = (float) slider.fraction();
         a[1] = Float.isNaN(a[1]) || dragging == slider ? target : Anim.approach(a[1], target, dt, 22);
 
@@ -165,7 +165,7 @@ final class SettingsList {
     }
 
     /** "3 blocks" and an arrow: a click opens the picker. */
-    private void drawPicker(GuiGraphics g, Setting<?> setting, String value, boolean none, float[] a, int rowY, float alpha) {
+    private void drawPicker(GuiGraphicsExtractor g, Setting<?> setting, String value, boolean none, float[] a, int rowY, float alpha) {
         int s = Render2D.scale();
         if (Widgets.classic() && fits(setting, Text.width(value) + 15)) {
             Widgets.pill(g, x + w - INSET, rowY + SHORT / 2, value, none ? Theme.TEXT_FAINT : Theme.accentText(), a[0], alpha);
@@ -180,7 +180,7 @@ final class SettingsList {
         Render2D.end(g);
     }
 
-    private void drawBind(GuiGraphics g, KeybindSetting bind, int rowY, float alpha) {
+    private void drawBind(GuiGraphicsExtractor g, KeybindSetting bind, int rowY, float alpha) {
         String text;
         int color;
         if (bind == listening) {
@@ -232,7 +232,7 @@ final class SettingsList {
         return INSET + Text.width(setting.name) + 6 + width <= w - INSET;
     }
 
-    private void drawText(GuiGraphics g, StringSetting text, int rowY, float alpha) {
+    private void drawText(GuiGraphicsExtractor g, StringSetting text, int rowY, float alpha) {
         boolean focused = text == editing;
         int left = x + INSET + Text.width(text.name) + 6;
         int right = x + w - INSET;
@@ -269,7 +269,7 @@ final class SettingsList {
         return "\u2026" + cut;
     }
 
-    private void drawColor(GuiGraphics g, ColorSetting color, int rowY, float alpha) {
+    private void drawColor(GuiGraphicsExtractor g, ColorSetting color, int rowY, float alpha) {
         int s = Render2D.scale();
         int rgb = 0xFF000000 | color.get();
         int sw = 12 * s;
@@ -309,7 +309,7 @@ final class SettingsList {
         }
     }
 
-    private static void marker(GuiGraphics g, int mx, int by, int bh, int marker, int s, float alpha) {
+    private static void marker(GuiGraphicsExtractor g, int mx, int by, int bh, int marker, int s, float alpha) {
         g.fill(mx - 1, by - s, mx + marker + 1, by + bh + s, Theme.fade(0xFF000000, alpha * 0.8f));
         g.fill(mx, by - s + 1, mx + marker, by + bh + s - 1, Theme.fade(0xFFFFFFFF, alpha));
     }
@@ -344,13 +344,13 @@ final class SettingsList {
 
         if (setting instanceof BlockListSetting blocks) {
             Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new BlockPickerScreen(blocks, mc.screen));
+            mc.gui.setScreen(new BlockPickerScreen(blocks, mc.gui.screen()));
         } else if (setting instanceof ModListSetting mods) {
             Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new ModPickerScreen(mods, mc.screen));
+            mc.gui.setScreen(new ModPickerScreen(mods, mc.gui.screen()));
         } else if (setting instanceof ItemListSetting items) {
             Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new ItemPickerScreen(items, mc.screen));
+            mc.gui.setScreen(new ItemPickerScreen(items, mc.gui.screen()));
         } else if (setting instanceof KeybindSetting bind) {
             listening = bind == listening ? null : bind;
         } else if (setting instanceof StringSetting text) {
@@ -378,11 +378,11 @@ final class SettingsList {
     static boolean captureKey(KeyEvent event) {
         if (editing != null) {
             int key = event.key();
-            if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
                 editing = null;
             } else if (event.isPaste()) {
                 editing.set(editing.get() + Minecraft.getInstance().keyboardHandler.getClipboard());
-            } else if (key == GLFW.GLFW_KEY_BACKSPACE && !editing.get().isEmpty()) {
+            } else if (key == InputConstants.KEY_BACKSPACE && !editing.get().isEmpty()) {
                 String value = editing.get();
                 editing.set(event.hasControlDown() ? value.replaceAll("\\S*\\s*$", "") : value.substring(0, value.length() - 1));
             }
@@ -392,9 +392,9 @@ final class SettingsList {
         if (listening == null) return false;
 
         int key = event.key();
-        if (key == GLFW.GLFW_KEY_BACKSPACE || key == GLFW.GLFW_KEY_DELETE) {
+        if (key == InputConstants.KEY_BACKSPACE || key == InputConstants.KEY_DELETE) {
             listening.set(KeybindSetting.NONE);
-        } else if (key != GLFW.GLFW_KEY_ESCAPE) {
+        } else if (key != InputConstants.KEY_ESCAPE) {
             listening.set(key);
             warnClashes(listening);
         }

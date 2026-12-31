@@ -53,7 +53,7 @@ public class AutoEat extends Module {
         }
 
         // A golden apple from Auto Gap comes first.
-        if (mc.screen != null || food > hunger.get() || com.cyanite.client.modules.combat.AutoGap.busy()) return;
+        if (mc.gui.screen() != null || food > hunger.get() || com.cyanite.client.modules.combat.AutoGap.busy()) return;
         int slot = findFood();
         if (slot < 0) return;
 

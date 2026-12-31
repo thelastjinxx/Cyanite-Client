@@ -53,7 +53,7 @@ public class AutoWeapon extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null || mc.player.isUsingItem()) return;
+        if (mc.gui.screen() != null || mc.player.isUsingItem()) return;
 
         LivingEntity target = target();
         if (target == null) {

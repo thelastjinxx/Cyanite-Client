@@ -119,7 +119,7 @@ public class DeepslateBypass extends Module {
     }
 
     private boolean wanted(Found f) {
-        if (f.type() == BlockEntityType.PISTON) return false;
+        if (f.type() == BlockEntityTypes.PISTON) return false;
         return switch (LeakFinder.Kind.of(f.id())) {
             case SPAWNER -> spawners.get();
             case CHEST, BARREL, SHULKER, ENDER, STORAGE -> storage.get();
@@ -157,7 +157,7 @@ public class DeepslateBypass extends Module {
 
     /** The block a type belongs to: the one of its own name if it has one (chest, barrel), else its first. */
     private static Optional<BlockState> realOf(BlockEntityType<?> type) {
-        if (type == BlockEntityType.MOB_SPAWNER) return Optional.of(Blocks.SPAWNER.defaultBlockState());
+        if (type == BlockEntityTypes.MOB_SPAWNER) return Optional.of(Blocks.SPAWNER.defaultBlockState());
         Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
         Block first = null;
         for (Block block : BuiltInRegistries.BLOCK) {

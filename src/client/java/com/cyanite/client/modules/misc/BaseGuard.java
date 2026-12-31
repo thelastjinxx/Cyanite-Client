@@ -178,7 +178,7 @@ public class BaseGuard extends Module {
         JsonObject embed = embed(title, null, ALERT_COLOR, fields);
         if (screenshot.get()) {
             // A copy of the screen as it was, taken before logging out changes it.
-            Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
+            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
                 Thread t = new Thread(() -> {
                     byte[] png = null;
                     Path file = Config.dir().resolve("base-guard.png");

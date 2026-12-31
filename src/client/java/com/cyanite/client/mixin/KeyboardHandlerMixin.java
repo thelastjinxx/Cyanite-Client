@@ -1,5 +1,6 @@
 package com.cyanite.client.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.system.Macros;
 import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.Stealth;
@@ -7,7 +8,6 @@ import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -30,14 +30,14 @@ public class KeyboardHandlerMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void cyanite$moduleBinds(long window, int action, KeyEvent event, CallbackInfo ci) {
         // Menu key + I flips Stealth Mode from anywhere, and the I goes no further (not typed into chat).
-        if (action == GLFW.GLFW_PRESS && Stealth.isToggleKeys(event.key())) {
+        if (action == InputConstants.PRESS && Stealth.isToggleKeys(event.key())) {
             Stealth.toggle();
             cyanite$eatI = true;
             ci.cancel();
             return;
         }
-        if (action == GLFW.GLFW_RELEASE) Macros.recorder().keyReleased(event.key());
-        if (action != GLFW.GLFW_PRESS || Minecraft.getInstance().screen != null) return;
+        if (action == InputConstants.RELEASE) Macros.recorder().keyReleased(event.key());
+        if (action != InputConstants.PRESS || Minecraft.getInstance().gui.screen() != null) return;
         Macros.recorder().keyPressed(event.key());
         Modules.onKey(event.key());
         Macros.onKey(event.key());

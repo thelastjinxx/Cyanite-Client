@@ -40,7 +40,7 @@ public final class Simulation {
     public static void spread(Long2IntOpenHashMap heat, long chunk, int reach, int amount) {
         int cx = ChunkPos.getX(chunk), cz = ChunkPos.getZ(chunk);
         for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) heat.addTo(ChunkPos.asLong(cx + dx, cz + dz), amount);
+            for (int dz = -reach; dz <= reach; dz++) heat.addTo(ChunkPos.pack(cx + dx, cz + dz), amount);
         }
     }
 
@@ -48,7 +48,7 @@ public final class Simulation {
     public static void spread(LongOpenHashSet into, long chunk, int reach) {
         int cx = ChunkPos.getX(chunk), cz = ChunkPos.getZ(chunk);
         for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) into.add(ChunkPos.asLong(cx + dx, cz + dz));
+            for (int dz = -reach; dz <= reach; dz++) into.add(ChunkPos.pack(cx + dx, cz + dz));
         }
     }
 
@@ -88,7 +88,7 @@ public final class Simulation {
                 int cx = ChunkPos.getX(c), cz = ChunkPos.getZ(c);
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dz = -1; dz <= 1; dz++) {
-                        long n = ChunkPos.asLong(cx + dx, cz + dz);
+                        long n = ChunkPos.pack(cx + dx, cz + dz);
                         if (open.contains(n) && done.add(n)) queue.add(n);
                     }
                 }

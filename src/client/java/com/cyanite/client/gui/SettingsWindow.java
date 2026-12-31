@@ -5,7 +5,7 @@ import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.setting.Setting;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -101,7 +101,7 @@ final class SettingsWindow {
         y = Math.max(2, Math.min(y, screenHeight - height() - 2));
     }
 
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha, boolean hovered) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha, boolean hovered) {
         appear = Anim.approach(appear, closing ? 0 : 1, dt, closing ? 22 : 16);
         float a = alpha * Anim.easeOut(appear);
         int slide = Math.round((1 - Anim.easeOut(appear)) * 6);
@@ -175,7 +175,7 @@ final class SettingsWindow {
         return cut.stripTrailing() + "...";
     }
 
-    static void drawCross(GuiGraphics g, int cx, int cy, int color) {
+    static void drawCross(GuiGraphicsExtractor g, int cx, int cy, int color) {
         int s = Render2D.scale();
         int arm = Math.round(3.5f * s);
         int thickness = Math.max(2, Math.round(s * 0.75f));

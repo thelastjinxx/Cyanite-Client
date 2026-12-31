@@ -7,7 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -199,7 +199,7 @@ public final class AuctionBuyer {
         }
         switch (stage) {
             case CLOSE_FIRST -> {
-                if (mc.screen != null) mc.player.closeContainer();
+                if (mc.gui.screen() != null) mc.player.closeContainer();
                 // A moment between searches, the way you'd type the next one.
                 sendAfter = now + 700 + random.nextInt(600);
                 go(Stage.SEND);
@@ -270,7 +270,7 @@ public final class AuctionBuyer {
                 price = bestPrice;
                 lastMenu = menu.containerId;
                 log("Clicking slot " + best.index + ": " + best.getItem().getCount() + "x for $" + money(bestPrice));
-                mc.gameMode.handleInventoryMouseClick(menu.containerId, best.index, 0, ClickType.PICKUP, mc.player);
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, best.index, 0, ContainerInput.PICKUP, mc.player);
                 // No confirm screen: that click bought it. Nothing more gets clicked; just wait for it.
                 go(confirm ? Stage.CONFIRM : Stage.WAIT_ITEM);
             }
@@ -282,7 +282,7 @@ public final class AuctionBuyer {
                 if (confirm != null) {
                     logMenu(menu, "confirm");
                     log("Clicking confirm, slot " + confirm.index + ": " + confirm.getItem().getHoverName().getString());
-                    mc.gameMode.handleInventoryMouseClick(menu.containerId, confirm.index, 0, ClickType.PICKUP, mc.player);
+                    mc.gameMode.handleInventoryMouseClick(menu.containerId, confirm.index, 0, ContainerInput.PICKUP, mc.player);
                     go(Stage.WAIT_ITEM);
                 } else if (now - stageSince > 2500) {
                     // No button anywhere: the click may have bought it outright.
@@ -332,7 +332,7 @@ public final class AuctionBuyer {
     }
 
     private void close() {
-        if (mc.player != null && mc.screen != null) mc.player.closeContainer();
+        if (mc.player != null && mc.gui.screen() != null) mc.player.closeContainer();
     }
 
     private void go(Stage next) {
@@ -342,7 +342,7 @@ public final class AuctionBuyer {
 
     /** The server's menu that's open, if there is one. */
     private AbstractContainerMenu menu() {
-        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) return null;
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) return null;
         AbstractContainerMenu menu = screen.getMenu();
         return menu == mc.player.inventoryMenu ? null : menu;
     }
@@ -434,7 +434,7 @@ public final class AuctionBuyer {
     // ---- The log
 
     private void logMenu(AbstractContainerMenu menu, String what) {
-        StringBuilder sb = new StringBuilder("Menu (" + what + "): \"" + (mc.screen == null ? "" : mc.screen.getTitle().getString()) + "\"");
+        StringBuilder sb = new StringBuilder("Menu (" + what + "): \"" + (mc.gui.screen() == null ? "" : mc.gui.screen().getTitle().getString()) + "\"");
         for (Slot slot : menu.slots) {
             if (slot.container instanceof Inventory || slot.getItem().isEmpty()) continue;
             sb.append("\n    slot ").append(slot.index).append(": ").append(slot.getItem().getCount()).append("x ")

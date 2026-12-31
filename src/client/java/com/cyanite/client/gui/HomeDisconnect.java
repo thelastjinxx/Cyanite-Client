@@ -8,7 +8,7 @@ import com.cyanite.client.system.Rejoin;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
@@ -141,7 +141,7 @@ public final class HomeDisconnect extends HomeColumn {
 
     // ---- Each frame
 
-    private void render(GuiGraphics g) {
+    private void render(GuiGraphicsExtractor g) {
         if (!Home.themed()) {
             restore();
             return;
@@ -153,7 +153,7 @@ public final class HomeDisconnect extends HomeColumn {
     private void tick() {
         if (fireAt == 0) return;
         // Stealth, the setting, or a module rejoining by itself: nothing counts down behind its back.
-        if (!Home.themed() || !GuiSettings.REJOIN.get() || Rejoin.claimed(screen) || Minecraft.getInstance().screen != screen) {
+        if (!Home.themed() || !GuiSettings.REJOIN.get() || Rejoin.claimed(screen) || Minecraft.getInstance().gui.screen() != screen) {
             stopCounting();
             return;
         }
@@ -231,7 +231,7 @@ public final class HomeDisconnect extends HomeColumn {
     // ---- Drawing
 
     /** The crystal, the screen's title and why, over the backdrop. */
-    private void header(GuiGraphics g) {
+    private void header(GuiGraphicsExtractor g) {
         if (m == null) return;
         Home.begin(g, m);
         float in = entrance(0);
@@ -256,7 +256,7 @@ public final class HomeDisconnect extends HomeColumn {
     }
 
     @Override
-    void inside(GuiGraphics g, StandIn b, int x, int y, int w, int h, float in) {
+    void inside(GuiGraphicsExtractor g, StandIn b, int x, int y, int w, int h, float in) {
         if (b.kind != Kind.SERVER) {
             super.inside(g, b, x, y, w, h, in);
             return;
@@ -281,7 +281,7 @@ public final class HomeDisconnect extends HomeColumn {
     }
 
     @Override
-    void drawOwn(GuiGraphics g, StandIn b, float in) {
+    void drawOwn(GuiGraphicsExtractor g, StandIn b, float in) {
         if (b.kind != Kind.STOP) {
             super.drawOwn(g, b, in);
             return;

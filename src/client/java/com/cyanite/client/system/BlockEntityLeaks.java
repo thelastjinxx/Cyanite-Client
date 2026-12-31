@@ -139,7 +139,7 @@ public final class BlockEntityLeaks {
     /** The one at {@code pos}, or null. */
     public static Found at(BlockPos pos) {
         if (!sync()) return null;
-        Long2ObjectOpenHashMap<Found> in = BY_CHUNK.get(ChunkPos.asLong(pos));
+        Long2ObjectOpenHashMap<Found> in = BY_CHUNK.get(ChunkPos.pack(pos));
         return in == null ? null : in.get(pos.asLong());
     }
 
@@ -170,7 +170,7 @@ public final class BlockEntityLeaks {
         // Out of what the client keeps: it took nothing in, so there's nothing to compare.
         LevelChunk chunk = level().getChunkSource().getChunk(x, z, false);
         if (chunk == null) return;
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         // The list is the server's word for the whole chunk: what's not on it now is gone.
         Long2ObjectOpenHashMap<Found> old = BY_CHUNK.remove(key);
         if (old != null) {
@@ -210,13 +210,13 @@ public final class BlockEntityLeaks {
         if (same) f.event = was.event;
         f.disguise = level().getBlockState(pos);
         f.hidden = !type.isValid(f.disguise);
-        add(ChunkPos.asLong(pos), f);
+        add(ChunkPos.pack(pos), f);
     }
 
     /** A block changing, one update or one of a batch. */
     public static void onBlockChanged(BlockPos pos, BlockState state) {
         if (!sync()) return;
-        Long2ObjectOpenHashMap<Found> in = BY_CHUNK.get(ChunkPos.asLong(pos));
+        Long2ObjectOpenHashMap<Found> in = BY_CHUNK.get(ChunkPos.pack(pos));
         if (in == null) return;
         Found f = in.get(pos.asLong());
         if (f == null) return;
@@ -225,7 +225,7 @@ public final class BlockEntityLeaks {
             hide(f, false);
         } else if (state.isAir() || state.hasBlockEntity()) {
             // Broken, or something else put there: gone for real (a new one gets named).
-            remove(in, ChunkPos.asLong(pos), f);
+            remove(in, ChunkPos.pack(pos), f);
         } else {
             // Swapped for rock: the server hiding it again.
             f.disguise = state;
@@ -242,7 +242,7 @@ public final class BlockEntityLeaks {
     /** A chunk unloading: the client's own go with it, leaks stay (the server may not name them again). */
     public static void onForget(ChunkPos pos) {
         if (!sync()) return;
-        long key = pos.toLong();
+        long key = pos.pack();
         Long2ObjectOpenHashMap<Found> in = BY_CHUNK.get(key);
         if (in == null) return;
         boolean keep = leaks <= KEEP_LEAKS;
@@ -273,25 +273,25 @@ public final class BlockEntityLeaks {
         String what;
         switch (event) {
             case LevelEvent.PARTICLES_MOBBLOCK_SPAWN -> {
-                type = BlockEntityType.MOB_SPAWNER;
+                type = BlockEntityTypes.MOB_SPAWNER;
                 what = "spawned a mob";
             }
             case LevelEvent.SOUND_DISPENSER_DISPENSE, LevelEvent.SOUND_DISPENSER_FAIL, LevelEvent.SOUND_DISPENSER_PROJECTILE_LAUNCH,
                  LevelEvent.PARTICLES_SHOOT_SMOKE -> {
                 // Droppers send the same: it's one or the other.
-                type = BlockEntityType.DISPENSER;
+                type = BlockEntityTypes.DISPENSER;
                 what = "fired";
             }
             case LevelEvent.SOUND_PLAY_JUKEBOX_SONG -> {
-                type = BlockEntityType.JUKEBOX;
+                type = BlockEntityTypes.JUKEBOX;
                 what = "played a disc";
             }
             case LevelEvent.SOUND_CRAFTER_CRAFT, LevelEvent.SOUND_CRAFTER_FAIL -> {
-                type = BlockEntityType.CRAFTER;
+                type = BlockEntityTypes.CRAFTER;
                 what = "crafted";
             }
             case LevelEvent.SOUND_BREWING_STAND_BREW -> {
-                type = BlockEntityType.BREWING_STAND;
+                type = BlockEntityTypes.BREWING_STAND;
                 what = "brewed";
             }
             default -> {
@@ -329,7 +329,7 @@ public final class BlockEntityLeaks {
         f.event = what;
         f.disguise = level().getBlockState(pos);
         f.hidden = true;
-        add(ChunkPos.asLong(pos), f);
+        add(ChunkPos.pack(pos), f);
     }
 
     private static void add(long chunk, Found f) {

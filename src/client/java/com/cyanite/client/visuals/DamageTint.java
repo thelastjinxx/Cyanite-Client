@@ -5,7 +5,7 @@ import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 import java.util.List;
@@ -28,7 +28,7 @@ public final class DamageTint {
     private DamageTint() {
     }
 
-    static void render(GuiGraphics g, float partial) {
+    static void render(GuiGraphicsExtractor g, float partial) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player.hurtTime > lastHurtTime) hurtAt = System.nanoTime();
@@ -45,7 +45,7 @@ public final class DamageTint {
     }
 
     /** The tint over (x, y, w, h) at {@code a} (0 to 1). Also the tab's preview. */
-    static void draw(GuiGraphics g, int x, int y, int w, int h, float a) {
+    static void draw(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
         int rgb = COLOR.get();
         if (STYLE.is("Full screen")) {
             g.fill(x, y, x + w, y + h, Visuals.argb(rgb, a * 0.7));
@@ -62,7 +62,7 @@ public final class DamageTint {
     }
 
     /** A blend from {@code left} to {@code right} across (x, y, w, h): the game's top-to-bottom gradient, turned on its side. */
-    private static void side(GuiGraphics g, int x, int y, int w, int h, int left, int right) {
+    private static void side(GuiGraphicsExtractor g, int x, int y, int w, int h, int left, int right) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         // A quarter turn back: down the gradient becomes rightwards across the screen.

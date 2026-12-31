@@ -13,7 +13,7 @@ import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.SliderSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -72,7 +72,7 @@ public class Nametags extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         List<LivingEntity> targets = new ArrayList<>();
         for (Entity entity : WorldScan.entities()) {
             if (tags(entity)) targets.add((LivingEntity) entity);
@@ -94,7 +94,7 @@ public class Nametags extends Module {
         }
     }
 
-    private void drawTag(GuiGraphics g, LivingEntity entity) {
+    private void drawTag(GuiGraphicsExtractor g, LivingEntity entity) {
         long tick = mc.level.getGameTime();
         if (tick != tagsAt) {
             tags.clear();
@@ -166,7 +166,7 @@ public class Nametags extends Module {
         return new Tag(parts, colors, textWidth);
     }
 
-    private void drawItems(GuiGraphics g, LivingEntity entity, int bottom) {
+    private void drawItems(GuiGraphicsExtractor g, LivingEntity entity, int bottom) {
         List<ItemStack> stacks = new ArrayList<>();
         for (EquipmentSlot slot : ITEM_ORDER) {
             ItemStack stack = entity.getItemBySlot(slot);
@@ -184,8 +184,8 @@ public class Nametags extends Module {
         g.pose().scale(ITEM_SCALE);
         for (int i = 0; i < stacks.size(); i++) {
             ItemStack stack = stacks.get(i);
-            g.renderItem(stack, i * step, 0);
-            g.renderItemDecorations(mc.font, stack, i * step, 0);
+            g.item(stack, i * step, 0);
+            g.itemDecorations(mc.font, stack, i * step, 0);
             // How much is left of each piece, over it: what a crystal fight turns on.
             if (durability.get() && stack.isDamageableItem()) {
                 int pct = Math.round(100f * (stack.getMaxDamage() - stack.getDamageValue()) / stack.getMaxDamage());

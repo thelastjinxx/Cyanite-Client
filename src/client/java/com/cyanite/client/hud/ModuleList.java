@@ -9,7 +9,7 @@ import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ModeSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -91,7 +91,7 @@ public class ModuleList extends HudElement {
     }
 
     @Override
-    public void draw(GuiGraphics g, float alpha, boolean editing) {
+    public void draw(GuiGraphicsExtractor g, float alpha, boolean editing) {
         if (placeholder) {
             Text.draw(g, EMPTY, x + PAD, y + (LINE - Text.CAP) / 2, Theme.fade(Theme.TEXT_FAINT, alpha), Hud.SHADOW.get());
             return;

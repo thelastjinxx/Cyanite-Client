@@ -13,7 +13,7 @@ import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -216,7 +216,7 @@ public class VillagerESP extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get()) return;
         Vec3 eye = mc.player.getEyePosition(partialTick);
         double maxSq = labelRange.get() * labelRange.get();
@@ -269,7 +269,7 @@ public class VillagerESP extends Module {
     }
 
     /** The label for {@code shown}, {@code w} wide, its top left at (0, 0). */
-    private void drawLabel(GuiGraphics g, Shown shown, int w, double distance) {
+    private void drawLabel(GuiGraphicsExtractor g, Shown shown, int w, double distance) {
         String name = shown.name;
         String detail = shown.detail == null ? "" : shown.detail;
         String dist = Math.round(distance) + "m";

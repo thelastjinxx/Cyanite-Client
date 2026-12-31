@@ -43,7 +43,7 @@ public class AutoClicker extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null || mc.player.isUsingItem() || !mc.options.keyAttack.isDown()) return;
+        if (mc.gui.screen() != null || mc.player.isUsingItem() || !mc.options.keyAttack.isDown()) return;
         if (!(mc.hitResult instanceof EntityHitResult)) return;
         for (int i = swings(); i > 0; i--) ((MinecraftAccessor) mc).cyanite$startAttack();
     }

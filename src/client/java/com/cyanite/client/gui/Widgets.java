@@ -2,7 +2,7 @@ package com.cyanite.client.gui;
 
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 final class Widgets {
     static final int TOGGLE_W = 14;
@@ -16,7 +16,7 @@ final class Widgets {
     }
 
     /** Accent pill button. {@code hover} is animated, 0 to 1; disabled buttons go grey. */
-    static void button(GuiGraphics g, int x, int y, int w, int h, String label, float hover, boolean enabled, float alpha) {
+    static void button(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, float hover, boolean enabled, float alpha) {
         int s = Render2D.scale();
         int r = Math.round(Math.min(Theme.radius(), 3) * s);
         int accent = Theme.accent();
@@ -38,7 +38,7 @@ final class Widgets {
      * A filled five-pointed star centred on (cx, cy), {@code r} to each point, all in framebuffer
      * pixels: call between {@link Render2D#pixels} and {@link Render2D#end}.
      */
-    static void star(GuiGraphics g, double cx, double cy, double r, int color) {
+    static void star(GuiGraphicsExtractor g, double cx, double cy, double r, int color) {
         double[] xs = new double[10];
         double[] ys = new double[10];
         for (int i = 0; i < 10; i++) {
@@ -74,7 +74,7 @@ final class Widgets {
      * On/off at (x, y) in GUI units, filling TOGGLE_W by TOGGLE_H. {@code on} is animated, 0 to 1.
      * A check box in the classic menu, a switch in the Beta UI.
      */
-    static void toggle(GuiGraphics g, int x, int y, float on, float alpha) {
+    static void toggle(GuiGraphicsExtractor g, int x, int y, float on, float alpha) {
         if (classic()) {
             checkbox(g, x + TOGGLE_W - BOX, y + (TOGGLE_H - BOX) / 2, on, alpha);
             return;
@@ -96,7 +96,7 @@ final class Widgets {
     }
 
     /** A Meteor-style check box at (x, y) in UI units: an outlined square, filled with the accent and ticked when on. */
-    static void checkbox(GuiGraphics g, int x, int y, float on, float alpha) {
+    static void checkbox(GuiGraphicsExtractor g, int x, int y, float on, float alpha) {
         int s = Render2D.scale();
         int accent = Theme.accent();
         int px = x * s;
@@ -118,7 +118,7 @@ final class Widgets {
      * A key name in a key cap, its right edge at {@code right} and its middle at {@code midY},
      * in UI units. @return its width
      */
-    static int keycap(GuiGraphics g, int right, int midY, String key, int textColor, float alpha) {
+    static int keycap(GuiGraphicsExtractor g, int right, int midY, String key, int textColor, float alpha) {
         int w = Text.width(key) + 7;
         int x = right - w;
         int y = midY - CAP_H / 2;
@@ -141,7 +141,7 @@ final class Widgets {
      * A setting's value in a dropdown pill with an arrow, right edge at {@code right}, middle at
      * {@code midY}; {@code hover} lights its outline. @return its width
      */
-    static int pill(GuiGraphics g, int right, int midY, String value, int textColor, float hover, float alpha) {
+    static int pill(GuiGraphicsExtractor g, int right, int midY, String value, int textColor, float hover, float alpha) {
         int w = Text.width(value) + 15;
         int x = right - w;
         int y = midY - CAP_H / 2;
@@ -161,7 +161,7 @@ final class Widgets {
     }
 
     /** The search icon: a ring with a handle, centred on (x, y) in UI units. */
-    static void magnifier(GuiGraphics g, int x, int y, int color, float a) {
+    static void magnifier(GuiGraphicsExtractor g, int x, int y, int color, float a) {
         int s = Render2D.scale();
         int ring = Math.round(3.3f * s);
         int thick = Math.max(1, Math.round(0.9f * s));

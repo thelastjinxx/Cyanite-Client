@@ -1,13 +1,13 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.IntPredicate;
 
@@ -58,7 +58,7 @@ final class TextField {
         caretTime = 0;
     }
 
-    void render(GuiGraphics g, int x, int y, int w, int h, String placeholder, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int x, int y, int w, int h, String placeholder, int mouseX, int mouseY, float dt, float alpha) {
         this.x = x;
         this.y = y;
         this.w = w;
@@ -123,7 +123,7 @@ final class TextField {
             setFocused(false);
         } else if (event.isPaste()) {
             insert(Minecraft.getInstance().keyboardHandler.getClipboard());
-        } else if (event.key() == GLFW.GLFW_KEY_BACKSPACE && !text.isEmpty()) {
+        } else if (event.key() == InputConstants.KEY_BACKSPACE && !text.isEmpty()) {
             text = event.hasControlDown() ? text.replaceAll("\\S*\\s*$", "") : text.substring(0, text.length() - 1);
             caretTime = 0;
         }

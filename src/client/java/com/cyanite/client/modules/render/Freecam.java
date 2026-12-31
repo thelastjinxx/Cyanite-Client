@@ -40,7 +40,7 @@ public class Freecam extends Module {
     @Override
     protected void onEnable() {
         if (!inGame()) return;
-        position = previous = mc.gameRenderer.getMainCamera().position();
+        position = previous = mc.gameRenderer.mainCamera().position();
         yaw = mc.player.getYRot();
         pitch = mc.player.getXRot();
         level = mc.level;

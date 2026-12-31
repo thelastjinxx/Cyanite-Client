@@ -97,8 +97,8 @@ public class StorageESP extends Module {
         ChunkPos center = mc.player.chunkPosition();
         int radius = mc.options.getEffectiveRenderDistance();
 
-        for (int cx = center.x - radius; cx <= center.x + radius; cx++) {
-            for (int cz = center.z - radius; cz <= center.z + radius; cz++) {
+        for (int cx = center.x() - radius; cx <= center.x() + radius; cx++) {
+            for (int cz = center.z() - radius; cz <= center.z() + radius; cz++) {
                 if (!mc.level.hasChunk(cx, cz)) continue;
                 LevelChunk chunk = mc.level.getChunk(cx, cz);
 

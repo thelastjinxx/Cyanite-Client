@@ -116,34 +116,34 @@ public final class Hands {
         switch (s.style.get()) {
             case "Smooth" -> {
                 pose.translate(arm * -0.25f * sinRoot * k, 0.08f * sin * k, -0.2f * sin * k);
-                pose.mulPose(Axis.YP.rotationDegrees(arm * (45 - 45 * (1 - sin)) * k * 0.6f));
-                pose.mulPose(Axis.ZP.rotationDegrees(arm * -25 * sin * k));
-                pose.mulPose(Axis.XP.rotationDegrees(-70 * sinRoot * k));
+                pose.rotate(Axis.YP.rotationDegrees(arm * (45 - 45 * (1 - sin)) * k * 0.6f));
+                pose.rotate(Axis.ZP.rotationDegrees(arm * -25 * sin * k));
+                pose.rotate(Axis.XP.rotationDegrees(-70 * sinRoot * k));
             }
             case "Slash" -> {
                 pose.translate(arm * -0.35f * sinRoot * k, 0.15f * Mth.sin(Mth.sqrt(f) * Mth.TWO_PI) * k, -0.25f * sin * k);
-                pose.mulPose(Axis.ZP.rotationDegrees(arm * -75 * sin * k));
-                pose.mulPose(Axis.YP.rotationDegrees(arm * -50 * sinRoot * k));
-                pose.mulPose(Axis.XP.rotationDegrees(-30 * sinRoot * k));
+                pose.rotate(Axis.ZP.rotationDegrees(arm * -75 * sin * k));
+                pose.rotate(Axis.YP.rotationDegrees(arm * -50 * sinRoot * k));
+                pose.rotate(Axis.XP.rotationDegrees(-30 * sinRoot * k));
             }
             case "Stab" -> {
                 pose.translate(arm * -0.1f * sin * k, 0.05f * sin * k, -0.55f * sin * k);
-                pose.mulPose(Axis.XP.rotationDegrees(-15 * sin * k));
+                pose.rotate(Axis.XP.rotationDegrees(-15 * sin * k));
             }
             case "Spin" -> {
                 float eased = 1 - (1 - f) * (1 - f);
                 pose.translate(0, 0.1f * sin * k, -0.15f * sin * k);
-                pose.mulPose(Axis.ZP.rotationDegrees(arm * -360 * eased * Math.min(1, k)));
+                pose.rotate(Axis.ZP.rotationDegrees(arm * -360 * eased * Math.min(1, k)));
             }
             case "Low" -> {
                 pose.translate(arm * -0.08f * sin * k, -0.04f * sin * k, -0.08f * sin * k);
-                pose.mulPose(Axis.XP.rotationDegrees(-25 * sinRoot * k));
+                pose.rotate(Axis.XP.rotationDegrees(-25 * sinRoot * k));
             }
             case "Chop" -> {
                 // Up and then hard down, like splitting a log.
                 float up = f < 0.3f ? f / 0.3f : 1 - (f - 0.3f) / 0.7f;
                 pose.translate(arm * -0.15f * sin * k, 0.15f * up * k, -0.25f * sin * k);
-                pose.mulPose(Axis.XP.rotationDegrees((40 * up - 100 * Mth.sin(Mth.clamp((f - 0.3f) / 0.7f, 0, 1) * Mth.PI)) * k));
+                pose.rotate(Axis.XP.rotationDegrees((40 * up - 100 * Mth.sin(Mth.clamp((f - 0.3f) / 0.7f, 0, 1) * Mth.PI)) * k));
             }
             default -> {
                 return false;
@@ -164,7 +164,7 @@ public final class Hands {
                 if (t < 1) {
                     float e = Mth.sin(t * Mth.PI) * (1 - t * 0.3f);
                     pose.translate(arm * -0.05f * e, 0.04f * e, -0.45f * a.lunge.get().floatValue() * e);
-                    pose.mulPose(Axis.XP.rotationDegrees(a.tilt.get().floatValue() * e));
+                    pose.rotate(Axis.XP.rotationDegrees(a.tilt.get().floatValue() * e));
                 }
             }
         }
@@ -208,24 +208,24 @@ public final class Hands {
         switch (EAT_STYLE.get()) {
             case "Steady" -> {
                 pose.translate(in * 0.6f * j, in * -0.5f, 0);
-                pose.mulPose(Axis.YP.rotationDegrees(j * in * 90));
-                pose.mulPose(Axis.XP.rotationDegrees(in * 10));
-                pose.mulPose(Axis.ZP.rotationDegrees(j * in * 30));
+                pose.rotate(Axis.YP.rotationDegrees(j * in * 90));
+                pose.rotate(Axis.XP.rotationDegrees(in * 10));
+                pose.rotate(Axis.ZP.rotationDegrees(j * in * 30));
             }
             case "Bob" -> {
                 float y = Mth.abs(Mth.sin(g / 2.5f * Mth.PI)) * 0.12f * bob;
                 pose.translate(in * 0.6f * j, in * -0.5f + y, 0);
-                pose.mulPose(Axis.YP.rotationDegrees(j * in * 90));
-                pose.mulPose(Axis.ZP.rotationDegrees(j * in * 30 + Mth.sin(g / 2.5f * Mth.PI) * 8 * bob));
+                pose.rotate(Axis.YP.rotationDegrees(j * in * 90));
+                pose.rotate(Axis.ZP.rotationDegrees(j * in * 30 + Mth.sin(g / 2.5f * Mth.PI) * 8 * bob));
             }
             case "Spin" -> {
                 pose.translate(in * 0.55f * j, in * -0.45f, 0);
-                pose.mulPose(Axis.YP.rotationDegrees(j * in * 90 + g * 18 * bob));
+                pose.rotate(Axis.YP.rotationDegrees(j * in * 90 + g * 18 * bob));
             }
             case "Close" -> {
                 pose.translate(in * 0.45f * j, in * -0.35f, in * 0.25f);
-                pose.mulPose(Axis.YP.rotationDegrees(j * in * 70));
-                pose.mulPose(Axis.XP.rotationDegrees(in * 20 + Mth.sin(g / 3 * Mth.PI) * 4 * bob));
+                pose.rotate(Axis.YP.rotationDegrees(j * in * 70));
+                pose.rotate(Axis.XP.rotationDegrees(in * 20 + Mth.sin(g / 3 * Mth.PI) * 4 * bob));
             }
             default -> {
                 return false;

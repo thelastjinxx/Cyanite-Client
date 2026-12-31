@@ -11,7 +11,7 @@ import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.Notify;
 import com.cyanite.client.system.Steer;
 import com.cyanite.client.system.setting.BoolSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -746,7 +746,7 @@ public class DrillTester extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (check == null && results.isEmpty()) return;
         LocalPlayer player = mc.player;
         String title = "Drill Tester  ·  " + item + "  ·  " + results.size() + "/" + Check.values().length;

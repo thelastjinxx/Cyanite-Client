@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.mixin.AbstractContainerScreenAccessor;
@@ -11,7 +12,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -20,7 +21,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +82,7 @@ public final class SniperPanel extends AbstractWidget {
     /** Text is going into the panel: the movement keys are letters in it, not walking. */
     public static boolean typing() {
         SniperPanel panel = current;
-        return panel != null && panel.visible && panel.screen == Minecraft.getInstance().screen && editing() != null;
+        return panel != null && panel.visible && panel.screen == Minecraft.getInstance().gui.screen() && editing() != null;
     }
 
     private static TextField editing() {
@@ -150,10 +150,10 @@ public final class SniperPanel extends AbstractWidget {
         TextField field = editing();
         if (field == null) return false;
         int key = event.key();
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
             blur();
             press();
-        } else if (key == GLFW.GLFW_KEY_TAB) {
+        } else if (key == InputConstants.KEY_TAB) {
             boolean toItem = field == PRICE;
             PRICE.setFocused(!toItem);
             ITEM.setFocused(toItem);
@@ -189,7 +189,7 @@ public final class SniperPanel extends AbstractWidget {
         AuctionSniper sniper = AuctionSniper.get();
         if (sniper.running() && (event.isEscape() || Minecraft.getInstance().options.keyInventory.matches(event))) {
             sniper.stop("Stopped: menu closed", false);
-        } else if (!sniper.running() && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)) {
+        } else if (!sniper.running() && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
             press();
             return false;
         }
@@ -215,7 +215,7 @@ public final class SniperPanel extends AbstractWidget {
     // ---- Drawing
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         AuctionSniper sniper = AuctionSniper.get();
         long now = Util.getMillis();
         boolean running = sniper.running();
@@ -339,7 +339,7 @@ public final class SniperPanel extends AbstractWidget {
         Render2D.end(g);
     }
 
-    private static void stat(GuiGraphics g, int s, int x, int y, String name, String value) {
+    private static void stat(GuiGraphicsExtractor g, int s, int x, int y, String name, String value) {
         Text.Face small = Text.face(true, Math.round(2.9f * s), null);
         small.draw(g, name, x * s, y * s, Theme.TEXT_FAINT, 0.1f * 2.9f * s);
         Text.Face big = Text.face(true, Math.round(4.4f * s), null);

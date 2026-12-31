@@ -6,7 +6,7 @@ import com.cyanite.client.hud.Hud;
 import com.cyanite.client.hud.HudElement;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -59,13 +59,13 @@ final class HudPage extends Page {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         renderElements(g, mouseX, mouseY, dt, alpha);
         g.nextStratum();
         renderPanel(g, mouseX, mouseY, dt, alpha * entrance());
     }
 
-    private void renderElements(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    private void renderElements(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         int guiUnit = Render2D.scale();
         int hudMouseX = (int) toHud(mouseX);
         int hudMouseY = (int) toHud(mouseY);
@@ -110,7 +110,7 @@ final class HudPage extends Page {
         g.pose().popMatrix();
     }
 
-    private static void outline(GuiGraphics g, int x, int y, int w, int h, int t, int color) {
+    private static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int t, int color) {
         g.fill(x, y, x + w, y + t, color);
         g.fill(x, y + h - t, x + w, y + h, color);
         g.fill(x, y + t, x + t, y + h - t, color);
@@ -134,7 +134,7 @@ final class HudPage extends Page {
         return h + GENERAL_LABEL + general.height() + FOOTER;
     }
 
-    private void renderPanel(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderPanel(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         x = (width - W) / 2;
         y = TOP + Math.round((1 - entrance()) * -6);
 

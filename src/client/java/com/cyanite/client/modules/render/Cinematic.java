@@ -27,7 +27,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
 
@@ -72,7 +71,7 @@ public class Cinematic extends Module {
     private final BoolSetting smoothFov = add(new BoolSetting("Smooth FOV", true));
     private final BoolSetting customFov = add(new BoolSetting("Custom FOV", false));
     private final SliderSetting fov = add(new SliderSetting("FOV", 70, 30, 110, 1).format(v -> (int) v + "°"));
-    private final KeybindSetting zoomKey = add(new KeybindSetting("Zoom key", GLFW.GLFW_KEY_C));
+    private final KeybindSetting zoomKey = add(new KeybindSetting("Zoom key", InputConstants.KEY_C));
     private final SliderSetting zoomStrength = add(new SliderSetting("Zoom strength", 3, 1.5, 10, 0.5).format(Cinematic::times));
     private final SliderSetting bobbing = add(new SliderSetting("Camera bobbing", 50, 0, 200, 5).format(Cinematic::percent));
     // Picture
@@ -281,7 +280,7 @@ public class Cinematic extends Module {
 
     /** Eases the zoom toward the strength while the key's held, and back to none. */
     private double zoom(double dt) {
-        boolean held = isEnabled() && mc.screen == null && mc.player != null && zoomKey.isBound()
+        boolean held = isEnabled() && mc.gui.screen() == null && mc.player != null && zoomKey.isBound()
             && !Zoom.handles(zoomKey.get()) && InputConstants.isKeyDown(mc.getWindow(), zoomKey.get());
         double target = held ? zoomStrength.get() : 1;
         if (!isEnabled()) {
@@ -553,7 +552,7 @@ public class Cinematic extends Module {
 
     /** What the camera's looking at, and how far: the background blur keeps that sharp, easing as you look around. */
     private void focus(double dt) {
-        Camera camera = mc.gameRenderer.getMainCamera();
+        Camera camera = mc.gameRenderer.mainCamera();
         Vec3 from = camera.position();
         Vec3 to = from.add(new Vec3(camera.forwardVector()).scale(FOCUS_RANGE));
         HitResult hit = mc.level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty()));

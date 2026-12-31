@@ -53,7 +53,7 @@ public class BowAimbot extends Module {
     @Override
     public void onFrame() {
         double arrowSpeed = arrowSpeed();
-        if (mc.screen != null || arrowSpeed <= 0) {
+        if (mc.gui.screen() != null || arrowSpeed <= 0) {
             release();
             return;
         }

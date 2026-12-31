@@ -6,7 +6,7 @@ import com.cyanite.client.litematica.Litematica;
 import com.cyanite.client.modules.world.area.Region;
 import com.cyanite.client.system.setting.Setting;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.level.block.Mirror;
 
 import java.util.ArrayList;
@@ -58,7 +58,7 @@ abstract class ToolPage extends Page {
 
     // ---- Settings
 
-    protected Rect renderSettings(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    protected Rect renderSettings(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         int content = settings.height();
         int maxView = Math.max(80, height - y - HEADER - PAD * 2 - 12);
         int viewH = Math.min(content, maxView);
@@ -93,14 +93,14 @@ abstract class ToolPage extends Page {
 
     // ---- Small pieces
 
-    protected void row(GuiGraphics g, int x, int w, int y, String label, String value, int valueColor, float a) {
+    protected void row(GuiGraphicsExtractor g, int x, int w, int y, String label, String value, int valueColor, float a) {
         int textY = y + (ROW - Text.CAP) / 2;
         Text.draw(g, label, x + PAD + 2, textY, Theme.fade(Theme.TEXT_DIM, a));
         String shown = fit(value, w - PAD * 2 - 8 - Text.width(label) - 10);
         Text.draw(g, shown, x + w - PAD - 2 - Text.width(shown), textY, Theme.fade(valueColor, a));
     }
 
-    protected void renderNote(GuiGraphics g, int x, int w, int y, String idle, float a) {
+    protected void renderNote(GuiGraphicsExtractor g, int x, int w, int y, String idle, float a) {
         if (noteLeft > 0) {
             Text.draw(g, fit(note, w - PAD * 2 - 4), x + PAD + 2, y, Theme.fade(noteError ? Theme.DANGER : Theme.TEXT_DIM, a * Math.min(1, noteLeft / 0.4f)));
         } else {
@@ -114,7 +114,7 @@ abstract class ToolPage extends Page {
         noteLeft = STATUS_TIME;
     }
 
-    protected void progressBar(GuiGraphics g, int x, int y, int w, double progress, float a) {
+    protected void progressBar(GuiGraphicsExtractor g, int x, int y, int w, double progress, float a) {
         int s = Render2D.scale();
         int h = 8 * s;
         int r = h / 2;
@@ -129,7 +129,7 @@ abstract class ToolPage extends Page {
         Render2D.end(g);
     }
 
-    protected void dot(GuiGraphics g, int cx, int cy, int color, boolean glow, float a) {
+    protected void dot(GuiGraphicsExtractor g, int cx, int cy, int color, boolean glow, float a) {
         int s = Render2D.scale();
         int d = 4 * s;
         Render2D.pixels(g);
@@ -138,7 +138,7 @@ abstract class ToolPage extends Page {
         Render2D.end(g);
     }
 
-    protected void button(GuiGraphics g, String key, int x, int y, int w, int h, String label, boolean enabled,
+    protected void button(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, String label, boolean enabled,
                           int mouseX, int mouseY, float dt, float a, Runnable action) {
         boolean over = enabled && inside(mouseX, mouseY, x, y, w, h);
         float hv = hover(key, over, dt);
@@ -147,7 +147,7 @@ abstract class ToolPage extends Page {
         if (enabled) buttons.add(new Button(key, x, y, w, h, action, null));
     }
 
-    protected void textButton(GuiGraphics g, String key, String label, int bx, int by, int mouseX, int mouseY,
+    protected void textButton(GuiGraphicsExtractor g, String key, String label, int bx, int by, int mouseX, int mouseY,
                               float dt, float a, int color, int hoverColor, Runnable action) {
         int w = Text.width(label);
         boolean over = inside(mouseX, mouseY, bx - 3, by - 3, w + 6, Text.CAP + 6);
@@ -164,7 +164,7 @@ abstract class ToolPage extends Page {
     }
 
     /** One Litematica placement in a list: its name, how it's turned, its size; highlighted when it's the one picked. */
-    protected void placementRow(GuiGraphics g, int x, int w, int rowY, Litematica.Placement p, boolean chosen,
+    protected void placementRow(GuiGraphicsExtractor g, int x, int w, int rowY, Litematica.Placement p, boolean chosen,
                                 int mouseX, int mouseY, float dt, float a, Runnable choose) {
         int s = Render2D.scale();
         String key = "pl:" + p.key() + p.origin().asLong();

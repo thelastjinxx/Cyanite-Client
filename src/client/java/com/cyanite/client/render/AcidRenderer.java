@@ -42,7 +42,7 @@ public final class AcidRenderer {
      * @param strength how much of it shows, 0 to 1
      */
     public static void draw(float hue, float time, float strength, float rainbow, float wobble, float split, float saturation) {
-        RenderTarget main = mc.getMainRenderTarget();
+        RenderTarget main = mc.gameRenderer.mainRenderTarget();
         if (main.getColorTexture() == null || main.getColorTextureView() == null) return;
         setup();
         if (copy == null) copy = new TextureTarget("Cyanite acid", main.width, main.height, false);

@@ -14,7 +14,7 @@ import com.cyanite.client.system.Stealth;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.SliderSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
@@ -538,7 +538,7 @@ public class SoundEsp extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get() || Stealth.active() || spots.isEmpty()) return;
         long now = System.currentTimeMillis();
         double far = range.get() * range.get();
@@ -624,7 +624,7 @@ public class SoundEsp extends Module {
         return new Label(s, main, title, age, lines, x, y, w, h, focused);
     }
 
-    private void draw(GuiGraphics g, Label l, long now) {
+    private void draw(GuiGraphicsExtractor g, Label l, long now) {
         int rgb = 0xFF000000 | colors[l.main.heard.kind().ordinal()].get();
         // Never quite clear while it's up: faint text is still text.
         float a = l.focused ? 1 : 0.25f + 0.75f * (float) Math.sqrt(left(l.spot, now));

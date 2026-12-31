@@ -211,7 +211,7 @@ public final class CameraShot {
      * if given. False if it failed, which drops every shot.
      */
     private static boolean draw(GameRenderer renderer, DeltaTracker delta, View view, Consumer<NativeImage> done) {
-        Camera camera = renderer.getMainCamera();
+        Camera camera = renderer.mainCamera();
         Vec3 position = camera.position();
         float yaw = camera.yRot();
         float pitch = camera.xRot();
@@ -221,7 +221,7 @@ public final class CameraShot {
         try {
             place(renderer, camera, view.position(), view.yaw(), view.pitch(), true, delta);
             renderer.renderLevel(delta);
-            if (done != null) Screenshot.takeScreenshot(mc.getMainRenderTarget(), done);
+            if (done != null) Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), done);
             return true;
         } catch (RuntimeException e) {
             LOGGER.error("Couldn't draw the world from the picture's camera", e);

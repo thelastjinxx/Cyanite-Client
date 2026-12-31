@@ -3,7 +3,7 @@ package com.cyanite.client.visuals;
 import com.cyanite.client.gui.render.Quads;
 import com.cyanite.client.gui.render.Render2D;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -13,15 +13,15 @@ import net.minecraft.resources.Identifier;
 final class Shapes {
     private static Identifier white;
 
-    private final GuiGraphics g;
+    private final GuiGraphicsExtractor g;
     private final Quads quads;
 
-    private Shapes(GuiGraphics g, int argb) {
+    private Shapes(GuiGraphicsExtractor g, int argb) {
         this.g = g;
         this.quads = Quads.of(g, white(), argb);
     }
 
-    static Shapes of(GuiGraphics g, int argb) {
+    static Shapes of(GuiGraphicsExtractor g, int argb) {
         return new Shapes(g, argb);
     }
 

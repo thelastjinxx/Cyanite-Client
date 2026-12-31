@@ -24,7 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -186,7 +186,7 @@ public final class MacroRunner {
 
     /** Whether vanilla should treat attack as held: while mining or holding the attack key. */
     public boolean shouldAttack() {
-        return macro != null && holdAttack && mc.screen == null;
+        return macro != null && holdAttack && mc.gui.screen() == null;
     }
 
     /** A chat line arrived; a "wait for chat" block may be waiting for it. */
@@ -198,7 +198,7 @@ public final class MacroRunner {
     }
 
     public void frame() {
-        if (macro == null || !looking || mc.screen != null) {
+        if (macro == null || !looking || mc.gui.screen() != null) {
             aim.idle();
             return;
         }
@@ -222,7 +222,7 @@ public final class MacroRunner {
             return;
         }
         // Opening a menu lets go of every key, so held ones are held again once it's shut.
-        if (mc.screen == null) for (InputConstants.Key key : heldKeys) KeyMapping.set(key, true);
+        if (mc.gui.screen() == null) for (InputConstants.Key key : heldKeys) KeyMapping.set(key, true);
         long now = System.currentTimeMillis();
         if (player != owner) {
             // A portal or a /warp to another world gives you a new player: carry on with it, and
@@ -413,8 +413,8 @@ public final class MacroRunner {
             case BLOCK_IS -> c.pos("pos") != null && matchesBlock(mc.level.getBlockState(c.pos("pos")), c.text("block"));
             case LOOKING_AT -> mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
                 && matchesBlock(mc.level.getBlockState(hit.getBlockPos()), c.text("block"));
-            case MENU_OPEN -> mc.screen instanceof AbstractContainerScreen<?>;
-            case MENU_TITLE -> mc.screen != null && mc.screen.getTitle().getString().toLowerCase(Locale.ROOT)
+            case MENU_OPEN -> mc.gui.screen() instanceof AbstractContainerScreen<?>;
+            case MENU_TITLE -> mc.gui.screen() != null && mc.gui.screen().getTitle().getString().toLowerCase(Locale.ROOT)
                 .contains(c.text("text").strip().toLowerCase(Locale.ROOT));
             case CHAT_SAID -> com.cyanite.client.system.Macros.chatSaid(c.text("text"), (long) (c.number("seconds") * 1000));
             case PLAYER_NEAR -> !mc.level.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class,
@@ -531,7 +531,7 @@ public final class MacroRunner {
 
     /** @return true once the step is done. */
     private boolean run(MacroStep step, LocalPlayer player, long now) {
-        boolean screen = mc.screen != null;
+        boolean screen = mc.gui.screen() != null;
         long elapsed = now - stepStart;
         switch (step.type) {
             case SAY -> {
@@ -719,14 +719,14 @@ public final class MacroRunner {
             }
             case OPEN_INVENTORY -> {
                 if (actedAt >= 0) return stepTicks - actedAt >= 2;
-                if (mc.screen instanceof AbstractContainerScreen<?>) return true;
+                if (mc.gui.screen() instanceof AbstractContainerScreen<?>) return true;
                 if (screen) return false;
                 // What the inventory key does.
                 if (mc.gameMode.isServerControlledInventory()) {
                     player.sendOpenInventory();
                 } else {
                     mc.getTutorial().onOpenInventory();
-                    mc.setScreen(new InventoryScreen(player));
+                    mc.gui.setScreen(new InventoryScreen(player));
                 }
                 actedAt = stepTicks;
                 return false;
@@ -734,16 +734,16 @@ public final class MacroRunner {
             case CLICK_SLOT -> {
                 String button = step.text("button");
                 return clickSlot((int) step.number("slot"), button.equals("Right") ? 1 : 0,
-                    button.equals("Shift") ? ClickType.QUICK_MOVE : ClickType.PICKUP, player, elapsed);
+                    button.equals("Shift") ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP, player, elapsed);
             }
             case MENU_SWAP -> {
                 int key = List.of(MacroStep.HOTBAR_KEYS).indexOf(step.text("hotbar"));
                 // Number keys are buttons 0 to 8; the off hand is 40.
-                return clickSlot((int) step.number("slot"), key == 9 ? 40 : Math.max(0, key), ClickType.SWAP, player, elapsed);
+                return clickSlot((int) step.number("slot"), key == 9 ? 40 : Math.max(0, key), ContainerInput.SWAP, player, elapsed);
             }
             case CLOSE -> {
-                if (mc.screen instanceof AbstractContainerScreen<?>) player.closeContainer();
-                else if (mc.screen != null && !(mc.screen instanceof ClickGuiScreen) && !(mc.screen instanceof com.cyanite.client.gui.BetaGuiScreen)) mc.setScreen(null);
+                if (mc.gui.screen() instanceof AbstractContainerScreen<?>) player.closeContainer();
+                else if (mc.gui.screen() != null && !(mc.gui.screen() instanceof ClickGuiScreen) && !(mc.gui.screen() instanceof com.cyanite.client.gui.BetaGuiScreen)) mc.gui.setScreen(null);
                 return true;
             }
             case MODULE -> {
@@ -780,9 +780,9 @@ public final class MacroRunner {
         return stepTicks - actedAt >= 2;
     }
 
-    private boolean clickSlot(int slot, int button, ClickType type, LocalPlayer player, long elapsed) {
+    private boolean clickSlot(int slot, int button, ContainerInput type, LocalPlayer player, long elapsed) {
         if (actedAt >= 0) return stepTicks - actedAt >= 3;
-        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) {
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             if (elapsed > MENU_TIMEOUT) fail("No menu opened to click slot " + slot + " in");
             return false;
         }

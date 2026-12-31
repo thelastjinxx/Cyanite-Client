@@ -31,7 +31,7 @@ public class Scaffold extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
 
         BlockPos below = BlockPos.containing(mc.player.getX(), mc.player.getY() - 0.5, mc.player.getZ());
         if (!mc.level.getBlockState(below).canBeReplaced()) return;

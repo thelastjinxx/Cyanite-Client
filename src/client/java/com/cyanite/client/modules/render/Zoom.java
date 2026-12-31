@@ -10,9 +10,8 @@ import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.KeybindSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
 
@@ -34,7 +33,7 @@ public class Zoom extends Module {
     /** How long the readout stays up after the zoom changes, in ticks. */
     private static final int READOUT_TICKS = 32;
 
-    private final KeybindSetting key = add(new KeybindSetting("Zoom key", GLFW.GLFW_KEY_C));
+    private final KeybindSetting key = add(new KeybindSetting("Zoom key", InputConstants.KEY_C));
     private final SliderSetting level = add(new SliderSetting("Zoom", 4, 1.5, 10, 0.5).format(Zoom::times));
     private final SliderSetting most = add(new SliderSetting("Max zoom", 50, 10, 100, 5).format(Zoom::times));
     private final BoolSetting scroll = add(new BoolSetting("Scroll to zoom", true));
@@ -105,7 +104,7 @@ public class Zoom extends Module {
         double dt = lastFrame == 0 ? 0 : Math.min((now - lastFrame) / 1e9, 0.1);
         lastFrame = now;
 
-        boolean down = isEnabled() && mc.screen == null && mc.player != null && key.isBound()
+        boolean down = isEnabled() && mc.gui.screen() == null && mc.player != null && key.isBound()
             && InputConstants.isKeyDown(mc.getWindow(), key.get());
         if (down && !held) {
             held = true;
@@ -142,8 +141,8 @@ public class Zoom extends Module {
 
     /** The zoom, under the crosshair for a moment after it starts or the wheel changes it. */
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
-        if (!readout.get() || !held || mc.screen != null) return;
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
+        if (!readout.get() || !held || mc.gui.screen() != null) return;
         float age = tick() - changedAt + partialTick;
         if (age > READOUT_TICKS) return;
         float alpha = age < READOUT_TICKS * 0.7f ? 1 : 1 - (age - READOUT_TICKS * 0.7f) / (READOUT_TICKS * 0.3f);

@@ -32,9 +32,9 @@ public final class Notify {
             .append(Component.literal(title + ": ").withColor(0xFFFFFF))
             .append(Component.literal(body).withColor(0xB8C0CC));
         Stealth.wrote(line);
-        mc.gui.getChat().addMessage(line);
+        mc.gui.hud.getChat().addMessage(line);
 
-        if (toast) SystemToast.addOrUpdate(mc.getToastManager(), TOAST, Component.literal(title), Component.literal(body));
+        if (toast) SystemToast.addOrUpdate(mc.gui.toastManager(), TOAST, Component.literal(title), Component.literal(body));
         if (sound) ding(mc);
         // Blinks the game's taskbar button until you click back in, for when you've tabbed out.
         if (flash && !mc.isWindowActive()) GLFW.glfwRequestWindowAttention(mc.getWindow().handle());

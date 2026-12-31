@@ -83,15 +83,15 @@ public final class ChunkScanner {
         // A new world's first chunks come in before its first tick: start over now, not on that
         // tick, or they'd be wiped from the list and never looked at.
         if (chunk.getLevel() instanceof ClientLevel in && in != level) newLevel(in);
-        long key = chunk.getPos().toLong();
+        long key = chunk.getPos().pack();
         loaded.put(key, 0L);
         due.put(key, System.nanoTime() + LOAD_DELAY);
         wake();
     }
 
     public static void chunkUnloaded(ChunkPos pos) {
-        loaded.remove(pos.toLong());
-        due.remove(pos.toLong());
+        loaded.remove(pos.pack());
+        due.remove(pos.pack());
     }
 
     /** A pass wants this chunk looked at (it's come into range, say), if it's loaded and not already waiting. */
@@ -102,7 +102,7 @@ public final class ChunkScanner {
 
     /** A block changed: its chunk gets another look shortly. */
     public static void blockChanged(BlockPos pos) {
-        long key = ChunkPos.asLong(pos);
+        long key = ChunkPos.pack(pos);
         if (!loaded.containsKey(key)) return;
         long when = System.nanoTime() + CHANGED_DELAY;
         due.merge(key, when, Math::min);
@@ -113,8 +113,8 @@ public final class ChunkScanner {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != level) newLevel(mc.level);
         if (mc.player != null) {
-            centerX = mc.player.chunkPosition().x;
-            centerZ = mc.player.chunkPosition().z;
+            centerX = mc.player.chunkPosition().x();
+            centerZ = mc.player.chunkPosition().z();
         }
         for (Runnable r; (r = results.poll()) != null; ) r.run();
         long now = System.nanoTime();
@@ -174,7 +174,7 @@ public final class ChunkScanner {
             });
         } catch (RuntimeException e) {
             // The game changed the chunk under us mid-look: try again in a moment.
-            LOGGER.debug("Chunk scan of {} failed, retrying", new ChunkPos(key), e);
+            LOGGER.debug("Chunk scan of {} failed, retrying", ChunkPos.unpack(key), e);
             due.merge(key, System.nanoTime() + RETRY, Math::min);
         }
     }

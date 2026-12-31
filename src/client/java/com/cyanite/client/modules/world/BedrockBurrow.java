@@ -27,7 +27,7 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -216,7 +216,7 @@ public class BedrockBurrow extends Module {
     }
 
     public boolean shouldAttack() {
-        return isEnabled() && attacking && mc.screen == null;
+        return isEnabled() && attacking && mc.gui.screen() == null;
     }
 
     /** True while it picks the tools itself, so Auto Tool keeps its hands off. */
@@ -562,7 +562,7 @@ public class BedrockBurrow extends Module {
         if (aim.target() == null || !aim.target().equals(digPoint)) aim.setTarget(digPoint);
         attacking = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(below);
         // With a menu open the game won't hold attack for us, so dig the way it would have.
-        if (attacking && mc.screen != null && mc.hitResult instanceof BlockHitResult hit
+        if (attacking && mc.gui.screen() != null && mc.hitResult instanceof BlockHitResult hit
             && mc.gameMode.continueDestroyBlock(hit.getBlockPos(), hit.getDirection())) {
             player.swing(InteractionHand.MAIN_HAND);
         }
@@ -701,7 +701,7 @@ public class BedrockBurrow extends Module {
         boolean onFace = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
             && hit.getBlockPos().equals(clickPos) && hit.getDirection() == clickFace;
         if (onFace && aim.error() < 4) {
-            if (mc.screen == null) {
+            if (mc.gui.screen() == null) {
                 KeyMapping.click(KeyBindingHelper.getBoundKeyOf(mc.options.keyUse));
             } else if (mc.hitResult instanceof BlockHitResult hit
                 && mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) {
@@ -795,7 +795,7 @@ public class BedrockBurrow extends Module {
         AbstractContainerMenu menu = mc.player.containerMenu;
         for (Slot s : menu.slots) {
             if (s.container == inventory && s.getContainerSlot() == slot) {
-                mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, into, ClickType.SWAP, mc.player);
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, s.index, into, ContainerInput.SWAP, mc.player);
                 return into;
             }
         }
@@ -967,7 +967,7 @@ public class BedrockBurrow extends Module {
             rtpLevel = mc.level;
             return;
         }
-        if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> && !toldMenu) {
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> && !toldMenu) {
             toldMenu = true;
             Notify.send("Bedrock Burrow", "/" + command() + " opened a menu: pick where to go and it'll carry on from there", true, true, false);
         }

@@ -52,7 +52,7 @@ public class ESP extends Module {
     }
 
     private Integer colorFor(Entity entity) {
-        if (entity == mc.player && !mc.gameRenderer.getMainCamera().isDetached()) return null;
+        if (entity == mc.player && !mc.gameRenderer.mainCamera().isDetached()) return null;
         if (entity.isInvisible() && !invisibles.get()) return null;
         if (!entity.isAlive()) return null;
 

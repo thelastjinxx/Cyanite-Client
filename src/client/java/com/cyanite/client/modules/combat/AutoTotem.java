@@ -8,10 +8,10 @@ import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import com.mojang.blaze3d.platform.Window;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
@@ -93,12 +93,12 @@ public class AutoTotem extends Module {
         if (autoMine != null && autoMine.usesOffhand()) return;
         if (mode.is("Low health") && mc.player.getHealth() + mc.player.getAbsorptionAmount() > health.get()) return;
         // Clicks go to the player's own inventory menu, so don't fire while another container is open.
-        if (mc.screen != null && !(mc.screen instanceof InventoryScreen)) return;
+        if (mc.gui.screen() != null && !(mc.gui.screen() instanceof InventoryScreen)) return;
 
         // In creative nobody's watching how it's done (and the inventory there is another screen).
         if (style.is("When opened") && !mc.player.isCreative()) {
             // Only once you've opened your inventory yourself, a moment after.
-            if (!(mc.screen instanceof InventoryScreen)) return;
+            if (!(mc.gui.screen() instanceof InventoryScreen)) return;
             step = Step.OPEN;
             wait = human();
             return;
@@ -108,7 +108,7 @@ public class AutoTotem extends Module {
             wait = human();
             return;
         }
-        mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ClickType.SWAP, mc.player);
+        mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ContainerInput.SWAP, mc.player);
         cooldown = delay.get().intValue();
     }
 
@@ -133,12 +133,12 @@ public class AutoTotem extends Module {
             case OPEN -> {
                 if (found < 0 || mc.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
                     finish();
-                } else if (mc.screen == null && !style.is("When opened")) {
-                    mc.setScreen(new InventoryScreen(mc.player));
+                } else if (mc.gui.screen() == null && !style.is("When opened")) {
+                    mc.gui.setScreen(new InventoryScreen(mc.player));
                     opened = true;
                     step = Step.MOVE;
                     moveStart = 0;
-                } else if (mc.screen instanceof InventoryScreen) {
+                } else if (mc.gui.screen() instanceof InventoryScreen) {
                     opened = false;
                     // Your inventory, opened by you: the swap without taking your mouse.
                     step = style.is("When opened") ? Step.CLICK : Step.MOVE;
@@ -149,17 +149,17 @@ public class AutoTotem extends Module {
             }
             case MOVE -> {
                 // The mouse glides over in onFrame; if the screen went away or changed, stop.
-                if (!(mc.screen instanceof InventoryScreen) || mc.player.isCreative()) finish();
+                if (!(mc.gui.screen() instanceof InventoryScreen) || mc.player.isCreative()) finish();
             }
             case CLICK -> {
-                if (!(mc.screen instanceof InventoryScreen) || found < 0) {
+                if (!(mc.gui.screen() instanceof InventoryScreen) || found < 0) {
                     step = Step.CLOSE;
                     return;
                 }
                 // Something on the cursor: the offhand key does nothing then, so not till it's put down.
                 if (!mc.player.inventoryMenu.getCarried().isEmpty()) return;
                 // The offhand key over the totem: the swap a player does.
-                mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ClickType.SWAP, mc.player);
+                mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, menuSlot(found), OFFHAND_BUTTON, ContainerInput.SWAP, mc.player);
                 step = Step.CLOSE;
                 wait = human();
             }
@@ -173,8 +173,8 @@ public class AutoTotem extends Module {
 
     /** Done (or given up): whatever inventory it opened is closed again, whichever kind it's become. */
     private void finish() {
-        if (opened && (mc.screen instanceof InventoryScreen || mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)) {
-            mc.screen.onClose();
+        if (opened && (mc.gui.screen() instanceof InventoryScreen || mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)) {
+            mc.gui.screen().onClose();
         }
         step = Step.IDLE;
         opened = false;
@@ -182,7 +182,7 @@ public class AutoTotem extends Module {
 
     /** The screen's edges glowing red, a slow pulse, while there's no totem in your offhand. */
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!glow.get() || mc.player.getOffhandItem().is(Items.TOTEM_OF_UNDYING) || mc.player.isCreative() || mc.player.isSpectator()) return;
         // Auto Mine's bottles in the off hand for a moment, mending the drill: it puts the totem back.
         com.cyanite.client.modules.world.AutoMine autoMine = com.cyanite.client.system.Modules.get(com.cyanite.client.modules.world.AutoMine.class);
@@ -207,7 +207,7 @@ public class AutoTotem extends Module {
 
     @Override
     public void onFrame() {
-        if (step != Step.MOVE || !(mc.screen instanceof InventoryScreen screen)) return;
+        if (step != Step.MOVE || !(mc.gui.screen() instanceof InventoryScreen screen)) return;
         int found = -1;
         for (int i = 0; i < 36; i++) {
             if (mc.player.getInventory().getItem(i).is(Items.TOTEM_OF_UNDYING)) {

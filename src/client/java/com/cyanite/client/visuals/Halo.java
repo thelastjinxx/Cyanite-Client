@@ -39,7 +39,7 @@ public final class Halo {
 
     static void render3D(Render3D render) {
         Minecraft mc = Minecraft.getInstance();
-        Camera camera = mc.gameRenderer.getMainCamera();
+        Camera camera = mc.gameRenderer.mainCamera();
         float partial = render.partialTick();
         if (camera.isDetached()) draw(render, mc.player, partial);
         if (!OTHERS.get()) return;

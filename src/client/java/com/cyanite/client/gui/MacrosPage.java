@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.system.Macros;
@@ -9,13 +10,12 @@ import com.cyanite.client.system.macro.Macro;
 import com.cyanite.client.system.macro.MacroStep;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -158,7 +158,7 @@ final class MacrosPage extends Page {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         buttons.clear();
         live.clear();
@@ -196,7 +196,7 @@ final class MacrosPage extends Page {
 
     // ---- Left: the macros
 
-    private Rect renderMacros(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
+    private Rect renderMacros(GuiGraphicsExtractor g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
         boolean hovered = inside(mouseX, mouseY, x, y, w, h);
         Panel.draw(g, x, y, w, HEADER, h - HEADER, a, hovered ? 0.6f : 0.35f, 0, 1);
         int titleY = y + (HEADER - Text.CAP) / 2;
@@ -230,7 +230,7 @@ final class MacrosPage extends Page {
         return new Rect(x, y, w, h);
     }
 
-    private void macroRow(GuiGraphics g, Macro macro, int x, int rowY, int w, boolean chosen, boolean running,
+    private void macroRow(GuiGraphicsExtractor g, Macro macro, int x, int rowY, int w, boolean chosen, boolean running,
                           int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         String key = "macro:" + System.identityHashCode(macro);
@@ -257,7 +257,7 @@ final class MacrosPage extends Page {
 
     // ---- The palette
 
-    private void renderPalette(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
+    private void renderPalette(GuiGraphicsExtractor g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
         paletteHits.clear();
         boolean hovered = inside(mouseX, mouseY, x, y, w, h);
         boolean deleting = dragging != null && inside(dragX, dragY, x, y, w, h);
@@ -318,7 +318,7 @@ final class MacrosPage extends Page {
 
     // ---- Middle: the script
 
-    private void renderEditor(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
+    private void renderEditor(GuiGraphicsExtractor g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
         hits.clear();
         pills.clear();
         inserts.clear();
@@ -488,7 +488,7 @@ final class MacrosPage extends Page {
     }
 
     /** Draws a list of blocks one under another, noting the gaps a dragged block could drop into. */
-    private int drawList(GuiGraphics g, List<MacroStep> list, int x, int y, float a) {
+    private int drawList(GuiGraphicsExtractor g, List<MacroStep> list, int x, int y, float a) {
         if (mode == Mode.CANVAS) inserts.add(new Insert(list, 0, x, y));
         for (int i = 0; i < list.size(); i++) {
             y += drawBlock(g, list.get(i), x, y, list, a);
@@ -498,7 +498,7 @@ final class MacrosPage extends Page {
     }
 
     /** @return the height it took. */
-    private int drawBlock(GuiGraphics g, MacroStep b, int x, int y, List<MacroStep> list, float a) {
+    private int drawBlock(GuiGraphicsExtractor g, MacroStep b, int x, int y, List<MacroStep> list, float a) {
         int color = 0xFF000000 | b.type.group.color;
         int w = lineWidth(b);
         boolean running = mode == Mode.CANVAS && Macros.runner().current() == b;
@@ -535,7 +535,7 @@ final class MacrosPage extends Page {
     }
 
     /** A condition block: rounded all the way, so it reads as true-or-false rather than a step. @return its width. */
-    private int drawCondition(GuiGraphics g, MacroStep c, int x, int y, MacroStep owner, int slot, float a) {
+    private int drawCondition(GuiGraphicsExtractor g, MacroStep c, int x, int y, MacroStep owner, int slot, float a) {
         int w = lineWidth(c);
         int color = 0xFF000000 | c.type.group.color;
         int s = Render2D.scale();
@@ -552,7 +552,7 @@ final class MacrosPage extends Page {
     }
 
     /** A stack block's body: a rounded block with a darker rim, and a tab under it that the next one hangs from. */
-    private void shell(GuiGraphics g, int x, int y, int w, int h, int color, boolean tab, boolean running, boolean chosen, float a) {
+    private void shell(GuiGraphicsExtractor g, int x, int y, int w, int h, int color, boolean tab, boolean running, boolean chosen, float a) {
         int s = Render2D.scale();
         int r = 3 * s;
         int rim = Theme.mix(color, 0xFF000000, 0.28f);
@@ -567,19 +567,19 @@ final class MacrosPage extends Page {
         Render2D.end(g);
     }
 
-    private void fill(GuiGraphics g, int x, int y, int w, int h, int color, float a) {
+    private void fill(GuiGraphicsExtractor g, int x, int y, int w, int h, int color, float a) {
         int s = Render2D.scale();
         Render2D.pixels(g);
         Render2D.rect(g, x * s, y * s, w * s, h * s, 0, Theme.fade(color, a));
         Render2D.end(g);
     }
 
-    private void emptyBody(GuiGraphics g, int x, int y, float a) {
+    private void emptyBody(GuiGraphicsExtractor g, int x, int y, float a) {
         Text.draw(g, "drop blocks here", x + 6, y + (EMPTY - Text.CAP) / 2, Theme.fade(Theme.TEXT_FAINT, a));
     }
 
     /** The words, value pills and condition slots along a block's top line. */
-    private void drawLine(GuiGraphics g, MacroStep b, int x, int y, int h, float a) {
+    private void drawLine(GuiGraphicsExtractor g, MacroStep b, int x, int y, int h, float a) {
         int cx = x + PADX;
         int slot = 0;
         int color = 0xFF000000 | b.type.group.color;
@@ -628,7 +628,7 @@ final class MacrosPage extends Page {
 
     // ---- Dragging
 
-    private void renderDrag(GuiGraphics g, float a) {
+    private void renderDrag(GuiGraphicsExtractor g, float a) {
         Mode before = mode;
         mode = Mode.GHOST;
         int gx = (int) Math.round(dragX - offX);
@@ -638,7 +638,7 @@ final class MacrosPage extends Page {
         mode = before;
     }
 
-    private void renderDropHint(GuiGraphics g) {
+    private void renderDropHint(GuiGraphicsExtractor g) {
         int s = Render2D.scale();
         if (dragging.type.isCondition()) {
             SlotTarget target = slotTarget();
@@ -804,7 +804,7 @@ final class MacrosPage extends Page {
         }
     }
 
-    private void renderInline(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderInline(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         for (Pill pill : pills) {
             if (pill.block() != inlineBlock || pill.param() != inlineParam) continue;
             Rect r = pill.rect();
@@ -820,7 +820,7 @@ final class MacrosPage extends Page {
 
     // ---- Right: the chosen block's settings
 
-    private void renderInspector(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
+    private void renderInspector(GuiGraphicsExtractor g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
         boolean over = inside(mouseX, mouseY, x, y, w, h);
         Panel.draw(g, x, y, w, HEADER, h - HEADER, a, over ? 0.6f : 0.35f, 0, 1);
         int titleY = y + (HEADER - Text.CAP) / 2;
@@ -878,7 +878,7 @@ final class MacrosPage extends Page {
     }
 
     /** @return the y just below the editor. */
-    private int paramEditor(GuiGraphics g, MacroStep step, MacroStep.Param param, int x, int y, int w,
+    private int paramEditor(GuiGraphicsExtractor g, MacroStep step, MacroStep.Param param, int x, int y, int w,
                             int mouseX, int mouseY, float dt, float a) {
         int fx = x + PAD;
         int fw = w - PAD * 2;
@@ -977,7 +977,7 @@ final class MacrosPage extends Page {
 
     // ---- Import
 
-    private void renderImport(GuiGraphics g, int mouseX, int mouseY, float dt, float a) {
+    private void renderImport(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         Render2D.pixels(g);
         g.fill(0, 0, width * s, height * s, Theme.alpha(0x04070C, 150 * a));
@@ -1044,7 +1044,7 @@ final class MacrosPage extends Page {
 
     // ---- Small pieces
 
-    private void choiceRow(GuiGraphics g, String key, int x, int y, int w, String label, String value, int mouseX, int mouseY,
+    private void choiceRow(GuiGraphicsExtractor g, String key, int x, int y, int w, String label, String value, int mouseX, int mouseY,
                            float dt, float a, Runnable left, Runnable right) {
         boolean over = inside(mouseX, mouseY, x + 2, y, w - 4, ROW);
         float h = hover(key, over, dt);
@@ -1060,7 +1060,7 @@ final class MacrosPage extends Page {
         buttons.add(new Button(key, x + 2, y, w - 4, ROW, left, right));
     }
 
-    private void chip(GuiGraphics g, String key, int x, int y, int w, int h, String label, boolean waiting, boolean set,
+    private void chip(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, String label, boolean waiting, boolean set,
                       int mouseX, int mouseY, float dt, float a, Runnable left, Runnable right) {
         boolean over = inside(mouseX, mouseY, x, y, w, h);
         float hv = hover(key, over || waiting, dt);
@@ -1082,7 +1082,7 @@ final class MacrosPage extends Page {
         buttons.add(new Button(key, x, y, w, h, left, right));
     }
 
-    private void smallButton(GuiGraphics g, String key, int x, int y, int w, String label, int mouseX, int mouseY, float dt, float a, Runnable action) {
+    private void smallButton(GuiGraphicsExtractor g, String key, int x, int y, int w, String label, int mouseX, int mouseY, float dt, float a, Runnable action) {
         boolean over = inside(mouseX, mouseY, x, y, w, FIELD);
         float hv = hover(key, over, dt);
         if (over) g.requestCursor(CursorTypes.POINTING_HAND);
@@ -1095,7 +1095,7 @@ final class MacrosPage extends Page {
         buttons.add(new Button(key, x, y, w, FIELD, action, null));
     }
 
-    private void button(GuiGraphics g, String key, int x, int y, int w, int h, String label, boolean enabled,
+    private void button(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, String label, boolean enabled,
                         int mouseX, int mouseY, float dt, float a, Runnable action) {
         boolean over = enabled && inside(mouseX, mouseY, x, y, w, h);
         float hv = hover(key, over, dt);
@@ -1104,7 +1104,7 @@ final class MacrosPage extends Page {
         if (enabled) buttons.add(new Button(key, x, y, w, h, action, null));
     }
 
-    private void textButton(GuiGraphics g, String key, String label, int bx, int by, int mouseX, int mouseY,
+    private void textButton(GuiGraphicsExtractor g, String key, String label, int bx, int by, int mouseX, int mouseY,
                             float dt, float a, int color, int hoverColor, Runnable action) {
         int w = Text.width(label);
         boolean over = inside(mouseX, mouseY, bx - 3, by - 3, w + 6, Text.CAP + 6);
@@ -1114,7 +1114,7 @@ final class MacrosPage extends Page {
         buttons.add(new Button(key, bx - 3, by - 3, w + 6, Text.CAP + 6, action, null));
     }
 
-    private void accentBar(GuiGraphics g, int x, int y, int w, int h, float a) {
+    private void accentBar(GuiGraphicsExtractor g, int x, int y, int w, int h, float a) {
         int s = Render2D.scale();
         int accent = Theme.accent();
         int barW = Math.max(2, Math.round(1.5f * s));
@@ -1123,7 +1123,7 @@ final class MacrosPage extends Page {
         Render2D.rect(g, x * s, (y + 4) * s, barW, (h - 8) * s, barW / 2, Theme.fade(accent, a));
     }
 
-    private void dot(GuiGraphics g, int cx, int cy, int color, float a) {
+    private void dot(GuiGraphicsExtractor g, int cx, int cy, int color, float a) {
         int s = Render2D.scale();
         int d = 4 * s;
         Render2D.pixels(g);
@@ -1132,7 +1132,7 @@ final class MacrosPage extends Page {
         Render2D.end(g);
     }
 
-    private void scrollbar(GuiGraphics g, int x, int y, int h, int scroll, int total, int visible, float a) {
+    private void scrollbar(GuiGraphicsExtractor g, int x, int y, int h, int scroll, int total, int visible, float a) {
         int s = Render2D.scale();
         int thumbH = Math.max(8, h * visible / Math.max(1, total));
         int thumbY = y + (h - thumbH) * scroll / Math.max(1, total - visible);
@@ -1290,13 +1290,13 @@ final class MacrosPage extends Page {
     private void run(Macro macro) {
         Macros.start(macro);
         // Moving and looking wait while a menu is open, so get out of the way.
-        Minecraft.getInstance().setScreen(null);
+        Minecraft.getInstance().gui.setScreen(null);
     }
 
     /** Watches what you do in game and adds the blocks for it to the end of the script. */
     private void record(Macro macro) {
         Macros.record(macro);
-        Minecraft.getInstance().setScreen(null);
+        Minecraft.getInstance().gui.setScreen(null);
     }
 
     private void cycleRepeat(Macro macro, int direction) {
@@ -1545,8 +1545,8 @@ final class MacrosPage extends Page {
     boolean keyPressed(KeyEvent event) {
         int key = event.key();
         if (listening && selected != null) {
-            if (key != GLFW.GLFW_KEY_ESCAPE) {
-                selected.key = key == GLFW.GLFW_KEY_BACKSPACE || key == GLFW.GLFW_KEY_DELETE ? Macro.NO_KEY : key;
+            if (key != InputConstants.KEY_ESCAPE) {
+                selected.key = key == InputConstants.KEY_BACKSPACE || key == InputConstants.KEY_DELETE ? Macro.NO_KEY : key;
                 for (Macro other : Macros.list()) {
                     if (other != selected && other.key == selected.key && selected.key != Macro.NO_KEY) {
                         setStatus(other.name + " uses " + Macro.keyName(selected.key) + " too; the first in the list wins", true);
@@ -1556,10 +1556,10 @@ final class MacrosPage extends Page {
             listening = false;
             return true;
         }
-        boolean enter = key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER;
+        boolean enter = key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER;
         if (inlineBlock != null) {
             if (enter) closeInline(true);
-            else if (key == GLFW.GLFW_KEY_ESCAPE) closeInline(false);
+            else if (key == InputConstants.KEY_ESCAPE) closeInline(false);
             else inline.keyPressed(event);
             return true;
         }
@@ -1572,11 +1572,11 @@ final class MacrosPage extends Page {
             }
             return field.keyPressed(event);
         }
-        if (importing && key == GLFW.GLFW_KEY_ESCAPE) {
+        if (importing && key == InputConstants.KEY_ESCAPE) {
             closeImport();
             return true;
         }
-        if (!importing && selectedBlock != null && (key == GLFW.GLFW_KEY_DELETE || key == GLFW.GLFW_KEY_BACKSPACE)) {
+        if (!importing && selectedBlock != null && (key == InputConstants.KEY_DELETE || key == InputConstants.KEY_BACKSPACE)) {
             deleteSelected();
             return true;
         }

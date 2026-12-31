@@ -29,7 +29,7 @@ public final class Keys {
 
         return switch (key.getType()) {
             case KEYSYM -> key.getValue() != InputConstants.UNKNOWN.getValue() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
-            case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == GLFW.GLFW_PRESS;
+            case MOUSE -> GLFW.glfwGetMouseButton(window, key.getValue()) == InputConstants.PRESS;
             default -> false;
         };
     }

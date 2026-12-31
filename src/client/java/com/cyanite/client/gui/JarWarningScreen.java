@@ -1,7 +1,7 @@
 package com.cyanite.client.gui;
 
 import com.cyanite.client.system.JarCheck;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -68,15 +68,15 @@ public class JarWarningScreen extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int y = top;
         for (Line line : lines) {
-            if (line.text() != null) g.drawCenteredString(font, line.text(), width / 2, y, line.color());
+            if (line.text() != null) g.centeredText(font, line.text(), width / 2, y, line.color());
             y += line.height();
         }
     }

@@ -94,7 +94,7 @@ import com.cyanite.client.modules.world.Timer;
 import com.cyanite.client.render.Render3D;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -368,7 +368,7 @@ public final class Modules {
         }
     }
 
-    public static void render2D(GuiGraphics g, float partialTick) {
+    public static void render2D(GuiGraphicsExtractor g, float partialTick) {
         for (Module module : ALL) {
             if (!module.isEnabled()) continue;
             long start = System.nanoTime();

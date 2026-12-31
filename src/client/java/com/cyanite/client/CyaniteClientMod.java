@@ -46,7 +46,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class CyaniteClientMod implements ClientModInitializer {
     private static KeyMapping clickGuiKey;
@@ -89,7 +88,7 @@ public class CyaniteClientMod implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof TitleScreen) && !(screen instanceof JoinMultiplayerScreen)) return;
             ScreenKeyboardEvents.afterKeyPress(screen).register((s, event) -> {
-                if (clickGuiKey.matches(event) && client.screen == s && !Stealth.active()) client.setScreen(ClickGuiScreen.open(s));
+                if (clickGuiKey.matches(event) && client.gui.screen() == s && !Stealth.active()) client.gui.setScreen(ClickGuiScreen.open(s));
             });
         });
         // The disconnected screen and the server list in Cyanite's look.
@@ -147,7 +146,7 @@ public class CyaniteClientMod implements ClientModInitializer {
         clickGuiKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
             "key.cyanite_client.click_gui",
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_INSERT,
+            InputConstants.KEY_INSERT,
             KeyMapping.Category.MISC
         ));
 
@@ -166,27 +165,27 @@ public class CyaniteClientMod implements ClientModInitializer {
             Macros.tick();
             Config.tick();
             // The jar isn't the one on GitHub: said on the title screen, before anything else is offered.
-            if (client.getOverlay() == null && client.screen instanceof TitleScreen title && !Stealth.active()) {
+            if (client.gui.overlay() == null && client.gui.screen() instanceof TitleScreen title && !Stealth.active()) {
                 JarCheck.Result bad = JarCheck.takeWarning();
-                if (bad != null) client.setScreen(new JarWarningScreen(title, bad));
+                if (bad != null) client.gui.setScreen(new JarWarningScreen(title, bad));
             }
             // The first title screen: if another client's settings or waypoints are here and it's never been asked, offer to copy them.
-            if (!importChecked && client.getOverlay() == null && client.screen instanceof TitleScreen title) {
+            if (!importChecked && client.gui.overlay() == null && client.gui.screen() instanceof TitleScreen title) {
                 importChecked = true;
                 if (!Stealth.active()) {
                     var found = Imports.found(false);
-                    if (!found.isEmpty()) client.setScreen(new ImportScreen(title, found));
+                    if (!found.isEmpty()) client.gui.setScreen(new ImportScreen(title, found));
                 }
             }
             // The menu opens once the key's let go or held a moment, so menu key + I (Stealth Mode)
             // never flashes the menu up first. While hidden the key does nothing at all.
             while (clickGuiKey.consumeClick()) {
-                if (client.screen == null && !Stealth.active()) menuWait = 0;
+                if (client.gui.screen() == null && !Stealth.active()) menuWait = 0;
             }
-            if (Stealth.takeSwallowedMenu() || Stealth.active() || client.screen != null) menuWait = -1;
+            if (Stealth.takeSwallowedMenu() || Stealth.active() || client.gui.screen() != null) menuWait = -1;
             if (menuWait >= 0 && (!Keys.isHeld(clickGuiKey) || ++menuWait > MENU_HOLD)) {
                 menuWait = -1;
-                client.setScreen(ClickGuiScreen.open(null));
+                client.gui.setScreen(ClickGuiScreen.open(null));
             }
         });
 

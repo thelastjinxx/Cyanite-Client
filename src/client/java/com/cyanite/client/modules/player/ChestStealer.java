@@ -7,7 +7,7 @@ import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
 
 /** Shift-clicks everything out of chests, barrels and shulkers you open. */
@@ -23,7 +23,7 @@ public class ChestStealer extends Module {
 
     @Override
     public void onTick() {
-        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) {
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             cooldown = delay.get().intValue();
             return;
         }
@@ -38,7 +38,7 @@ public class ChestStealer extends Module {
 
         for (int i = 0; i < size; i++) {
             if (!menu.getSlot(i).hasItem()) continue;
-            mc.gameMode.handleInventoryMouseClick(menu.containerId, i, 0, ClickType.QUICK_MOVE, mc.player);
+            mc.gameMode.handleInventoryMouseClick(menu.containerId, i, 0, ContainerInput.QUICK_MOVE, mc.player);
             cooldown = delay.get().intValue();
             return;
         }

@@ -2,7 +2,7 @@ package com.cyanite.client.visuals;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
@@ -28,13 +28,13 @@ final class Polys implements GuiElementRenderState {
     private float maxY = -Float.MAX_VALUE;
     private ScreenRectangle bounds;
 
-    private Polys(GuiGraphics g, int argb) {
+    private Polys(GuiGraphicsExtractor g, int argb) {
         this.pose = new Matrix3x2f(g.pose());
         this.scissor = g.scissorStack.peek();
         this.color = argb;
     }
 
-    static Polys of(GuiGraphics g, int argb) {
+    static Polys of(GuiGraphicsExtractor g, int argb) {
         return new Polys(g, argb);
     }
 
@@ -267,7 +267,7 @@ final class Polys implements GuiElementRenderState {
     }
 
     /** Hands it to the game; nothing happens if it's empty or wholly clipped away. */
-    void submit(GuiGraphics g) {
+    void submit(GuiGraphicsExtractor g) {
         if (n == 0) return;
         int x = (int) Math.floor(minX);
         int y = (int) Math.floor(minY);

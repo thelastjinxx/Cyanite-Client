@@ -1,5 +1,7 @@
 package com.cyanite.client.modules.donut;
 
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.entity.EntityTypes;
 import com.cyanite.client.gui.Theme;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
@@ -15,7 +17,7 @@ import com.cyanite.client.system.Notify;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.SliderSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -127,8 +129,8 @@ public class SpawnerFinder extends Module {
         ChunkPos center = mc.player.chunkPosition();
         int radius = mc.options.getEffectiveRenderDistance();
 
-        for (int cx = center.x - radius; cx <= center.x + radius; cx++) {
-            for (int cz = center.z - radius; cz <= center.z + radius; cz++) {
+        for (int cx = center.x() - radius; cx <= center.x() + radius; cx++) {
+            for (int cz = center.z() - radius; cz <= center.z() + radius; cz++) {
                 if (!mc.level.hasChunk(cx, cz)) continue;
                 LevelChunk chunk = mc.level.getChunk(cx, cz);
                 for (BlockEntity entity : chunk.getBlockEntities().values()) {
@@ -146,12 +148,12 @@ public class SpawnerFinder extends Module {
         }
         if (leaked.get()) {
             BlockEntityLeaks.forEach(f -> {
-                if (!f.hidden() || f.type() != BlockEntityType.MOB_SPAWNER) return;
+                if (!f.hidden() || f.type() != BlockEntityTypes.MOB_SPAWNER) return;
                 // Deepslate Bypass put it in the world, so the scan above has it already.
                 if (mc.level.getBlockEntity(f.pos()) instanceof SpawnerBlockEntity) return;
                 int cx = SectionPos.blockToSectionCoord(f.pos().getX());
                 int cz = SectionPos.blockToSectionCoord(f.pos().getZ());
-                if (Math.max(Math.abs(cx - center.x), Math.abs(cz - center.z)) > radius) return;
+                if (Math.max(Math.abs(cx - center.x()), Math.abs(cz - center.z())) > radius) return;
                 EntityType<?> type = BlockEntityLeaks.mob(f);
                 if (!wanted(type)) return;
                 out.add(new Found(f.pos(), type == null ? "Unknown" : type.getDescription().getString(), null, true));
@@ -171,11 +173,11 @@ public class SpawnerFinder extends Module {
 
     private boolean wanted(EntityType<?> type) {
         if (type == null) return unknown.get();
-        if (type == EntityType.SKELETON) return skeleton.get();
-        if (type == EntityType.ZOMBIE) return zombie.get();
-        if (type == EntityType.SPIDER) return spider.get();
-        if (type == EntityType.CAVE_SPIDER) return caveSpider.get();
-        if (type == EntityType.BLAZE) return blaze.get();
+        if (type == EntityTypes.SKELETON) return skeleton.get();
+        if (type == EntityTypes.ZOMBIE) return zombie.get();
+        if (type == EntityTypes.SPIDER) return spider.get();
+        if (type == EntityTypes.CAVE_SPIDER) return caveSpider.get();
+        if (type == EntityTypes.BLAZE) return blaze.get();
         return other.get();
     }
 
@@ -208,7 +210,7 @@ public class SpawnerFinder extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get()) return;
         Vec3 eye = mc.player.getEyePosition(partialTick);
         double maxSq = range.get() * range.get();
@@ -230,7 +232,7 @@ public class SpawnerFinder extends Module {
         }
     }
 
-    private void drawLabel(GuiGraphics g, Found spawner, double distance) {
+    private void drawLabel(GuiGraphicsExtractor g, Found spawner, double distance) {
         String name = spawner.name();
         String dist = Math.round(distance) + "m";
         String coords = StreamerMode.mask(spawner.pos.getX() + ", " + spawner.pos.getY() + ", " + spawner.pos.getZ());

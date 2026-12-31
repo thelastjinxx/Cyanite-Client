@@ -96,7 +96,7 @@ public final class TotemPop {
                 float z = -2.2f;
                 pose.translate((px + driftX * 0.1f) * -z, (py + driftY * 0.1f) * -z, z);
                 pose.scale(0.8f * size * grow * out, 0.8f * size * grow * out, 0.8f * size * grow * out);
-                pose.mulPose(Axis.YP.rotationDegrees(360 * spin * t));
+                pose.rotate(Axis.YP.rotationDegrees(360 * spin * t));
             }
             case "Spin" -> {
                 float eased = 1 - (1 - t) * (1 - t);
@@ -104,7 +104,7 @@ public final class TotemPop {
                 float z = -1.8f;
                 pose.translate(px * -z, py * -z, z);
                 pose.scale(0.6f * size * out, 0.6f * size * out, 0.6f * size * out);
-                pose.mulPose(Axis.YP.rotationDegrees(1440 * spin * eased));
+                pose.rotate(Axis.YP.rotationDegrees(1440 * spin * eased));
             }
             case "Slide" -> {
                 // Up from under the screen, a pause in the middle, then on out the top.
@@ -112,14 +112,14 @@ public final class TotemPop {
                 float z = -2f;
                 pose.translate(px * -z, (py + y * 0.5f) * -z, z);
                 pose.scale(0.7f * size, 0.7f * size, 0.7f * size);
-                pose.mulPose(Axis.YP.rotationDegrees(25 * spin * Mth.sin(t * 12)));
+                pose.rotate(Axis.YP.rotationDegrees(25 * spin * Mth.sin(t * 12)));
             }
             case "Float" -> {
                 float z = -2.4f;
                 float out = t > 0.8f ? 1 - (t - 0.8f) / 0.2f : 1;
                 pose.translate((px + driftX * 0.15f) * -z, (py - 0.25f + t * 0.5f) * -z, z);
                 pose.scale(0.65f * size * out, 0.65f * size * out, 0.65f * size * out);
-                pose.mulPose(Axis.YP.rotationDegrees(180 * spin * t));
+                pose.rotate(Axis.YP.rotationDegrees(180 * spin * t));
             }
             default -> {
                 // The game's own path, sped to the chosen length and moved and scaled as set.
@@ -133,9 +133,9 @@ public final class TotemPop {
                 float z = -10 + 9 * Mth.sin(l);
                 pose.translate(n * Mth.abs(Mth.sin(l * 2)) + px * -z, o * Mth.abs(Mth.sin(l * 2)) + py * -z, z);
                 pose.scale(0.8f * size, 0.8f * size, 0.8f * size);
-                pose.mulPose(Axis.YP.rotationDegrees(900 * spin * Mth.abs(Mth.sin(l))));
-                pose.mulPose(Axis.XP.rotationDegrees(6 * Mth.cos(g * 8)));
-                pose.mulPose(Axis.ZP.rotationDegrees(6 * Mth.cos(g * 8)));
+                pose.rotate(Axis.YP.rotationDegrees(900 * spin * Mth.abs(Mth.sin(l))));
+                pose.rotate(Axis.XP.rotationDegrees(6 * Mth.cos(g * 8)));
+                pose.rotate(Axis.ZP.rotationDegrees(6 * Mth.cos(g * 8)));
             }
         }
         mc.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);

@@ -114,7 +114,7 @@ public class SeedXray extends Module {
         }
         ChunkPos center = mc.player.chunkPosition();
         int r = range.get().intValue();
-        predictor.want(new Predictor.Request(worldSeed.getAsLong(), stem, wanted, center.x, center.z, r));
+        predictor.want(new Predictor.Request(worldSeed.getAsLong(), stem, wanted, center.x(), center.z(), r));
 
         if (++sortTicks >= SORT_INTERVAL) {
             sortTicks = 0;
@@ -128,8 +128,8 @@ public class SeedXray extends Module {
         Map<Long, Integer> floors = new HashMap<>();
         List<Hit> all = new ArrayList<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int cx = center.x - r; cx <= center.x + r; cx++) {
-            for (int cz = center.z - r; cz <= center.z + r; cz++) {
+        for (int cx = center.x() - r; cx <= center.x() + r; cx++) {
+            for (int cz = center.z() - r; cz <= center.z() + r; cz++) {
                 Predictor.Found found = predictor.found(cx, cz);
                 if (found == null) continue;
                 for (int i = 0; i < found.positions().length; i++) {
@@ -158,7 +158,7 @@ public class SeedXray extends Module {
         if (chunk == null) return false;
         BlockState real = seen(chunk, pos);
         if (real == null || real.is(predicted)) return false;
-        int madeUp = floors.computeIfAbsent(chunk.getPos().toLong(), k -> Depths.madeUpTop(chunk));
+        int madeUp = floors.computeIfAbsent(chunk.getPos().pack(), k -> Depths.madeUpTop(chunk));
         if (pos.getY() < madeUp) return false;
         if (!couldHide(real)) return true;
         BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();

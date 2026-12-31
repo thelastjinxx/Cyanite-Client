@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.CyaniteClientMod;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
@@ -13,14 +14,13 @@ import com.cyanite.client.visuals.Preview;
 import com.cyanite.client.visuals.Visuals;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -181,13 +181,13 @@ final class VisualsPage extends Page {
     // ---- Drawing
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         int total = Math.min(MAX_W, width - 16);
         int x0 = (width - total) / 2;
         int y = TOP + Math.round((1 - entrance()) * -6);
         // The classic menu's name and count sit along the bottom; Beta's window has its own.
-        int bottom = height - (Minecraft.getInstance().screen instanceof ClickGuiScreen ? 22 : 8);
+        int bottom = height - (Minecraft.getInstance().gui.screen() instanceof ClickGuiScreen ? 22 : 8);
         hits.clear();
         cardHits.clear();
         shownList = null;
@@ -208,14 +208,14 @@ final class VisualsPage extends Page {
     }
 
     /** A small item picture, {@code ICON} across, at (x, y). */
-    private static void icon(GuiGraphics g, String name, int x, int y) {
+    private static void icon(GuiGraphicsExtractor g, String name, int x, int y) {
         ItemStack stack = ICONS.get(name);
         if (stack != null) Preview.icon(g, stack, x, y, ICON);
     }
 
     // ---- The profile bar
 
-    private void renderBar(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY, float dt, float a) {
+    private void renderBar(GuiGraphicsExtractor g, int x, int y, int w, int mouseX, int mouseY, float dt, float a) {
         boolean hovered = inside(mouseX, mouseY, x, y, w, BAR_H);
         Panel.draw(g, x, y, w, BAR_H, 0, a, hovered ? 0.5f : 0.3f, 0, 0);
         int mid = y + BAR_H / 2;
@@ -268,7 +268,7 @@ final class VisualsPage extends Page {
         return iconOnly ? ICON + 10 : ICON + 4 + Text.width(profile) + 14;
     }
 
-    private void chip(GuiGraphics g, String profile, int x, int y, int w, boolean active, boolean iconOnly, int mouseX, int mouseY, float dt, float a) {
+    private void chip(GuiGraphicsExtractor g, String profile, int x, int y, int w, boolean active, boolean iconOnly, int mouseX, int mouseY, float dt, float a) {
         boolean over = inside(mouseX, mouseY, x, y, w, CHIP_H);
         float[] h = anim("chip:" + profile);
         h[0] = Anim.approach(h[0], over ? 1 : 0, dt, 16);
@@ -293,7 +293,7 @@ final class VisualsPage extends Page {
         hits.add(new Hit(new Rect(x, y, w, CHIP_H), () -> Visuals.switchTo(profile)));
     }
 
-    private void button(GuiGraphics g, String key, String label, int x, int y, int w, int mouseX, int mouseY, float dt, float a, Runnable action) {
+    private void button(GuiGraphicsExtractor g, String key, String label, int x, int y, int w, int mouseX, int mouseY, float dt, float a, Runnable action) {
         boolean over = inside(mouseX, mouseY, x, y, w, BUTTON_H);
         float[] h = anim("button:" + key);
         h[0] = Anim.approach(h[0], over ? 1 : 0, dt, 16);
@@ -304,7 +304,7 @@ final class VisualsPage extends Page {
 
     // ---- The rail: what to browse, and the auto switch
 
-    private void renderRail(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
+    private void renderRail(GuiGraphicsExtractor g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
         List<String> rows = new ArrayList<>(List.of(ALL, ON));
         for (Visuals.Section section : Visuals.SECTIONS) rows.add(section.name());
         int body = PAD + rows.size() * RAIL_ROW + 7 + PAD;
@@ -338,7 +338,7 @@ final class VisualsPage extends Page {
         switchRow(g, Visuals.FALLBACK, Visuals.FALLBACK.name, hint2, Visuals.AUTO.get(), x + 4, ty + 4, w - 8, mouseX, mouseY, dt, a);
     }
 
-    private void railRow(GuiGraphics g, String name, int x, int y, int w, boolean searching, int mouseX, int mouseY, float dt, float a) {
+    private void railRow(GuiGraphicsExtractor g, String name, int x, int y, int w, boolean searching, int mouseX, int mouseY, float dt, float a) {
         boolean active = !searching && filter.equals(name);
         boolean over = inside(mouseX, mouseY, x, y, w, RAIL_ROW);
         float[] h = anim("rail:" + name);
@@ -386,7 +386,7 @@ final class VisualsPage extends Page {
     }
 
     /** A switch with its name and a line or two on what it does; {@code usable} false greys it out. @return the y under it */
-    private int switchRow(GuiGraphics g, BoolSetting setting, String name, List<String> hint, boolean usable, int x, int y, int w,
+    private int switchRow(GuiGraphicsExtractor g, BoolSetting setting, String name, List<String> hint, boolean usable, int x, int y, int w,
                           int mouseX, int mouseY, float dt, float a) {
         int h = 14 + hint.size() * LINE;
         boolean over = usable && inside(mouseX, mouseY, x, y, w, h);
@@ -457,7 +457,7 @@ final class VisualsPage extends Page {
         return true;
     }
 
-    private void renderGrid(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
+    private void renderGrid(GuiGraphicsExtractor g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
         boolean searching = !query().isEmpty();
         List<Entry> entries = entries();
         boolean hovered = inside(mouseX, mouseY, x, y, w, h);
@@ -561,7 +561,7 @@ final class VisualsPage extends Page {
         scrollbar(g, grid, x + w - 3, a);
     }
 
-    private void heading(GuiGraphics g, Entry entry, int x, int y, int w, float a) {
+    private void heading(GuiGraphicsExtractor g, Entry entry, int x, int y, int w, float a) {
         Visuals.Section section = entry.heading();
         icon(g, section.name(), x + 1, y + (HEADING_H - ICON) / 2 - 1);
         // Only the cards under it: a group listed in two sections shows under the first.
@@ -590,7 +590,7 @@ final class VisualsPage extends Page {
         }
     }
 
-    private void card(GuiGraphics g, Group group, int x, int y, int w, int thumbH, int mouseX, int mouseY, float dt, float a) {
+    private void card(GuiGraphicsExtractor g, Group group, int x, int y, int w, int thumbH, int mouseX, int mouseY, float dt, float a) {
         int h = thumbH + CARD_FOOT;
         boolean over = inside(mouseX, mouseY, x, y, w, h);
         boolean selected = group == focus;
@@ -658,7 +658,7 @@ final class VisualsPage extends Page {
         return t[0];
     }
 
-    private void scrollbar(GuiGraphics g, Scroll view, int right, float a) {
+    private void scrollbar(GuiGraphicsExtractor g, Scroll view, int right, float a) {
         if (view.content <= view.h) return;
         int s = Render2D.scale();
         int thumbH = Math.max(10, view.h * view.h / view.content);
@@ -675,7 +675,7 @@ final class VisualsPage extends Page {
         return lists.computeIfAbsent(group, k -> new SettingsList(group.settings));
     }
 
-    private void renderInspector(GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
+    private void renderInspector(GuiGraphicsExtractor g, int x, int y, int w, int h, int mouseX, int mouseY, float dt, float a) {
         Group group = focus;
         boolean hovered = inside(mouseX, mouseY, x, y, w, h);
         Panel.draw(g, x, y, w, HEADER, h - HEADER, a, hovered ? 0.6f : 0.35f, 0, 1);
@@ -854,11 +854,11 @@ final class VisualsPage extends Page {
     @Override
     boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        if (key == GLFW.GLFW_KEY_F && event.hasControlDown()) {
+        if (key == InputConstants.KEY_F && event.hasControlDown()) {
             search.setFocused(true);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+        if (key == InputConstants.KEY_ESCAPE) {
             // One Esc clears the search, the next closes.
             search.setFocused(false);
             if (search.text().isEmpty()) return false;
@@ -868,19 +868,19 @@ final class VisualsPage extends Page {
         }
         if (!search.isFocused()) {
             // The arrows walk the cards and Enter flips the one you're on.
-            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
                 toggle(focus);
                 return true;
             }
-            int dx = key == GLFW.GLFW_KEY_LEFT ? -1 : key == GLFW.GLFW_KEY_RIGHT ? 1 : 0;
-            int dy = key == GLFW.GLFW_KEY_UP ? -1 : key == GLFW.GLFW_KEY_DOWN ? 1 : 0;
+            int dx = key == InputConstants.KEY_LEFT ? -1 : key == InputConstants.KEY_RIGHT ? 1 : 0;
+            int dy = key == InputConstants.KEY_UP ? -1 : key == InputConstants.KEY_DOWN ? 1 : 0;
             if (dx != 0 || dy != 0) {
                 step(dx, dy);
                 return true;
             }
             return false;
         }
-        if (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+        if (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
             // From the search box to the first match.
             search.setFocused(false);
             if (!cards.isEmpty()) {
@@ -889,7 +889,7 @@ final class VisualsPage extends Page {
             }
             return true;
         }
-        boolean types = key >= GLFW.GLFW_KEY_SPACE && key <= GLFW.GLFW_KEY_GRAVE_ACCENT;
+        boolean types = key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_GRAVE;
         if (CyaniteClientMod.clickGuiKey().matches(event) && !types) return false;
         String before = search.text();
         boolean used = search.keyPressed(event);

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class SodiumCullingMixin {
     @Inject(method = "getSearchDistance", at = @At("RETURN"), cancellable = true, remap = false, require = 0)
     private void cyanite$freecamDistance(CallbackInfoReturnable<Float> cir) {
-        var camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var camera = Minecraft.getInstance().gameRenderer.mainCamera();
         int extra = Freecam.extraChunks(camera.position());
         if (extra > 0) cir.setReturnValue(cir.getReturnValue() + extra * 16f);
     }

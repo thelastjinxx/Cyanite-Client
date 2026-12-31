@@ -88,7 +88,7 @@ public final class BreakProgress {
         if (PERCENT.get()) {
             String text = Math.round(p * 100) + "%";
             var font = mc.font;
-            render.text(new Vec3(c.x, block.maxY + 0.35, c.z), WorldFx.facing(mc.gameRenderer.getMainCamera()), 0.022f,
+            render.text(new Vec3(c.x, block.maxY + 0.35, c.z), WorldFx.facing(mc.gameRenderer.mainCamera()), 0.022f,
                 -font.width(text) / 2f, -font.lineHeight / 2f, text, 0xFF000000 | rgb, 0x60000000, true);
         }
     }

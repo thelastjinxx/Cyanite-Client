@@ -62,7 +62,7 @@ public class MinecraftMixin {
     // Cinematic's Smooth menus: a menu opening over the game fades its backdrop in.
     @Inject(method = "setScreen", at = @At("HEAD"))
     private void cyanite$cinematicMenu(Screen screen, CallbackInfo ci) {
-        com.cyanite.client.modules.render.Cinematic.screenChanging(((Minecraft) (Object) this).screen, screen);
+        com.cyanite.client.modules.render.Cinematic.screenChanging(((Minecraft) (Object) this).gui.screen(), screen);
     }
 
     // Macro recording: what vanilla's click handlers do while they run is your own click, not a module's.

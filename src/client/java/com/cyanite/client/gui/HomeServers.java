@@ -4,7 +4,7 @@ import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.StringWidget;
@@ -77,7 +77,7 @@ public final class HomeServers extends HomeColumn {
         title = null;
     }
 
-    private void render(GuiGraphics g) {
+    private void render(GuiGraphicsExtractor g) {
         if (!Home.themed()) {
             restore();
             return;
@@ -119,7 +119,7 @@ public final class HomeServers extends HomeColumn {
     // ---- The list's rows (GUI units in, drawn in framebuffer pixels)
 
     /** A row's card, a little wider than the row so the icon doesn't touch its edge. */
-    public static void card(GuiGraphics g, int x, int y, int w, int h, boolean hovered, boolean selected, boolean focused) {
+    public static void card(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean hovered, boolean selected, boolean focused) {
         Home.Metrics m = Home.metrics(0, 0);
         if (m == null) return;
         int gs = m.guiScale();
@@ -139,7 +139,7 @@ public final class HomeServers extends HomeColumn {
     }
 
     /** The server's recent pings as bars ending at {@code right}, under the latest one in words. */
-    public static void graph(GuiGraphics g, ServerData server, int right, int top) {
+    public static void graph(GuiGraphicsExtractor g, ServerData server, int right, int top) {
         Deque<Long> pings = ServerPings.of(server.ip);
         if (pings.isEmpty()) return;
         Home.Metrics m = Home.metrics(0, 0);

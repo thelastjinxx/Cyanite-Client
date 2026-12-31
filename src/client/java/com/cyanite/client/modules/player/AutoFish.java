@@ -33,7 +33,7 @@ public class AutoFish extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null || !mc.player.getMainHandItem().is(Items.FISHING_ROD)) return;
+        if (mc.gui.screen() != null || !mc.player.getMainHandItem().is(Items.FISHING_ROD)) return;
 
         FishingHook hook = mc.player.fishing;
         if (hook != null) {

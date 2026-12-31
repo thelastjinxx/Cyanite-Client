@@ -12,7 +12,7 @@ import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.Notify;
 import com.cyanite.client.system.setting.BoolSetting;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -515,7 +515,7 @@ public class AntiVanish extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (suspects.isEmpty()) return;
         long now = System.currentTimeMillis();
         if (markers.get()) {
@@ -538,7 +538,7 @@ public class AntiVanish extends Module {
         if (list.get()) drawList(g, now);
     }
 
-    private static void tag(GuiGraphics g, String title, String detail, int rgb) {
+    private static void tag(GuiGraphicsExtractor g, String title, String detail, int rgb) {
         int pad = 3;
         int w = Text.width(title) + 6 + Text.width(detail) + pad * 2;
         int h = Text.CAP + pad * 2;
@@ -556,7 +556,7 @@ public class AntiVanish extends Module {
     }
 
     /** A small panel down the left side: who, what it saw, and how long ago. */
-    private void drawList(GuiGraphics g, long now) {
+    private void drawList(GuiGraphicsExtractor g, long now) {
         List<Suspect> rows = suspects();
         int more = Math.max(0, rows.size() - MAX_ROWS);
         if (more > 0) rows = rows.subList(0, MAX_ROWS);

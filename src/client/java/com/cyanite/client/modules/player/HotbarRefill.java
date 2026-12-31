@@ -6,7 +6,7 @@ import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -62,7 +62,7 @@ public class HotbarRefill extends Module {
             return;
         }
         // Clicking your inventory only makes sense with nothing else open.
-        if (mc.screen != null && !(mc.screen instanceof InventoryScreen) || mc.player.containerMenu != mc.player.inventoryMenu) return;
+        if (mc.gui.screen() != null && !(mc.gui.screen() instanceof InventoryScreen) || mc.player.containerMenu != mc.player.inventoryMenu) return;
         for (int i = 0; i < 9; i++) {
             ItemStack s = inv.getItem(i);
             ItemStack kind = s.isEmpty() ? remembered[i] : s;
@@ -77,7 +77,7 @@ public class HotbarRefill extends Module {
             }
             if (best < 0) continue;
             // One click: the full stack into the hotbar slot, the low one back where it came from.
-            mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, best, i, ClickType.SWAP, mc.player);
+            mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, best, i, ContainerInput.SWAP, mc.player);
             wait = delay.get().intValue();
             return;
         }

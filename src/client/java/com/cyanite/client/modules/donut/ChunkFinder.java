@@ -25,7 +25,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -504,7 +504,7 @@ public class ChunkFinder extends Module {
                 var player = mc.player;
                 if (player == null) return false;
                 ChunkPos at = player.chunkPosition();
-                return Math.max(Math.abs(cx - at.x), Math.abs(cz - at.z)) <= radius.get().intValue() + 1;
+                return Math.max(Math.abs(cx - at.x()), Math.abs(cz - at.z())) <= radius.get().intValue() + 1;
             }
 
             @Override
@@ -631,9 +631,9 @@ public class ChunkFinder extends Module {
         // A chunk's look lasts as long as the chunk's loaded; ones come into range get asked for.
         scans.keySet().removeIf(key -> !mc.level.hasChunk(ChunkPos.getX(key), ChunkPos.getZ(key)));
         if (tick % 20 == 0) {
-            for (int cx = center.x - r; cx <= center.x + r; cx++) {
-                for (int cz = center.z - r; cz <= center.z + r; cz++) {
-                    long key = ChunkPos.asLong(cx, cz);
+            for (int cx = center.x() - r; cx <= center.x() + r; cx++) {
+                for (int cz = center.z() - r; cz <= center.z() + r; cz++) {
+                    long key = ChunkPos.pack(cx, cz);
                     if (!scans.containsKey(key) && mc.level.hasChunk(cx, cz)) ChunkScanner.request(key);
                 }
             }
@@ -713,7 +713,7 @@ public class ChunkFinder extends Module {
     /** Down among the made-up layers: how far round you the real chunks come in, once it's settled. */
     private void reveal(long now) {
         ChunkPos c = mc.player.chunkPosition();
-        Scan here = scans.get(c.toLong());
+        Scan here = scans.get(c.pack());
         if (!checked.get() || !hiding || here == null || !here.real()) {
             shownRadius = -1;
             pendingRadius = -1;
@@ -725,7 +725,7 @@ public class ChunkFinder extends Module {
             for (int dx = -d; dx <= d && all; dx++) {
                 for (int dz = -d; dz <= d && all; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != d) continue;
-                    Scan s = scans.get(ChunkPos.asLong(c.x + dx, c.z + dz));
+                    Scan s = scans.get(ChunkPos.pack(c.x() + dx, c.z() + dz));
                     all = s != null && s.real();
                 }
             }
@@ -746,7 +746,7 @@ public class ChunkFinder extends Module {
     }
 
     private static boolean far(long key, ChunkPos center, int r) {
-        return Math.max(Math.abs(ChunkPos.getX(key) - center.x), Math.abs(ChunkPos.getZ(key) - center.z)) > r;
+        return Math.max(Math.abs(ChunkPos.getX(key) - center.x()), Math.abs(ChunkPos.getZ(key) - center.z())) > r;
     }
 
     private Scan scan(LevelChunk chunk, long now) {
@@ -1202,7 +1202,7 @@ public class ChunkFinder extends Module {
         ChunkPos cp = chunk.getPos();
         int bottom = chunk.getMinY() >> 4;
         for (int sy = -1; sy >= bottom; sy--) {
-            DataLayer layer = engine.getDataLayerData(SectionPos.of(cp.x, sy, cp.z));
+            DataLayer layer = engine.getDataLayerData(SectionPos.of(cp.x(), sy, cp.z()));
             if (layer == null || layer.isEmpty()) continue;
             boolean lit = false;
             for (int y = 0; y < 16; y++) {
@@ -1212,7 +1212,7 @@ public class ChunkFinder extends Module {
                         if (v > 0) lit = true;
                         if (v < 14) continue;
                         BlockPos p = new BlockPos(cp.getMinBlockX() + x, sy * 16 + y, cp.getMinBlockZ() + z);
-                        if (besideAtLeast(engine, layer, x, y, z, cp.x, sy, cp.z, 15)) continue;
+                        if (besideAtLeast(engine, layer, x, y, z, cp.x(), sy, cp.z(), 15)) continue;
                         if (v == 14) {
                             if (!mc.level.getBiome(p).is(Biomes.LUSH_CAVES)) add(hits, counts, new Hit(p, Clue.TORCHLIGHT));
                         } else {
@@ -1325,7 +1325,7 @@ public class ChunkFinder extends Module {
 
     private void blockEntity(BlockPos pos, BlockEntityType<?> type) {
         String id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type).getPath();
-        long key = ChunkPos.asLong(pos);
+        long key = ChunkPos.pack(pos);
         leak(Leak.BLOCK_ENTITIES, key);
         if (NATURAL_BLOCK_ENTITIES.contains(id)) {
             natural.computeIfAbsent(key, k -> new ArrayList<>()).add(pos.immutable());
@@ -1359,9 +1359,9 @@ public class ChunkFinder extends Module {
 
     private void revealed(BlockPos pos, BlockState state) {
         if (state.isAir() || state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE) || state.is(Blocks.BEDROCK)) return;
-        leak(Leak.CHANGES, ChunkPos.asLong(pos));
+        leak(Leak.CHANGES, ChunkPos.pack(pos));
         if (!changes.get() || !playerBlock(state)) return;
-        Map<BlockPos, Hit> hits = leaked.computeIfAbsent(ChunkPos.asLong(pos), k -> new LinkedHashMap<>());
+        Map<BlockPos, Hit> hits = leaked.computeIfAbsent(ChunkPos.pack(pos), k -> new LinkedHashMap<>());
         if (hits.size() < MAX_PER_CLUE * 2) hits.put(pos.immutable(), new Hit(pos.immutable(), Clue.REVEALED, name(state.getBlock())));
     }
 
@@ -1427,7 +1427,7 @@ public class ChunkFinder extends Module {
     }
 
     private void hear(BlockPos pos, String what) {
-        leak(Leak.EVENTS, ChunkPos.asLong(pos));
+        leak(Leak.EVENTS, ChunkPos.pack(pos));
         sounds.addLast(new Heard(pos.immutable(), what, System.currentTimeMillis()));
         while (sounds.size() > 512) sounds.removeFirst();
     }
@@ -1439,7 +1439,7 @@ public class ChunkFinder extends Module {
         if (mc.level.dimension() != Level.OVERWORLD) return out;
         for (Entity e : WorldScan.entities()) {
             if (e.getY() >= 0 || e instanceof Player || Pets.isPet(e)) continue;
-            leak(Leak.ENTITIES, ChunkPos.asLong(e.blockPosition()));
+            leak(Leak.ENTITIES, ChunkPos.pack(e.blockPosition()));
             String what = null;
             Clue clue = Clue.KEPT;
             if (e instanceof ItemFrame) what = "item frame";
@@ -1464,7 +1464,7 @@ public class ChunkFinder extends Module {
         Set<UUID> present = new HashSet<>();
         for (AbstractClientPlayer p : mc.level.players()) {
             if (p == mc.player || p.getY() >= 0) continue;
-            leak(Leak.PLAYERS, ChunkPos.asLong(p.blockPosition()));
+            leak(Leak.PLAYERS, ChunkPos.pack(p.blockPosition()));
             present.add(p.getUUID());
             Stay stay = stays.get(p.getUUID());
             if (stay == null || stay.at().distSqr(p.blockPosition()) > 100) {
@@ -1514,17 +1514,17 @@ public class ChunkFinder extends Module {
                 byChunk.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(h);
             }
         }
-        for (Hit h : keptBelow()) byChunk.computeIfAbsent(ChunkPos.asLong(h.pos()), k -> new ArrayList<>()).add(h);
-        for (Hit h : stayingBelow(now)) byChunk.computeIfAbsent(ChunkPos.asLong(h.pos()), k -> new ArrayList<>()).add(h);
-        for (Heard h : sounds) byChunk.computeIfAbsent(ChunkPos.asLong(h.pos()), k -> new ArrayList<>()).add(new Hit(h.pos(), Clue.HEARD, h.what()));
+        for (Hit h : keptBelow()) byChunk.computeIfAbsent(ChunkPos.pack(h.pos()), k -> new ArrayList<>()).add(h);
+        for (Hit h : stayingBelow(now)) byChunk.computeIfAbsent(ChunkPos.pack(h.pos()), k -> new ArrayList<>()).add(h);
+        for (Heard h : sounds) byChunk.computeIfAbsent(ChunkPos.pack(h.pos()), k -> new ArrayList<>()).add(new Hit(h.pos(), Clue.HEARD, h.what()));
         for (Went w : went) {
-            byChunk.computeIfAbsent(ChunkPos.asLong(w.pos()), k -> new ArrayList<>())
+            byChunk.computeIfAbsent(ChunkPos.pack(w.pos()), k -> new ArrayList<>())
                 .add(new Hit(w.pos(), Clue.VANISHED, w.what(), new AABB(w.pos()).expandTowards(0, 1, 0)));
         }
         for (Found f : found) {
             if (!f.where.equals(where) || f.used == null || now - f.usedAt > USED_FOR) continue;
             BlockPos at = f.watched.isEmpty() ? BlockPos.containing(f.center()) : f.watched.keySet().iterator().next();
-            byChunk.computeIfAbsent(ChunkPos.asLong(f.cx, f.cz), k -> new ArrayList<>()).add(new Hit(at, Clue.USED, f.used));
+            byChunk.computeIfAbsent(ChunkPos.pack(f.cx, f.cz), k -> new ArrayList<>()).add(new Hit(at, Clue.USED, f.used));
         }
 
         double spawn = spawnRadius.get();
@@ -1533,7 +1533,7 @@ public class ChunkFinder extends Module {
         for (Map.Entry<Long, List<Hit>> e : byChunk.entrySet()) {
             int cx = ChunkPos.getX(e.getKey());
             int cz = ChunkPos.getZ(e.getKey());
-            if (Math.max(Math.abs(cx - center.x), Math.abs(cz - center.z)) > r) continue;
+            if (Math.max(Math.abs(cx - center.x()), Math.abs(cz - center.z())) > r) continue;
             int bx = cx * 16 + 8;
             int bz = cz * 16 + 8;
             if (spawn > 0 && Math.hypot(bx, bz) < spawn) continue;
@@ -1780,7 +1780,7 @@ public class ChunkFinder extends Module {
         if (seen != null && !seen.isEmpty()) {
             // Where you've seen the real depths: flat and faint at Y 0, and not over a chunk that's marked.
             Set<Long> marked = new HashSet<>();
-            for (Found f : found) if (f.where.equals(where)) marked.add(ChunkPos.asLong(f.cx, f.cz));
+            for (Found f : found) if (f.where.equals(where)) marked.add(ChunkPos.pack(f.cx, f.cz));
             int ccx = Mth.floor(render.camera().x) >> 4;
             int ccz = Mth.floor(render.camera().z) >> 4;
             int fill = Theme.alpha(CHECKED_COLOR, 22);
@@ -1819,7 +1819,7 @@ public class ChunkFinder extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get()) return;
         String where = where();
         var window = mc.getWindow();
@@ -1844,7 +1844,7 @@ public class ChunkFinder extends Module {
     }
 
     /** "Chunk 47 · 312m", and when looked at, where and why. */
-    private void badge(GuiGraphics g, Found f, double[] screen, boolean focused) {
+    private void badge(GuiGraphicsExtractor g, Found f, double[] screen, boolean focused) {
         int s = Render2D.scale();
         int rgb = 0xFF000000 | color.get();
         String title = "Chunk " + Math.round(f.score);
@@ -1940,7 +1940,7 @@ public class ChunkFinder extends Module {
                 Map<Long, Long> chunks = checkedAt.computeIfAbsent(world.getKey(), k -> new HashMap<>());
                 for (JsonElement c : world.getValue().getAsJsonArray()) {
                     JsonArray a = c.getAsJsonArray();
-                    chunks.put(ChunkPos.asLong(a.get(0).getAsInt(), a.get(1).getAsInt()), a.get(2).getAsLong());
+                    chunks.put(ChunkPos.pack(a.get(0).getAsInt(), a.get(1).getAsInt()), a.get(2).getAsLong());
                 }
             }
         } catch (IOException | RuntimeException ignored) {

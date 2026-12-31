@@ -1,6 +1,6 @@
 package com.cyanite.client.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
@@ -31,7 +31,7 @@ abstract class Page {
     void tabBar(Rect bounds) {
     }
 
-    abstract void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha);
+    abstract void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha);
 
     boolean mouseClicked(double mouseX, double mouseY, int button) {
         return false;

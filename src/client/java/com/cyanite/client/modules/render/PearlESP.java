@@ -12,7 +12,7 @@ import com.cyanite.client.system.Notify;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.SliderSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -242,7 +242,7 @@ public class PearlESP extends Module {
             drawFlight(render, flightOf(pearl), rgb, lineWidth, at);
         }
 
-        if (aim.get() && mc.screen == null && holdingPearl() && !mc.player.getCooldowns().isOnCooldown(mc.player.getMainHandItem())) {
+        if (aim.get() && mc.gui.screen() == null && holdingPearl() && !mc.player.getCooldowns().isOnCooldown(mc.player.getMainHandItem())) {
             drawFlight(render, aimFlight(pt), 0xFF000000 | aimColor.get(), Math.max(1, lineWidth - 0.5f), null);
         }
     }
@@ -268,7 +268,7 @@ public class PearlESP extends Module {
     }
 
     @Override
-    public void onRender2D(GuiGraphics g, float partialTick) {
+    public void onRender2D(GuiGraphicsExtractor g, float partialTick) {
         if (!labels.get()) return;
         long now = System.currentTimeMillis();
         int unit = Render2D.scale();
@@ -298,7 +298,7 @@ public class PearlESP extends Module {
         }
     }
 
-    private void drawLabel(GuiGraphics g, String title, String detail, String dist) {
+    private void drawLabel(GuiGraphicsExtractor g, String title, String detail, String dist) {
         int w = Text.width(title) + 5 + Text.width(detail) + 6 + Text.width(dist) + PAD * 2;
         int h = Text.CAP + PAD * 2;
         int x = -w / 2;

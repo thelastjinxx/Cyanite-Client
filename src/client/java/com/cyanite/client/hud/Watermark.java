@@ -7,7 +7,7 @@ import com.cyanite.client.system.Online;
 import com.cyanite.client.system.setting.BoolSetting;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 
 import java.time.LocalTime;
@@ -59,7 +59,7 @@ public class Watermark extends HudElement {
     }
 
     @Override
-    public void draw(GuiGraphics g, float alpha, boolean editing) {
+    public void draw(GuiGraphicsExtractor g, float alpha, boolean editing) {
         int s = Render2D.scale();
         int accent = Theme.accent();
         float glow = Theme.glow();

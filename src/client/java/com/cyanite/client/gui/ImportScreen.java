@@ -1,7 +1,7 @@
 package com.cyanite.client.gui;
 
 import com.cyanite.client.config.Imports;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
@@ -195,15 +195,15 @@ public class ImportScreen extends Screen {
     public void onClose() {
         // Either answer counts: these aren't asked about again. Profiles can still start it.
         if (outcome == null && !found.isEmpty()) Imports.decline(found.stream().map(Imports.Preview::source).toList());
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int y = top;
         for (Line line : lines) {
-            if (line.text() != null) g.drawCenteredString(font, line.text(), width / 2, y, line.color());
+            if (line.text() != null) g.centeredText(font, line.text(), width / 2, y, line.color());
             y += line.height();
         }
     }

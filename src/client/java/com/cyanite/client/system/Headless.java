@@ -102,7 +102,7 @@ public final class Headless {
     public static boolean skipFrame() {
         if (!active()) return false;
         Minecraft mc = Minecraft.getInstance();
-        return mc.getOverlay() == null && !(mc.screen instanceof LevelLoadingScreen) && Util.getMillis() > drawUntil;
+        return mc.gui.overlay() == null && !(mc.gui.screen() instanceof LevelLoadingScreen) && Util.getMillis() > drawUntil;
     }
 
     public static void init() {
@@ -164,7 +164,7 @@ public final class Headless {
             take(mc, shot);
         }
 
-        if (mc.screen instanceof DisconnectedScreen screen && screen != lastDisconnected) {
+        if (mc.gui.screen() instanceof DisconnectedScreen screen && screen != lastDisconnected) {
             lastDisconnected = screen;
             Component reason = ((DisconnectedScreenAccessor) screen).cyanite$details().reason();
             lastDisconnect = new JsonObject();
@@ -179,8 +179,8 @@ public final class Headless {
                 bridge.send(json);
             }
         }
-        boolean dead = mc.player != null && (mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen);
-        if (dead && !wasDead) event("died", "text", mc.screen instanceof DeathScreen death ? death.getTitle().getString() : "");
+        boolean dead = mc.player != null && (mc.player.isDeadOrDying() || mc.gui.screen() instanceof DeathScreen);
+        if (dead && !wasDead) event("died", "text", mc.gui.screen() instanceof DeathScreen death ? death.getTitle().getString() : "");
         wasDead = dead;
 
         if (now - lastStatus >= STATUS_EVERY && bridge.connected()) {
@@ -230,7 +230,7 @@ public final class Headless {
             }
             case "connect": {
                 if (mc.level != null) return error("Already on a server");
-                if (mc.screen instanceof ConnectScreen) return error("Already connecting");
+                if (mc.gui.screen() instanceof ConnectScreen) return error("Already connecting");
                 String address = HeadlessBridge.text(req, "address").trim();
                 if (!ServerAddress.isValidAddress(address)) return error("Not a server address: " + address);
                 ServerData data = new ServerData(address, address, ServerData.Type.OTHER);
@@ -269,7 +269,7 @@ public final class Headless {
             case "respawn": {
                 if (mc.player == null || !mc.player.isDeadOrDying()) return ok(bool(false));
                 mc.player.respawn();
-                mc.setScreen(null);
+                mc.gui.setScreen(null);
                 return ok(bool(true));
             }
             case "screenshot": {
@@ -284,7 +284,7 @@ public final class Headless {
                 // The server's own stats menu (DonutSMP's is a dialog): read and shut, nothing clicked.
                 if (mc.player == null) return error("Not on a server");
                 if (statsRead != null) return error("Already reading /stats");
-                if (mc.screen != null) return error("Something else is open");
+                if (mc.gui.screen() != null) return error("Something else is open");
                 String command = req.has("command") ? HeadlessBridge.text(req, "command").strip() : "stats";
                 statsRead = ServerStats.start(mc, command.startsWith("/") ? command.substring(1) : command, 8000);
                 statsReply = reply;
@@ -320,7 +320,7 @@ public final class Headless {
     }
 
     private static void take(Minecraft mc, Shot shot) {
-        Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> {
+        Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
             try (NativeImage taken = image) {
                 Files.createDirectories(shot.path().toAbsolutePath().getParent());
                 taken.writeToFile(shot.path());
@@ -356,7 +356,7 @@ public final class Headless {
         s.addProperty("version", FabricLoader.getInstance().getModContainer("cyanite_client")
             .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("?"));
         s.addProperty("state", state(mc));
-        s.addProperty("screen", mc.screen == null ? "" : mc.screen.getClass().getSimpleName());
+        s.addProperty("screen", mc.gui.screen() == null ? "" : mc.gui.screen().getClass().getSimpleName());
         s.addProperty("fps", mc.getFps());
         ServerData server = mc.getCurrentServer();
         if (server != null) s.addProperty("server", server.ip);
@@ -443,14 +443,14 @@ public final class Headless {
     }
 
     private static String state(Minecraft mc) {
-        if (mc.getOverlay() != null) return "loading";
+        if (mc.gui.overlay() != null) return "loading";
         if (mc.level != null && mc.player != null) {
-            if (mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) return "dead";
-            return mc.screen instanceof LevelLoadingScreen ? "joining" : "playing";
+            if (mc.player.isDeadOrDying() || mc.gui.screen() instanceof DeathScreen) return "dead";
+            return mc.gui.screen() instanceof LevelLoadingScreen ? "joining" : "playing";
         }
         if (Rejoin.counting()) return "rejoining";
-        if (mc.screen instanceof DisconnectedScreen) return "disconnected";
-        if (mc.screen instanceof ConnectScreen || mc.getConnection() != null || mc.screen instanceof LevelLoadingScreen) return "connecting";
+        if (mc.gui.screen() instanceof DisconnectedScreen) return "disconnected";
+        if (mc.gui.screen() instanceof ConnectScreen || mc.getConnection() != null || mc.gui.screen() instanceof LevelLoadingScreen) return "connecting";
         return "menu";
     }
 

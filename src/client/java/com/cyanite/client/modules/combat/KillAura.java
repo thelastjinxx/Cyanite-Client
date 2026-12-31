@@ -55,7 +55,7 @@ public class KillAura extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
         if (pauseOnUse.get() && (mc.player.isUsingItem() || AutoGap.busy())) return;
         // Another module is turning you for its own job this tick.
         if (CrystalAura.busy() || ThrowAtFeet.busy()) return;

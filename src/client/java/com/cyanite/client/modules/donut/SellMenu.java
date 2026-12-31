@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -128,7 +128,7 @@ public final class SellMenu {
         long now = System.currentTimeMillis();
         switch (stage) {
             case CLOSE_FIRST -> {
-                if (mc.screen != null) mc.player.closeContainer();
+                if (mc.gui.screen() != null) mc.player.closeContainer();
                 nextAt = now + 600 + random.nextInt(500);
                 go(Stage.SEND);
             }
@@ -169,7 +169,7 @@ public final class SellMenu {
                 ItemStack stack = from.getItem();
                 Item item = stack.getItem();
                 int n = stack.getCount();
-                mc.gameMode.handleInventoryMouseClick(menu.containerId, from.index, 0, ClickType.QUICK_MOVE, mc.player);
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, from.index, 0, ContainerInput.QUICK_MOVE, mc.player);
                 left.merge(item, -n, Integer::sum);
                 offered.merge(item, n, Integer::sum);
                 log("Shift-clicked slot " + from.index + ": " + n + " " + AuctionBuyer.name(item));
@@ -188,7 +188,7 @@ public final class SellMenu {
                 Slot button = sellButton(menu);
                 if (button != null) {
                     log("Clicking the sell button, slot " + button.index);
-                    mc.gameMode.handleInventoryMouseClick(menu.containerId, button.index, 0, ClickType.PICKUP, mc.player);
+                    mc.gameMode.handleInventoryMouseClick(menu.containerId, button.index, 0, ContainerInput.PICKUP, mc.player);
                 } else {
                     log("No sell button: closing the menu, which sells it");
                     mc.player.closeContainer();
@@ -230,7 +230,7 @@ public final class SellMenu {
     }
 
     private void close() {
-        if (mc.player != null && mc.screen != null) mc.player.closeContainer();
+        if (mc.player != null && mc.gui.screen() != null) mc.player.closeContainer();
     }
 
     private void go(Stage next) {
@@ -240,7 +240,7 @@ public final class SellMenu {
 
     /** The server's menu that's open, if there is one. */
     private AbstractContainerMenu menu() {
-        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) return null;
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) return null;
         AbstractContainerMenu menu = screen.getMenu();
         return menu == mc.player.inventoryMenu ? null : menu;
     }
@@ -249,7 +249,7 @@ public final class SellMenu {
     private boolean isSellMenu(AbstractContainerMenu menu) {
         List<Slot> top = top(menu);
         if (top.size() != 54) return false;
-        String title = mc.screen == null ? "" : mc.screen.getTitle().getString().toLowerCase(Locale.ROOT);
+        String title = mc.gui.screen() == null ? "" : mc.gui.screen().getTitle().getString().toLowerCase(Locale.ROOT);
         return title.contains("sell") || green(top.get(53).getItem());
     }
 
@@ -312,7 +312,7 @@ public final class SellMenu {
     // ---- The log
 
     private void logMenu(AbstractContainerMenu menu) {
-        StringBuilder sb = new StringBuilder("Menu: \"" + (mc.screen == null ? "" : mc.screen.getTitle().getString()) + "\"");
+        StringBuilder sb = new StringBuilder("Menu: \"" + (mc.gui.screen() == null ? "" : mc.gui.screen().getTitle().getString()) + "\"");
         for (Slot slot : top(menu)) {
             if (slot.getItem().isEmpty()) continue;
             sb.append("\n    slot ").append(slot.index).append(": ").append(slot.getItem().getCount()).append("x ")

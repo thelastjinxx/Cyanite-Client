@@ -6,7 +6,7 @@ import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.Stealth;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +71,7 @@ public class ToggleAlerts extends HudElement {
     }
 
     @Override
-    public void draw(GuiGraphics g, float alpha, boolean editing) {
+    public void draw(GuiGraphicsExtractor g, float alpha, boolean editing) {
         List<Alert> list = shown(editing);
         int s = Render2D.scale();
         int r = Math.round(Math.min(Theme.radius(), 4f) * s);

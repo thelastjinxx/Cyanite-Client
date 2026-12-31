@@ -237,7 +237,7 @@ public class AcidMode extends Module {
         if (s <= 0) return;
         double t = a.seconds();
         double roll = SWAY * s * (Math.sin(t * 0.9) * 0.75 + Math.sin(t * 2.3 + 1) * 0.25);
-        poseStack.mulPose(Axis.ZP.rotationDegrees((float) roll));
+        poseStack.rotate(Axis.ZP.rotationDegrees((float) roll));
     }
 
     // ---- Items

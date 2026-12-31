@@ -67,7 +67,7 @@ public final class ServerStats {
     private ServerStats(Minecraft mc, long timeoutMs) {
         this.deadline = Util.getMillis() + timeoutMs;
         this.menuBefore = mc.player.containerMenu.containerId;
-        this.screenBefore = mc.screen;
+        this.screenBefore = mc.gui.screen();
     }
 
     /** Sends {@code command} (no slash) and starts watching for what it opens. */
@@ -99,12 +99,12 @@ public final class ServerStats {
             error = "Left the server";
             return true;
         }
-        Screen screen = mc.screen;
+        Screen screen = mc.gui.screen();
         boolean late = Util.getMillis() > deadline;
         if (screen instanceof DialogScreen<?> && screen != screenBefore) {
             result = read(((DialogScreenAccessor) screen).cyanite$dialog());
             // Not onClose: a dialog's own close can run an action on the server.
-            mc.setScreen(null);
+            mc.gui.setScreen(null);
             return true;
         }
         if (screen instanceof AbstractContainerScreen<?> s && s.getMenu() != player.inventoryMenu

@@ -1,7 +1,7 @@
 package com.cyanite.client.gui;
 
 import com.cyanite.client.system.setting.ItemListSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -103,11 +103,11 @@ public class ItemPickerScreen extends PickerScreen<ItemPickerScreen.Entry> {
     }
 
     @Override
-    protected void drawIcon(GuiGraphics g, Entry e, int x, int y) {
+    protected void drawIcon(GuiGraphicsExtractor g, Entry e, int x, int y) {
         g.pose().pushMatrix();
         g.pose().translate(x, y + 1.5f);
         g.pose().scale(0.75f);
-        g.renderItem(e.icon, 0, 0);
+        g.item(e.icon, 0, 0);
         g.pose().popMatrix();
     }
 }

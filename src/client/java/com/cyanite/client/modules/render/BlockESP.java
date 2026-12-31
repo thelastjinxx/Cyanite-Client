@@ -109,10 +109,10 @@ public class BlockESP extends Module {
         int side = r * 2 + 1;
         for (int i = 0; i < CHUNKS_PER_TICK; i++) {
             int index = cursor++ % (side * side);
-            scan(center.x - r + index % side, center.z - r + index / side);
+            scan(center.x() - r + index % side, center.z() - r + index / side);
         }
 
-        found.keySet().removeIf(key -> Math.max(Math.abs(ChunkPos.getX(key) - center.x), Math.abs(ChunkPos.getZ(key) - center.z)) > r);
+        found.keySet().removeIf(key -> Math.max(Math.abs(ChunkPos.getX(key) - center.x()), Math.abs(ChunkPos.getZ(key) - center.z())) > r);
         total = 0;
         for (List<Hit> hits : found.values()) total += hits.size();
 
@@ -127,7 +127,7 @@ public class BlockESP extends Module {
     }
 
     private void scan(int cx, int cz) {
-        long key = ChunkPos.asLong(cx, cz);
+        long key = ChunkPos.pack(cx, cz);
         if (targets.isEmpty() || !mc.level.hasChunk(cx, cz)) {
             found.remove(key);
             return;

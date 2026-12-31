@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.litematica.Litematica;
@@ -11,13 +12,12 @@ import com.cyanite.client.system.Modules;
 import com.cyanite.client.system.setting.Setting;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,7 +58,7 @@ final class AreaMinerPage extends ToolPage {
     }
 
     @Override
-    void render(GuiGraphics g, int mouseX, int mouseY, float dt, float alpha) {
+    void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float dt, float alpha) {
         float a = alpha * entrance();
         frame(dt);
 
@@ -93,7 +93,7 @@ final class AreaMinerPage extends ToolPage {
 
     // ---- Area
 
-    private Rect renderArea(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    private Rect renderArea(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         AreaSelection s = miner().selection();
         boolean litematica = s.source == AreaSelection.Source.LITEMATICA;
         List<Litematica.Placement> placements = litematica ? Litematica.placements() : List.of();
@@ -134,7 +134,7 @@ final class AreaMinerPage extends ToolPage {
         return new Rect(x, y, AREA_W, HEADER + body);
     }
 
-    private void renderCorners(GuiGraphics g, int x, int top, int mouseX, int mouseY, float dt, float a) {
+    private void renderCorners(GuiGraphicsExtractor g, int x, int top, int mouseX, int mouseY, float dt, float a) {
         int rowY = top;
         cornerRow(g, x, rowY, "Corner 1", corner1, 0xFF5BE07A, true, mouseX, mouseY, dt, a);
         rowY += FIELD + 5;
@@ -160,7 +160,7 @@ final class AreaMinerPage extends ToolPage {
         renderNote(g, x, AREA_W, rowY + ROW * 2 + PAD, "Type x y z, or stand or look and click", a);
     }
 
-    private void cornerRow(GuiGraphics g, int x, int rowY, String label, TextField field, int dot, boolean first,
+    private void cornerRow(GuiGraphicsExtractor g, int x, int rowY, String label, TextField field, int dot, boolean first,
                            int mouseX, int mouseY, float dt, float a) {
         int s = Render2D.scale();
         int dy = rowY + FIELD / 2;
@@ -180,7 +180,7 @@ final class AreaMinerPage extends ToolPage {
         textButton(g, "look:" + first, look, lookX, ty, mouseX, mouseY, dt, a, Theme.TEXT_DIM, Theme.accentText(), () -> setLook(first));
     }
 
-    private void renderPlacements(GuiGraphics g, int x, int top, List<Litematica.Placement> placements,
+    private void renderPlacements(GuiGraphicsExtractor g, int x, int top, List<Litematica.Placement> placements,
                                   int mouseX, int mouseY, float dt, float a) {
         AreaSelection s = miner().selection();
         int rows = Math.max(1, Math.min(LIST_ROWS, placements.size()));
@@ -227,7 +227,7 @@ final class AreaMinerPage extends ToolPage {
 
     // ---- The run
 
-    private Rect renderRun(GuiGraphics g, int x, int y, int mouseX, int mouseY, float dt, float a) {
+    private Rect renderRun(GuiGraphicsExtractor g, int x, int y, int mouseX, int mouseY, float dt, float a) {
         AreaMiner m = miner();
         AreaMiner.State state = m.state();
         boolean active = state != AreaMiner.State.IDLE;
@@ -305,7 +305,7 @@ final class AreaMinerPage extends ToolPage {
 
     // ---- Small pieces
 
-    private void modeRow(GuiGraphics g, int x, int y, String label, String value, int mouseX, int mouseY, float dt, float a, Runnable action) {
+    private void modeRow(GuiGraphicsExtractor g, int x, int y, String label, String value, int mouseX, int mouseY, float dt, float a, Runnable action) {
         boolean over = inside(mouseX, mouseY, x + 2, y, AREA_W - 4, ROW);
         float h = hover("mode:" + label, over, dt);
         if (over) g.requestCursor(CursorTypes.POINTING_HAND);
@@ -440,7 +440,7 @@ final class AreaMinerPage extends ToolPage {
 
     @Override
     boolean keyPressed(KeyEvent event) {
-        boolean enter = event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER;
+        boolean enter = event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER;
         for (TextField field : new TextField[] {corner1, corner2}) {
             if (!field.isFocused()) continue;
             if (enter) {

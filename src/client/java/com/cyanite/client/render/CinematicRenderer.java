@@ -69,7 +69,7 @@ public final class CinematicRenderer {
     public static void keepDepth() {
         depthKept = false;
         if (!wantsDepth) return;
-        RenderTarget main = mc.getMainRenderTarget();
+        RenderTarget main = mc.gameRenderer.mainRenderTarget();
         if (main.getDepthTexture() == null) return;
         if (depth == null) depth = new TextureTarget("Cyanite cinematic depth", main.width, main.height, true);
         else if (depth.width != main.width || depth.height != main.height) depth.resize(main.width, main.height);
@@ -86,7 +86,7 @@ public final class CinematicRenderer {
      */
     public static void draw(float saturation, float contrast, float brightness, float temperature, float vignette,
                             float trail, float depthBlur, float focus, float mood) {
-        RenderTarget main = mc.getMainRenderTarget();
+        RenderTarget main = mc.gameRenderer.mainRenderTarget();
         GpuTextureView scene = main.getColorTextureView();
         if (scene == null) return;
         setup();

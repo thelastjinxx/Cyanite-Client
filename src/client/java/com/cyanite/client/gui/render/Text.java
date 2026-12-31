@@ -2,7 +2,7 @@ package com.cyanite.client.gui.render;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.slf4j.Logger;
 
 import java.awt.GraphicsEnvironment;
@@ -96,16 +96,16 @@ public final class Text {
         return (int) Math.ceil(font.width(text) / Render2D.scale());
     }
 
-    public static void draw(GuiGraphics g, String text, int x, int y, int color) {
+    public static void draw(GuiGraphicsExtractor g, String text, int x, int y, int color) {
         draw(g, text, x, y, color, false);
     }
 
-    public static void draw(GuiGraphics g, String text, int x, int y, int color, boolean shadow) {
+    public static void draw(GuiGraphicsExtractor g, String text, int x, int y, int color, boolean shadow) {
         if ((color >>> 24) < 4 || text.isEmpty()) return;
 
         TrueTypeFont font = font();
         if (font == null) {
-            g.drawString(Minecraft.getInstance().font, text, x, y, color, shadow);
+            g.text(Minecraft.getInstance().font, text, x, y, color, shadow);
             return;
         }
 
@@ -181,11 +181,11 @@ public final class Text {
             return Minecraft.getInstance().font.width(text) * capPx / (float) CAP;
         }
 
-        public void draw(GuiGraphics g, String text, int x, int y, int color) {
+        public void draw(GuiGraphicsExtractor g, String text, int x, int y, int color) {
             draw(g, text, x, y, color, 0);
         }
 
-        public void draw(GuiGraphics g, String text, int x, int y, int color, float tracking) {
+        public void draw(GuiGraphicsExtractor g, String text, int x, int y, int color, float tracking) {
             if ((color >>> 24) < 4 || text.isEmpty()) return;
             if (smooth(text)) {
                 font.draw(g, text, x, y, color, tracking);
@@ -194,7 +194,7 @@ public final class Text {
             g.pose().pushMatrix();
             g.pose().translate(x, y);
             g.pose().scale(capPx / (float) CAP);
-            g.drawString(Minecraft.getInstance().font, text, 0, 0, color, false);
+            g.text(Minecraft.getInstance().font, text, 0, 0, color, false);
             g.pose().popMatrix();
         }
     }

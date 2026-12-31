@@ -2,7 +2,7 @@ package com.cyanite.client.mixin;
 
 import com.cyanite.client.gui.Home;
 import com.cyanite.client.gui.HomePause;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -38,8 +38,8 @@ public abstract class PauseScreenMixin extends Screen {
     }
 
     // The background is drawn before the buttons, so the stand-ins are placed here, then the tint and title go under them.
-    @Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", at = @At("TAIL"))
-    private void cyanite$backdrop(GuiGraphics g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+    @Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
+    private void cyanite$backdrop(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!cyanite$themed()) {
             if (cyanite$home != null) cyanite$home.restore();
             return;

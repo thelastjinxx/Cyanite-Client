@@ -655,19 +655,19 @@ public class Pets extends Module {
 
     private static EntityType<?> type(String kind) {
         return switch (kind) {
-            case "Cat" -> EntityType.CAT;
-            case "Fox" -> EntityType.FOX;
-            case "Parrot" -> EntityType.PARROT;
-            case "Allay" -> EntityType.ALLAY;
-            case "Bee" -> EntityType.BEE;
-            case "Axolotl" -> EntityType.AXOLOTL;
-            case "Frog" -> EntityType.FROG;
-            case "Rabbit" -> EntityType.RABBIT;
-            case "Armadillo" -> EntityType.ARMADILLO;
-            case "Panda" -> EntityType.PANDA;
-            case "Chicken" -> EntityType.CHICKEN;
+            case "Cat" -> EntityTypes.CAT;
+            case "Fox" -> EntityTypes.FOX;
+            case "Parrot" -> EntityTypes.PARROT;
+            case "Allay" -> EntityTypes.ALLAY;
+            case "Bee" -> EntityTypes.BEE;
+            case "Axolotl" -> EntityTypes.AXOLOTL;
+            case "Frog" -> EntityTypes.FROG;
+            case "Rabbit" -> EntityTypes.RABBIT;
+            case "Armadillo" -> EntityTypes.ARMADILLO;
+            case "Panda" -> EntityTypes.PANDA;
+            case "Chicken" -> EntityTypes.CHICKEN;
             // Wolf, Monkey (a wolf drawn as a monkey)
-            default -> EntityType.WOLF;
+            default -> EntityTypes.WOLF;
         };
     }
 

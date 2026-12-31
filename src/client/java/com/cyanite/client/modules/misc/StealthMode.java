@@ -29,8 +29,8 @@ public class StealthMode extends Module {
             if (module.hiddenInStealth()) module.holdForStealth();
         }
         // Out of the menu (or wherever) and back to the game, or the screen it was opened from.
-        if (Stealth.isClientScreen(mc.screen)) mc.screen.onClose();
-        if (Stealth.isClientScreen(mc.screen)) mc.setScreen(null);
+        if (Stealth.isClientScreen(mc.gui.screen())) mc.gui.screen().onClose();
+        if (Stealth.isClientScreen(mc.gui.screen())) mc.gui.setScreen(null);
         Stealth.refreshControls();
         Stealth.scrub();
     }

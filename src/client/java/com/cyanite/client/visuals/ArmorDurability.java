@@ -5,7 +5,7 @@ import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,7 +56,7 @@ public final class ArmorDurability {
         return max <= 0 ? 1 : 1 - (float) stack.getDamageValue() / max;
     }
 
-    static void renderHud(GuiGraphics g) {
+    static void renderHud(GuiGraphicsExtractor g) {
         if (!READOUT.get()) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -92,7 +92,7 @@ public final class ArmorDurability {
     }
 
     /** The list at (x, y). Also the tab's preview. */
-    static void draw(GuiGraphics g, List<ItemStack> pieces, int x, int y, int rowH) {
+    static void draw(GuiGraphicsExtractor g, List<ItemStack> pieces, int x, int y, int rowH) {
         Minecraft mc = Minecraft.getInstance();
         boolean blink = (System.currentTimeMillis() / 400) % 2 == 0;
         for (ItemStack stack : pieces) {
@@ -100,16 +100,16 @@ public final class ArmorDurability {
             int color = Visuals.lerp(0xFF000000 | LOW.get(), 0xFF000000 | HIGH.get(), left);
             boolean low = left <= WARN.get();
             if (low && blink) g.fill(x - 1, y - 1, x + 17, y + 17, Visuals.argb(LOW.get(), 0.45));
-            g.renderItem(stack, x, y);
+            g.item(stack, x, y);
             int tx = x + 19;
             int ty = y + 4;
             switch (FORMAT.get()) {
-                case "Uses left" -> g.drawString(mc.font, String.valueOf(stack.getMaxDamage() - stack.getDamageValue()), tx, ty, color, true);
+                case "Uses left" -> g.text(mc.font, String.valueOf(stack.getMaxDamage() - stack.getDamageValue()), tx, ty, color, true);
                 case "Bar" -> {
                     g.fill(tx, ty + 2, tx + 30, ty + 6, 0xA0000000);
                     g.fill(tx, ty + 2, tx + Math.max(1, Math.round(30 * left)), ty + 6, color);
                 }
-                default -> g.drawString(mc.font, Math.round(left * 100) + "%", tx, ty, color, true);
+                default -> g.text(mc.font, Math.round(left * 100) + "%", tx, ty, color, true);
             }
             y += rowH;
         }

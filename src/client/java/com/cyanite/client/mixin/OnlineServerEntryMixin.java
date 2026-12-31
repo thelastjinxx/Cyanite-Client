@@ -2,7 +2,7 @@ package com.cyanite.client.mixin;
 
 import com.cyanite.client.gui.HomeServers;
 import com.cyanite.client.gui.ServerPings;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
 import net.minecraft.client.multiplayer.ServerData;
@@ -26,7 +26,7 @@ public abstract class OnlineServerEntryMixin {
     private ServerData serverData;
 
     @Inject(method = "renderContent", at = @At("HEAD"))
-    private void cyanite$card(GuiGraphics g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
+    private void cyanite$card(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         ServerSelectionList list = ((JoinMultiplayerScreenAccessor) screen).cyanite$list();
         if (!HomeServers.styles(list)) return;
         ServerSelectionList.Entry row = (ServerSelectionList.Entry) (Object) this;
@@ -40,7 +40,7 @@ public abstract class OnlineServerEntryMixin {
     }
 
     @Inject(method = "renderContent", at = @At("TAIL"))
-    private void cyanite$graph(GuiGraphics g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
+    private void cyanite$graph(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         if (!HomeServers.styles(((JoinMultiplayerScreenAccessor) screen).cyanite$list())) return;
         ServerSelectionList.Entry row = (ServerSelectionList.Entry) (Object) this;
         HomeServers.graph(g, serverData, row.getContentRight() - 5, row.getContentY() + 13);

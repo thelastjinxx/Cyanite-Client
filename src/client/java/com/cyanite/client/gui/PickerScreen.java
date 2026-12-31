@@ -1,17 +1,17 @@
 package com.cyanite.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.hud.Hud;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,7 +89,7 @@ public abstract class PickerScreen<E> extends Screen {
         return 0;
     }
 
-    protected void drawIcon(GuiGraphics g, E e, int x, int y) {
+    protected void drawIcon(GuiGraphicsExtractor g, E e, int x, int y) {
     }
 
     /** Faint text by the switch, or null. */
@@ -119,7 +119,7 @@ public abstract class PickerScreen<E> extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         g.fillGradient(0, 0, width, height, Theme.TINT_TOP, Theme.TINT_BOTTOM);
     }
 
@@ -148,14 +148,14 @@ public abstract class PickerScreen<E> extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int guiMouseX, int guiMouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int guiMouseX, int guiMouseY, float partialTick) {
         styled(() -> {
             draw(g, guiMouseX, guiMouseY);
             return null;
         });
     }
 
-    private void draw(GuiGraphics g, int guiMouseX, int guiMouseY) {
+    private void draw(GuiGraphicsExtractor g, int guiMouseX, int guiMouseY) {
         if (!field.text().equals(query)) refilter();
 
         Window window = minecraft.getWindow();
@@ -229,7 +229,7 @@ public abstract class PickerScreen<E> extends Screen {
         return x + W - PAD - 2 - Text.width(clearText());
     }
 
-    private void row(GuiGraphics g, E e, int ry, int mouseX, int mouseY) {
+    private void row(GuiGraphicsExtractor g, E e, int ry, int mouseX, int mouseY) {
         int s = Render2D.scale();
         boolean on = isOn(e);
         boolean over = mouseY >= listTop && mouseY < listTop + listH && Page.inside(mouseX, mouseY, x, ry, W, ROW);
@@ -292,7 +292,7 @@ public abstract class PickerScreen<E> extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             onClose();
             return true;
         }
@@ -306,6 +306,6 @@ public abstract class PickerScreen<E> extends Screen {
 
     @Override
     public void onClose() {
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 }

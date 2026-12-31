@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -90,11 +90,11 @@ public final class CustomHud {
             Component text = Component.translatable("gui.experience.level", mc.player.experienceLevel);
             int x = (g.guiWidth() - mc.font.width(text)) / 2;
             int y = g.guiHeight() - 24 - 9 - 2;
-            g.drawString(mc.font, text, x + 1, y, 0xFF000000, false);
-            g.drawString(mc.font, text, x - 1, y, 0xFF000000, false);
-            g.drawString(mc.font, text, x, y + 1, 0xFF000000, false);
-            g.drawString(mc.font, text, x, y - 1, 0xFF000000, false);
-            g.drawString(mc.font, text, x, y, 0xFF000000 | XP_COLOR.get(), false);
+            g.text(mc.font, text, x + 1, y, 0xFF000000, false);
+            g.text(mc.font, text, x - 1, y, 0xFF000000, false);
+            g.text(mc.font, text, x, y + 1, 0xFF000000, false);
+            g.text(mc.font, text, x, y - 1, 0xFF000000, false);
+            g.text(mc.font, text, x, y, 0xFF000000 | XP_COLOR.get(), false);
         };
     }
 }

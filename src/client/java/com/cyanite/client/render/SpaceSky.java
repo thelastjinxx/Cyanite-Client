@@ -175,7 +175,7 @@ public final class SpaceSky {
 
     /** Draws the sky into the game's picture, over whatever's there (in the sky pass, before the world). */
     public static void draw() {
-        RenderTarget main = mc.getMainRenderTarget();
+        RenderTarget main = mc.gameRenderer.mainRenderTarget();
         if (view == null || main.getColorTextureView() == null || !Projection.skyRay(SCREEN)) return;
         setup();
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();

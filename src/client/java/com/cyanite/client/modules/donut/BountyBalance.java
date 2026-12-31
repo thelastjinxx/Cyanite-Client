@@ -120,7 +120,7 @@ public class BountyBalance extends Module {
             store(pending.name, pending.ask, null, now);
             pending = null;
         }
-        if (now < nextAt || mc.screen != null) return;
+        if (now < nextAt || mc.gui.screen() != null) return;
         Pending next = nextQuestion(now);
         if (next == null) return;
         pending = next;

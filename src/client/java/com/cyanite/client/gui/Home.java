@@ -9,7 +9,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
@@ -79,7 +79,7 @@ public final class Home {
     }
 
     /** Behind the game's menus out of a world, in place of the panorama. False when the game should draw its own. */
-    public static boolean backdrop(GuiGraphics g) {
+    public static boolean backdrop(GuiGraphicsExtractor g) {
         if (!themed() || Backdrop.panorama()) return false;
         Metrics m = metrics(rows);
         if (m == null) return false;
@@ -139,12 +139,12 @@ public final class Home {
         return new Metrics(s, Math.max(1, window.getGuiScale()), w, h, top);
     }
 
-    static void begin(GuiGraphics g, Metrics m) {
+    static void begin(GuiGraphicsExtractor g, Metrics m) {
         g.pose().pushMatrix();
         g.pose().scale(1f / m.guiScale());
     }
 
-    static void end(GuiGraphics g) {
+    static void end(GuiGraphicsExtractor g) {
         g.pose().popMatrix();
     }
 
@@ -158,7 +158,7 @@ public final class Home {
 
     // ---- The crystal and wordmark
 
-    static void lockup(GuiGraphics g, Metrics m, float alpha, boolean gameFont) {
+    static void lockup(GuiGraphicsExtractor g, Metrics m, float alpha, boolean gameFont) {
         int h = m.u(CRYSTAL);
         crystal(g, m.cx() - crystalWidth(h) / 2, m.top(), h, alpha, true);
 
@@ -175,7 +175,7 @@ public final class Home {
      * The loading screen: {@code cover} is how solid its backdrop is over what's underneath, {@code mark} the
      * crystal and wordmark, {@code bar} the progress bar, {@code secondsLeft} the guess beside it (below 1 for none).
      */
-    public static void loading(GuiGraphics g, float cover, float mark, boolean gameFont, float progress, float bar, int secondsLeft) {
+    public static void loading(GuiGraphicsExtractor g, float cover, float mark, boolean gameFont, float progress, float bar, int secondsLeft) {
         Metrics m = metrics(rows);
         if (m == null) return;
         loadingDrawn++;
@@ -265,7 +265,7 @@ public final class Home {
         return out.toString();
     }
 
-    private static void tip(GuiGraphics g, Metrics m, int y, float alpha, boolean gameFont, String charset) {
+    private static void tip(GuiGraphicsExtractor g, Metrics m, int y, float alpha, boolean gameFont, String charset) {
         long now = Util.getMillis();
         if (tipsStart == 0) tipsStart = now;
         long since = now - tipsStart;
@@ -331,7 +331,7 @@ public final class Home {
     }
 
     /** The crystal {@code h} pixels tall in the accent colour, its box's top left corner at (x, y). */
-    static void crystal(GuiGraphics g, int x, int y, int h, float alpha, boolean glow) {
+    static void crystal(GuiGraphicsExtractor g, int x, int y, int h, float alpha, boolean glow) {
         if (h < 4 || alpha <= 0.004f) return;
         Crystal c = crystal(h);
         int accent = Theme.accent();
@@ -340,7 +340,7 @@ public final class Home {
         region(g, c, 2, x, y, Theme.fade(0xFFFFFFFF, alpha));
     }
 
-    private static void region(GuiGraphics g, Crystal c, int which, int x, int y, int color) {
+    private static void region(GuiGraphicsExtractor g, Crystal c, int which, int x, int y, int color) {
         if ((color >>> 24) == 0) return;
         float x0 = x - c.pad;
         float y0 = y - c.pad;

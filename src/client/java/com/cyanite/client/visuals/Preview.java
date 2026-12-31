@@ -8,7 +8,7 @@ import com.cyanite.client.system.setting.ModeSetting;
 import com.cyanite.client.system.setting.Setting;
 import com.cyanite.client.system.setting.SliderSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -67,7 +67,7 @@ public final class Preview {
     }
 
     /** An item at (x, y), {@code size} across, in the caller's units: the tab's icons. */
-    public static void icon(GuiGraphics g, ItemStack stack, float x, float y, float size) {
+    public static void icon(GuiGraphicsExtractor g, ItemStack stack, float x, float y, float size) {
         item(g, stack, x, y, size);
     }
 
@@ -105,12 +105,12 @@ public final class Preview {
     }
 
     /** Draws the preview of {@code group} inside (x, y, w, h); the caller clips to it and draws the frame. */
-    public static void draw(GuiGraphics g, Group group, int x, int y, int w, int h, float alpha) {
+    public static void draw(GuiGraphicsExtractor g, Group group, int x, int y, int w, int h, float alpha) {
         draw(g, group, x, y, w, h, alpha, false);
     }
 
     /** As {@link #draw}, {@code thumbnail} leaving out the labels for a card's small picture. */
-    public static void draw(GuiGraphics g, Group group, int x, int y, int w, int h, float alpha, boolean thumbnail) {
+    public static void draw(GuiGraphicsExtractor g, Group group, int x, int y, int w, int h, float alpha, boolean thumbnail) {
         small = thumbnail;
         try {
             pick(g, group, x, y, w, h, alpha);
@@ -119,7 +119,7 @@ public final class Preview {
         }
     }
 
-    private static void pick(GuiGraphics g, Group group, int x, int y, int w, int h, float alpha) {
+    private static void pick(GuiGraphicsExtractor g, Group group, int x, int y, int w, int h, float alpha) {
         if (group == Crosshair.GROUP) crosshair(g, x, y, w, h, alpha);
         else if (group == TotemPop.GROUP) totem(g, x, y, w, h, alpha);
         else if (group == ItemColors.GROUP) itemColors(g, x, y, w, h, alpha);
@@ -174,7 +174,7 @@ public final class Preview {
 
     // ---- Pieces
 
-    private static void sky(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void sky(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         int horizon = y + h * 3 / 5;
         g.fillGradient(x, y, x + w, horizon, Visuals.argb(SKY_TOP, alpha), Visuals.argb(SKY_BOTTOM, alpha));
         g.fill(x, horizon, x + w, y + h, Visuals.argb(GROUND, alpha));
@@ -184,27 +184,27 @@ public final class Preview {
         return ((Math.round((argb >>> 24) * alpha)) << 24) | (argb & 0xFFFFFF);
     }
 
-    private static void label(GuiGraphics g, String text, int x, int y, float alpha) {
+    private static void label(GuiGraphicsExtractor g, String text, int x, int y, float alpha) {
         if (!small) Text.draw(g, text, x, y, fade(DIM, alpha));
     }
 
     /** A label on a dark tag, for a bright sky behind it. */
-    private static void tag(GuiGraphics g, String text, int x, int y, float alpha) {
+    private static void tag(GuiGraphicsExtractor g, String text, int x, int y, float alpha) {
         if (small) return;
         g.fill(x - 2, y - 2, x + Text.width(text) + 2, y + Text.CAP + 2, fade(0x99000000, alpha));
         Text.draw(g, text, x, y, fade(TEXT, alpha));
     }
 
-    private static void item(GuiGraphics g, ItemStack stack, float x, float y, float size) {
+    private static void item(GuiGraphicsExtractor g, ItemStack stack, float x, float y, float size) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(size / 16f);
-        g.renderItem(stack, 0, 0);
+        g.item(stack, 0, 0);
         g.pose().popMatrix();
     }
 
     /** A blocky person standing at (cx, feet), {@code u} units to a model pixel, its skin {@code tint} mixed in by {@code t}. */
-    private static void person(GuiGraphics g, float cx, float feet, float u, int tint, float t, float alpha) {
+    private static void person(GuiGraphicsExtractor g, float cx, float feet, float u, int tint, float t, float alpha) {
         int skin = fade(Visuals.lerp(0xFF4F8A3A, 0xFF000000 | tint, t), alpha);
         int shirt = fade(Visuals.lerp(0xFF2E8C96, 0xFF000000 | tint, t), alpha);
         int legs = fade(Visuals.lerp(0xFF3D3F9A, 0xFF000000 | tint, t), alpha);
@@ -219,7 +219,7 @@ public final class Preview {
 
     // ---- One per group
 
-    private static void crosshair(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void crosshair(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         int s = Render2D.scale();
         float k = Minecraft.getInstance().getWindow().getHeight() / 1080f;
@@ -230,7 +230,7 @@ public final class Preview {
         label(g, Crosshair.SHAPE.get() + ", actual size", x + 4, y + h - Text.CAP - 4, alpha);
     }
 
-    private static void totem(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void totem(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         // The pop on a loop, as the chosen animation moves it; the held one at its size beside it.
         float length = TotemPop.LENGTH.get().floatValue();
         float t = (seconds() % (length + 0.6f)) / length;
@@ -263,7 +263,7 @@ public final class Preview {
         label(g, "Held", Math.round(x + w * 0.8f - Text.width("Held") / 2f), y + 4, alpha);
     }
 
-    private static void itemColors(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void itemColors(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         ColorSetting[] colors = {ItemColors.COLOR_1, ItemColors.COLOR_2, ItemColors.COLOR_3};
         List<List<Item>> lists = List.of(ItemColors.ITEMS_1.get(), ItemColors.ITEMS_2.get(), ItemColors.ITEMS_3.get());
         // Three rows, each its colour's dot and its items on a glow of that colour, in the middle.
@@ -298,7 +298,7 @@ public final class Preview {
         }
     }
 
-    private static void glint(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void glint(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         float size = Math.min(40, h - 20);
         item(g, SWORD, x + w * 0.3f - size / 2, y + (h - size) / 2f - 4, size);
         item(g, CHEST, x + w * 0.7f - size / 2, y + (h - size) / 2f - 4, size);
@@ -308,7 +308,7 @@ public final class Preview {
         label(g, "Glint color", x + 15, y + h - 11, alpha);
     }
 
-    private static void armor(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void armor(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         int rowH = 17;
         float f = Math.min(real(), (h - 8) / (float) (ARMOR.size() * rowH));
         Minecraft mc = Minecraft.getInstance();
@@ -318,13 +318,13 @@ public final class Preview {
         ArmorDurability.draw(g, ARMOR, 0, 0, rowH);
         int ry = 0;
         for (ItemStack stack : ARMOR) {
-            g.renderItemDecorations(mc.font, stack, 0, ry);
+            g.itemDecorations(mc.font, stack, 0, ry);
             ry += rowH;
         }
         g.pose().popMatrix();
     }
 
-    private static void damageTint(GuiGraphics g, int x, int y, int w, int h) {
+    private static void damageTint(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         sky(g, x, y, w, h, 1);
         float seconds = 0.5f * DamageTint.LENGTH.get().floatValue();
         float t = (seconds() % (seconds + 0.7f)) / seconds;
@@ -332,7 +332,7 @@ public final class Preview {
         if (strength > 0.003f) DamageTint.draw(g, x, y, w, h, strength * DamageTint.INTENSITY.get().floatValue());
     }
 
-    private static void potions(GuiGraphics g, int x, int y, int w, int h) {
+    private static void potions(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         List<MobEffectInstance> effects = new ArrayList<>();
         effects.add(new MobEffectInstance(MobEffects.STRENGTH, 1800, 1));
         effects.add(new MobEffectInstance(MobEffects.SPEED, 900, 1));
@@ -347,7 +347,7 @@ public final class Preview {
         g.pose().popMatrix();
     }
 
-    private static void healthBars(GuiGraphics g, int x, int y, int w, int h) {
+    private static void healthBars(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         float k = real() * HealthBars.SIZE.get().floatValue();
         float cx = x + w / 2f - 8 * k;
         float step = Math.min(h / 3.2f, 16 * k);
@@ -357,7 +357,7 @@ public final class Preview {
         HealthBars.draw(g, cx, top + step * 2, k, 4, 20, 0);
     }
 
-    private static void hitColor(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void hitColor(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         boolean hurt = seconds() % 1.2f < 0.5f;
         float u = Math.min(2, (h - 16) / 34f);
         float feet = y + h - 12;
@@ -370,7 +370,7 @@ public final class Preview {
         }
     }
 
-    private static void lowFire(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void lowFire(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         // The game's flames reach 60% up the screen; each step of Height lowers them from there.
         float vanilla = 0.6f;
@@ -404,7 +404,7 @@ public final class Preview {
         label(g, "Game's height", x + 4, dashY - Text.CAP - 3, alpha);
     }
 
-    private static void damageNumbers(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void damageNumbers(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         Minecraft mc = Minecraft.getInstance();
         boolean hearts = DamageNumbers.FORMAT.is("Hearts");
         String[] text = hearts ? new String[]{"-2.5❤", "-4❤", "+1❤"} : new String[]{"-5", "-8", "+2"};
@@ -421,12 +421,12 @@ public final class Preview {
             g.pose().pushMatrix();
             g.pose().translate(px, py);
             g.pose().scale(k);
-            g.drawString(mc.font, text[i], -mc.font.width(text[i]) / 2, 0, Visuals.argb(color[i], a * alpha), true);
+            g.text(mc.font, text[i], -mc.font.width(text[i]) / 2, 0, Visuals.argb(color[i], a * alpha), true);
             g.pose().popMatrix();
         }
     }
 
-    private static void blockHighlight(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void blockHighlight(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         int size = Math.min(h - 16, 56);
         int bx = x + (w - size) / 2;
         int by = y + (h - size) / 2;
@@ -451,7 +451,7 @@ public final class Preview {
             .submit();
     }
 
-    private static void swordTrail(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void swordTrail(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         // A swing across from right to left that stays a moment and fades, the trail thinning and turning to its end colour.
         float t = seconds() % 1.3f;
         float head = Math.min(1, t / 0.35f);
@@ -506,7 +506,7 @@ public final class Preview {
             cy - (float) Math.sin(Math.PI * (0.95 - 0.8 * head)) * r - 8, 16);
     }
 
-    private static void trails(GuiGraphics g, int x, int y, int w, int h, float alpha, int a, int b, int c, float width, float length,
+    private static void trails(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, int a, int b, int c, float width, float length,
                                String na, String nb, String nc) {
         int[] colors = {a, b, c};
         String[] names = {na, nb, nc};
@@ -547,7 +547,7 @@ public final class Preview {
         }
     }
 
-    private static void target(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void target(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float u = Math.min(2, (h - 16) / 36f);
         float cx = x + w / 2f;
@@ -590,11 +590,11 @@ public final class Preview {
         }
     }
 
-    private static void outline(GuiGraphics g, int color, float l, float t, float r, float b, float th) {
+    private static void outline(GuiGraphicsExtractor g, int color, float l, float t, float r, float b, float th) {
         Shapes.of(g, color).rect(l, t, r, t + th).rect(l, b - th, r, b).rect(l, t, l + th, b).rect(r - th, t, r, b).submit();
     }
 
-    private static void hud(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void hud(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         // The screen in miniature: where the hotbar, boss bar and scoreboard end up.
         Minecraft mc = Minecraft.getInstance();
         int gw = mc.getWindow().getGuiScaledWidth();
@@ -620,7 +620,7 @@ public final class Preview {
         Shapes.of(g, fade(0xFF000000 | xp, alpha)).rect(ox + hx * m - xs, oy + (hy - 30 * hs) * m - xs, ox + hx * m + xs, oy + (hy - 30 * hs) * m + xs).submit();
     }
 
-    private static void weather(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void weather(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         g.fillGradient(x, y, x + w, y + h, fade(0xFF3A4656, alpha), fade(0xFF6A7686, alpha));
         boolean rain = Weather.RAIN.get();
         boolean snow = Weather.SNOW.get();
@@ -665,7 +665,7 @@ public final class Preview {
         return y + h * 3 / 5;
     }
 
-    private static void night(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void night(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         g.fillGradient(x, y, x + w, y + h, fade(NIGHT_TOP, alpha), fade(NIGHT_BOTTOM, alpha));
     }
 
@@ -678,7 +678,7 @@ public final class Preview {
     }
 
     /** A flash over the whole picture. */
-    private static void flash(GuiGraphics g, int x, int y, int w, int h, int rgb, float strength) {
+    private static void flash(GuiGraphicsExtractor g, int x, int y, int w, int h, int rgb, float strength) {
         if (strength > 0.004f) g.fill(x, y, x + w, y + h, Visuals.argb(rgb, strength));
     }
 
@@ -699,7 +699,7 @@ public final class Preview {
     }
 
     /** {@code stack} at (cx, cy) by its middle, turned {@code angle} radians and {@code size} across. */
-    private static void spun(GuiGraphics g, ItemStack stack, float cx, float cy, float size, float angle) {
+    private static void spun(GuiGraphicsExtractor g, ItemStack stack, float cx, float cy, float size, float angle) {
         g.pose().pushMatrix();
         g.pose().translate(cx, cy);
         g.pose().rotate(angle);
@@ -711,7 +711,7 @@ public final class Preview {
      * A sword or axe in your right hand, first person: held by its handle at (px, py), its blade up and to the
      * left, turned a further {@code angle} radians and grown by {@code scale}.
      */
-    private static void held(GuiGraphics g, ItemStack stack, float px, float py, float size, float angle, float scale) {
+    private static void held(GuiGraphicsExtractor g, ItemStack stack, float px, float py, float size, float angle, float scale) {
         g.pose().pushMatrix();
         g.pose().translate(px, py);
         g.pose().rotate((float) (-Math.PI / 2) + angle);
@@ -756,7 +756,7 @@ public final class Preview {
     }
 
     /** An end crystal floating at (cx, cy): two glass cubes round a solid core, {@code half} the outer cube's half-width. */
-    private static void crystal(GuiGraphics g, float cx, float cy, float half, float spin, float alpha) {
+    private static void crystal(GuiGraphicsExtractor g, float cx, float cy, float half, float spin, float alpha) {
         Polys p = Polys.of(g, 0);
         solidCube(p, cube(-spin * 1.3f + 0.7f), cx, cy, half * 0.42f, coreColor(), alpha);
         glassCube(p, cube(spin + 0.35f), cx, cy, half * 0.72f, glassColor(), alpha);
@@ -796,7 +796,7 @@ public final class Preview {
     }
 
     /** The bedrock a crystal sits on, its top centred on (cx, top). */
-    private static void bedrock(GuiGraphics g, float cx, float top, float hw, float alpha) {
+    private static void bedrock(GuiGraphicsExtractor g, float cx, float top, float hw, float alpha) {
         Polys p = Polys.of(g, 0);
         block(p, cx, top, hw, hw * 0.5f, fade(0xFF6E6E6E, alpha), fade(0xFF4C4C4C, alpha), fade(0xFF393939, alpha));
         p.color(fade(0xFF2E2E2E, alpha));
@@ -808,7 +808,7 @@ public final class Preview {
         p.submit(g);
     }
 
-    private static void crystalModel(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void crystalModel(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float unit = Math.min(w, h) * 0.2f;
         float whole = Crystals.SIZE.get().floatValue();
@@ -821,7 +821,7 @@ public final class Preview {
         label(g, String.format(java.util.Locale.ROOT, "%.2fx", whole), x + 4, y + 4, alpha);
     }
 
-    private static void crystalAnimation(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void crystalAnimation(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float unit = Math.min(w, h) * 0.18f;
         float cx = x + w / 2f;
@@ -835,7 +835,7 @@ public final class Preview {
         crystal(g, cx, cy, unit, t * 1.05f * Crystals.SPIN.get().floatValue(), alpha);
     }
 
-    private static void crystalBeam(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void crystalBeam(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         night(g, x, y, w, h, alpha);
         float unit = Math.min(w, h) * 0.16f;
         float floor = y + h * 0.88f;
@@ -861,7 +861,7 @@ public final class Preview {
         crystal(g, cx, cy, unit, seconds() * 1.05f, alpha);
     }
 
-    private static void crystalHighlight(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void crystalHighlight(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         int rgb = Crystals.HIGHLIGHT_COLOR.get();
         float unit = Math.min(w, h) * 0.15f;
@@ -900,7 +900,7 @@ public final class Preview {
 
     // ---- Blocks and explosions
 
-    private static void blockColors(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void blockColors(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         night(g, x, y, w, h, alpha);
         // A patch of floor: o obsidian, c crying obsidian, b bedrock, s stone. Index is row * 3 + column.
         String floor = "oobocbsbo";
@@ -956,7 +956,7 @@ public final class Preview {
         marks.submit(g);
     }
 
-    private static void explosionParticles(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void explosionParticles(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float t = seconds() % 1.6f / 1.3f;
         float cx = x + w / 2f;
@@ -991,7 +991,7 @@ public final class Preview {
         puffs.submit(g);
     }
 
-    private static void explosions(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void explosions(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float length = Explosions.LENGTH.get().floatValue();
         float t = seconds() % (length + 0.4f) / length;
@@ -1024,7 +1024,7 @@ public final class Preview {
     }
 
     /** Primed TNT where the next blast goes off, so the quiet part of the loop still shows something. */
-    private static void tnt(GuiGraphics g, float cx, float cy, float size) {
+    private static void tnt(GuiGraphicsExtractor g, float cx, float cy, float size) {
         item(g, TNT, cx - size / 2, cy - size / 2, size);
     }
 
@@ -1036,7 +1036,7 @@ public final class Preview {
         return Math.min(1, t / seconds);
     }
 
-    private static void swing(GuiGraphics g, int x, int y, int w, int h, float alpha, Hands.Swing swing, ItemStack stack) {
+    private static void swing(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, Hands.Swing swing, ItemStack stack) {
         sky(g, x, y, w, h, alpha);
         float p = swingProgress(0.32f / swing.speed.get().floatValue());
         float k = swing.strength.get().floatValue();
@@ -1087,7 +1087,7 @@ public final class Preview {
         held(g, stack, px + dx, py + dy, size, angle, scale);
     }
 
-    private static void attack(GuiGraphics g, int x, int y, int w, int h, float alpha, Hands.Attack attack, ItemStack stack) {
+    private static void attack(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, Hands.Attack attack, ItemStack stack) {
         sky(g, x, y, w, h, alpha);
         float length = attack.length.get().floatValue();
         float t = seconds() % Math.max(1.1f, length + 0.7f);
@@ -1100,7 +1100,7 @@ public final class Preview {
         held(g, stack, x + w * 0.84f - lunge * size * 0.5f * e, y + h * 1.02f - lunge * size * 0.35f * e, size, angle, 1 + lunge * 0.25f * e);
     }
 
-    private static void gapple(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void gapple(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float t = seconds();
         float size = h * 0.42f * Hands.EAT_SIZE.get().floatValue();
@@ -1134,7 +1134,7 @@ public final class Preview {
 
     // ---- Particles
 
-    private static void particles(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void particles(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float t = seconds();
         int count = Math.round(40 * Particles.DENSITY.get().floatValue());
@@ -1189,7 +1189,7 @@ public final class Preview {
         };
     }
 
-    private static void hitParticles(GuiGraphics g, int x, int y, int w, int h, float alpha, HitParticles.Burst burst) {
+    private static void hitParticles(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, HitParticles.Burst burst) {
         sky(g, x, y, w, h, alpha);
         float t = seconds() % 1.05f;
         float q = Math.min(1, t / 0.85f);
@@ -1228,7 +1228,7 @@ public final class Preview {
         p.submit(g);
     }
 
-    private static void crits(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void crits(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float t = seconds() % 1.1f;
         float q = Math.min(1, t / 0.8f);
@@ -1253,7 +1253,7 @@ public final class Preview {
         p.submit(g);
     }
 
-    private static void shieldBreak(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void shieldBreak(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float t = seconds() % 1.85f;
         float u = Math.min(2, (h - 14) / 38f);
@@ -1304,7 +1304,7 @@ public final class Preview {
 
     // ---- Potions and thrown things
 
-    private static void splash(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void splash(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float t = seconds() % 2.05f;
         float ix = x + w * 0.56f;
@@ -1336,7 +1336,7 @@ public final class Preview {
         p.submit(g);
     }
 
-    private static void potionImpact(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void potionImpact(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float length = PotionImpact.LENGTH.get().floatValue();
         float t = seconds() % (length + 0.4f) / length;
@@ -1380,7 +1380,7 @@ public final class Preview {
         fx.submit(g);
     }
 
-    private static void projectiles(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void projectiles(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float t = seconds() % 2.2f;
         float f = Math.min(1, t / 1.4f);
@@ -1422,7 +1422,7 @@ public final class Preview {
         if (f < 1) item(g, PEARL, px - size / 2, py - size / 2, size);
     }
 
-    private static void hurtCamera(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void hurtCamera(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         float t = seconds() % 1.4f;
         // The game's hurt bob runs half a second; f is how much of it is left.
         float f = Math.max(0, 1 - t / 0.5f);
@@ -1463,7 +1463,7 @@ public final class Preview {
     }
 
     /** Everything else: its colours as swatches and its other values, read straight from the settings. */
-    private static void settings(GuiGraphics g, Group group, int x, int y, int w, int h, float alpha) {
+    private static void settings(GuiGraphicsExtractor g, Group group, int x, int y, int w, int h, float alpha) {
         int sy = y + 4;
         int sx = x + 4;
         for (Setting<?> setting : group.settings) {
@@ -1514,7 +1514,7 @@ public final class Preview {
         return out;
     }
 
-    private static void glowPreview(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void glowPreview(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         night(g, x, y, w, h, alpha);
         float t = seconds();
         float u = Math.min(w, h) / 60f;
@@ -1565,7 +1565,7 @@ public final class Preview {
         label(g, "Strength " + Particles.times(Glow.strength()), x + 4, y + 4, alpha);
     }
 
-    private static void timeChanger(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void timeChanger(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         float hours = TimeChanger.TIME.get().floatValue();
         float t = seconds();
         // The sun is up at noon, down at midnight and on the horizon at six, as in the game.
@@ -1619,7 +1619,7 @@ public final class Preview {
         tag(g, TimeChanger.clock(hours), x + 5, y + 5, alpha);
     }
 
-    private static void skyColors(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void skyColors(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         float t = seconds();
         int horizon = y + h * 3 / 4;
         // The game's colours left of the line, yours right of it; the line sweeps across.
@@ -1656,7 +1656,7 @@ public final class Preview {
     private static final List<ItemStack> DROPS = List.of(new ItemStack(Items.COBBLESTONE), new ItemStack(Items.GOLDEN_APPLE),
         new ItemStack(Items.DIAMOND), new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
 
-    private static void itemGlow(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void itemGlow(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         night(g, x, y, w, h, alpha);
         float floor = y + h * 0.84f;
         g.fill(x, Math.round(floor), x + w, y + h, fade(0xFF1B261D, alpha));
@@ -1693,7 +1693,7 @@ public final class Preview {
         }
     }
 
-    private static void breakProgress(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void breakProgress(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         sky(g, x, y, w, h, alpha);
         float loop = seconds() % 2.4f;
         float mining = 1.7f;
@@ -1763,7 +1763,7 @@ public final class Preview {
         for (float[] e : edges) p.glowLine(e[0], e[1], e[2], e[3], reach, argb, argb);
     }
 
-    private static void halo(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void halo(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         g.fillGradient(x, y, x + w, y + h, fade(0xFF15122A, alpha), fade(0xFF3B2B4D, alpha));
         float floor = y + h * 0.92f;
         g.fill(x, Math.round(floor), x + w, y + h, fade(0xFF251E33, alpha));
@@ -1818,7 +1818,7 @@ public final class Preview {
         core.line(ax, ay, bx, by, Math.max(0.8f, 0.9f * u), c, c);
     }
 
-    private static void fireflies(GuiGraphics g, int x, int y, int w, int h, float alpha) {
+    private static void fireflies(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         night(g, x, y, w, h, alpha);
         float floor = y + h * 0.86f;
         Polys grass = Polys.of(g, fade(0xFF0D1810, alpha)).rect(x, floor, x + w, y + h);

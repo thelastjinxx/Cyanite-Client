@@ -3,7 +3,7 @@ package com.cyanite.client.hud;
 import com.cyanite.client.system.setting.Setting;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -83,7 +83,7 @@ public abstract class HudElement {
     public abstract void update(float dt, boolean editing);
 
     /** Draws at {@link #x}, {@link #y}. */
-    public abstract void draw(GuiGraphics g, float alpha, boolean editing);
+    public abstract void draw(GuiGraphicsExtractor g, float alpha, boolean editing);
 
     public void place(int screenWidth, int screenHeight) {
         x = switch (horizontal) {

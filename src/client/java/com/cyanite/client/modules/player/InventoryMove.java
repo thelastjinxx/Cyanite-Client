@@ -37,10 +37,10 @@ public class InventoryMove extends Module {
     }
 
     private boolean applies() {
-        if (mc.screen instanceof ClickGuiScreen gui) return clickGui.get() && !gui.isTyping();
-        if (mc.screen instanceof BetaGuiScreen gui) return clickGui.get() && !gui.isTyping();
+        if (mc.gui.screen() instanceof ClickGuiScreen gui) return clickGui.get() && !gui.isTyping();
+        if (mc.gui.screen() instanceof BetaGuiScreen gui) return clickGui.get() && !gui.isTyping();
         // The creative search box and Auction Sniper's fields take typing, so movement keys stay with them.
-        return mc.screen instanceof AbstractContainerScreen<?> && !(mc.screen instanceof CreativeModeInventoryScreen) && !SniperPanel.typing();
+        return mc.gui.screen() instanceof AbstractContainerScreen<?> && !(mc.gui.screen() instanceof CreativeModeInventoryScreen) && !SniperPanel.typing();
     }
 
     private List<KeyMapping> keys() {

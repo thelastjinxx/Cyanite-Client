@@ -57,7 +57,7 @@ public class Surround extends Module {
 
     @Override
     public void onTick() {
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
 
         Set<BlockPos> now = footprint();
         if (footprint == null) footprint = now;

@@ -10,7 +10,7 @@ import com.cyanite.client.system.macro.MacroStep;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -147,7 +147,7 @@ public final class Macros {
     }
 
     /** A small bar at the top of the screen while a macro runs or records, saying where it's got to and how to stop it. */
-    public static void drawHud(GuiGraphics g, int screenWidth) {
+    public static void drawHud(GuiGraphicsExtractor g, int screenWidth) {
         Macro recording = RECORDER.macro();
         if (recording != null) {
             int n = RECORDER.added();
@@ -166,7 +166,7 @@ public final class Macros {
         bar(g, screenWidth, "Macro: " + macro.name, where, step, hint, false);
     }
 
-    private static void bar(GuiGraphics g, int screenWidth, String head, String where, String step, String hint, boolean recording) {
+    private static void bar(GuiGraphicsExtractor g, int screenWidth, String head, String where, String step, String hint, boolean recording) {
         int dot = recording ? 9 : 0;
         int w = dot + Text.width(head) + Text.width(where) + Text.width(step) + Text.width(hint) + 14;
         int x = (screenWidth - w) / 2;
