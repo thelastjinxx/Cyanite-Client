@@ -25,6 +25,8 @@ jobs:
           distribution: 'microsoft'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      - name: export api signatures
+        run: bash .github/dump-api.sh
       - name: build
         run: |
           set -o pipefail
@@ -39,7 +41,9 @@ jobs:
           git rm -rfq .
           cp "$RUNNER_TEMP/build.log" .
           echo "$GITHUB_SHA" > commit.txt
-          git add build.log commit.txt
+          cp "$RUNNER_TEMP/api.txt.gz" . || true
+          git add -A -- build.log commit.txt
+          git add api.txt.gz || true
           git commit -qm "build log for $GITHUB_SHA"
           git push -f origin build-log
       - name: capture build artifacts

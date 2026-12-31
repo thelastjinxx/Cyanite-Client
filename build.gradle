@@ -99,3 +99,14 @@ def devScript = file("../dev/dev.gradle")
 if (devScript.exists()) {
 	apply from: devScript
 }
+
+// Porting aid: lists the client compile classpath so CI can export class signatures.
+tasks.register("writeClasspath") {
+	def cp = sourceSets.client.compileClasspath
+	def out = layout.buildDirectory.file("classpath.txt")
+	dependsOn cp
+	doLast {
+		out.get().asFile.parentFile.mkdirs()
+		out.get().asFile.text = cp.files.join("\n")
+	}
+}
