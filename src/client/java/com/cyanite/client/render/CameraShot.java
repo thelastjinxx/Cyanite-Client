@@ -248,7 +248,7 @@ public final class CameraShot {
         Window window = mc.getWindow();
         ((GameRendererAccessor) renderer).cyanite$globalSettings().update(window.getWidth(), window.getHeight(),
             mc.options.glintStrength().get(), mc.level.getGameTime(), 0f,
-            Cinematic.menuBlur(mc.options.getMenuBackgroundBlurriness()), camera,
+            Cinematic.menuBlur(mc.options.getMenuBackgroundBlurriness()), camera.position(),
             mc.options.textureFiltering().get() == TextureFilteringMethod.RGSS);
     }
 
