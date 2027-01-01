@@ -54,6 +54,7 @@ jobs:
           cp "$RUNNER_TEMP/mixin-bytecode.txt.gz" . && git add -f mixin-bytecode.txt.gz || true
           cp "$RUNNER_TEMP/run.log" . 2>/dev/null && git add -f run.log || true
           cp "$RUNNER_TEMP"/cyanite_client-*.jar . 2>/dev/null && git add -f cyanite_client-*.jar || true
+          cp -r "$RUNNER_TEMP/shots" . 2>/dev/null && git add -f shots || true
           git commit -qm "build log for $GITHUB_SHA"
           git push -f origin build-log
       - name: capture build artifacts
