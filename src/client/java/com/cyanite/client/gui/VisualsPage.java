@@ -61,7 +61,7 @@ final class VisualsPage extends Page {
     /** The profiles' and sections' icons, by name: the PvP styles share theirs. */
     private static final Map<String, Item> ICONS = Map.ofEntries(
         Map.entry(ALL, Items.NETHER_STAR),
-        Map.entry(ON, Items.DYE.lime(),
+        Map.entry(ON, Items.DYE.lime()),
         Map.entry(Visuals.GENERAL, Items.GRASS_BLOCK),
         Map.entry("General Visuals", Items.SPYGLASS),
         Map.entry("World", Items.GLOWSTONE_DUST),
