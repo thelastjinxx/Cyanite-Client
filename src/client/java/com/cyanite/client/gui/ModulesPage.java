@@ -245,7 +245,8 @@ final class ModulesPage extends Page {
         }
         if (!search.isFocused()) return false;
         // The menu key still closes the menu from the box, unless it's been rebound to a key that types.
-        boolean types = key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_GRAVE;
+        // Key codes are SDL's now: letters and digits, then space and punctuation.
+        boolean types = key >= InputConstants.KEY_A && key <= InputConstants.KEY_0 || key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_SLASH;
         if (CyaniteClientMod.clickGuiKey().matches(event) && !types) return false;
         return search.keyPressed(event);
     }

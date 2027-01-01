@@ -374,9 +374,8 @@ public final class MeteorImport {
                 return KeybindSetting.NONE;
             }
         }
-        // Older Meteor: the GLFW code, and whether it's a key or a mouse button.
-        int value = bind.getIntOr("value", KeybindSetting.NONE);
-        return bind.getBooleanOr("isKey", true) && value >= 0 ? value : KeybindSetting.NONE;
+        // Older Meteor saved GLFW codes, which mean other keys on 26.3: left unbound.
+        return KeybindSetting.NONE;
     }
 
     /** "auto-reconnect" as "Auto Reconnect", to show. */

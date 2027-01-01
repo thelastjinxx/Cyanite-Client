@@ -55,8 +55,9 @@ public class CyaniteSmokeTest implements FabricClientGameTest {
             }));
             context.waitTicks(30);
             context.takeScreenshot("esp");
-            context.setScreen(ClickGuiScreen::new);
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_INSERT);
             context.waitTicks(20);
+            log("menu key opened " + context.computeOnClient(mc -> String.valueOf(mc.gui.screen())));
             context.takeScreenshot("menu");
             context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
             context.waitTicks(20);

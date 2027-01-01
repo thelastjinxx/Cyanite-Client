@@ -900,7 +900,8 @@ final class VisualsPage extends Page {
             }
             return true;
         }
-        boolean types = key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_GRAVE;
+        // Key codes are SDL's now: letters and digits, then space and punctuation.
+        boolean types = key >= InputConstants.KEY_A && key <= InputConstants.KEY_0 || key >= InputConstants.KEY_SPACE && key <= InputConstants.KEY_SLASH;
         if (CyaniteClientMod.clickGuiKey().matches(event) && !types) return false;
         String before = search.text();
         boolean used = search.keyPressed(event);
