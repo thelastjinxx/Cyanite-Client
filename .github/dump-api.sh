@@ -13,3 +13,4 @@ javap -c -p -cp "$CP" net.minecraft.client.Minecraft net.minecraft.client.multip
 
 # Bytecode of the classes the mixins change, to check injection points against.
 python3 .github/mixin-targets.py | xargs javap -c -p -s -cp "$CP" 2>&1 | gzip -9 > "$RUNNER_TEMP/mixin-bytecode.txt.gz"
+javap -constants -cp "$CP" com.mojang.blaze3d.platform.InputConstants >> "$RUNNER_TEMP/calls.txt"
