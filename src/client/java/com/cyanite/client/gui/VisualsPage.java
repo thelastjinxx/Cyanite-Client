@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.cyanite.client.system.Icons;
 import net.minecraft.world.item.Item;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.CyaniteClientMod;
