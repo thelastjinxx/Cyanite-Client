@@ -1,23 +1,22 @@
 package com.cyanite.client.mixin.visuals;
 
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.List;
-
 @Mixin(ItemStackRenderState.LayerRenderState.class)
 public interface LayerRenderStateAccessor {
     @Accessor("quads")
-    List<BakedQuad> cyanite$quads();
+    ItemQuads cyanite$quads();
+
+    @Accessor("quads")
+    void cyanite$setQuads(ItemQuads quads);
 
     @Accessor("tintLayers")
-    int[] cyanite$tintLayers();
-
-    @Accessor("tintLayers")
-    void cyanite$setTintLayers(int[] tints);
+    IntList cyanite$tintLayers();
 
     @Accessor("specialRenderer")
     SpecialModelRenderer<Object> cyanite$specialRenderer();

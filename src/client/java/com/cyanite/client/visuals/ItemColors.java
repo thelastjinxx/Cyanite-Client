@@ -1,5 +1,8 @@
 package com.cyanite.client.visuals;
 
+import java.util.ArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.client.resources.model.geometry.ItemQuads;
 import com.cyanite.client.mixin.visuals.ItemStackRenderStateAccessor;
 import com.cyanite.client.mixin.visuals.LayerRenderStateAccessor;
 import com.cyanite.client.system.setting.ColorSetting;
@@ -61,21 +64,21 @@ public final class ItemColors {
         for (int i = from; i < count; i++) {
             LayerRenderStateAccessor layer = (LayerRenderStateAccessor) layers[i];
             if (layer.cyanite$specialRenderer() != null) continue;
-            List<BakedQuad> quads = layer.cyanite$quads();
+            List<BakedQuad> quads = layer.cyanite$quads().all();
             if (quads.isEmpty()) continue;
             // Quads with a tint slot already (leather, potions, grass) keep it, times our colour; the rest move to ours.
-            int[] old = layer.cyanite$tintLayers();
-            int[] tints = new int[Math.max(old.length, SLOT + 1)];
+            IntList old = layer.cyanite$tintLayers();
+            int[] tints = new int[Math.max(old.size(), SLOT + 1)];
             for (int t = 0; t < tints.length; t++) {
-                int was = t < old.length ? old[t] : -1;
+                int was = t < old.size() ? old.getInt(t) : -1;
                 tints[t] = Visuals.multiply(was, tint);
             }
             tints[SLOT] = tint;
-            for (int q = 0; q < quads.size(); q++) {
-                BakedQuad quad = quads.get(q);
-                if (!quad.materialInfo().isTinted()) quads.set(q, retinted(quad));
-            }
-            layer.cyanite$setTintLayers(tints);
+            List<BakedQuad> copies = new ArrayList<>(quads.size());
+            for (BakedQuad quad : quads) copies.add(quad.materialInfo().isTinted() ? quad : retinted(quad));
+            layer.cyanite$setQuads(ItemQuads.split(copies));
+            old.clear();
+            for (int t : tints) old.add(t);
             any = true;
         }
         // The menus draw each item once into an atlas and reuse it: a new colour has to look like a new item.
