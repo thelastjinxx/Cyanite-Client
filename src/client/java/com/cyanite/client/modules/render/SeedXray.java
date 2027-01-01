@@ -67,7 +67,7 @@ public class SeedXray extends Module {
     }
 
     public SeedXray() {
-        super(Category.RENDER, "Seed Xray", "Shows where the seed put ores, even where the server hides them");
+        super(Category.RENDER, "Seed Xray", "Shows where the seed put ores, even where the server hides them (not working yet on 26.3)");
         style.settings().forEach(this::add);
         blocks.onChange(this::pickBlocks);
         pickBlocks();

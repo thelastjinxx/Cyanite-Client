@@ -109,7 +109,7 @@ public class AcidMode extends Module {
     private boolean subwayChecked;
 
     public AcidMode() {
-        super(Category.RENDER, "Acid Mode", "Everything in a smooth, fast rainbow: the world, items, menus and HUD cycle colours, the FOV opens up and breathes, the view sways and a song of yours loops");
+        super(Category.RENDER, "Acid Mode", "Everything in a smooth, fast rainbow: the world, items, menus and HUD cycle colours, the FOV opens up and breathes, the view sways and a song of yours loops (world colours not working yet on 26.3)");
         musicFile.onChange(this::restartMusic);
         music.onChange(this::restartMusic);
         subway.onChange(() -> {

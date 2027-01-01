@@ -14,7 +14,7 @@ public class Fullbright extends Module {
     private boolean addedEffect;
 
     public Fullbright() {
-        super(Category.RENDER, "Fullbright", "Lights up everything");
+        super(Category.RENDER, "Fullbright", "Lights up everything (Gamma mode not working yet on 26.3)");
         mode.onChange(this::removeEffect);
     }
 

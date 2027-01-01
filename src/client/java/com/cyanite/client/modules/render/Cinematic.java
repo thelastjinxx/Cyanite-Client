@@ -144,7 +144,7 @@ public class Cinematic extends Module {
     private long skyFrame;
 
     public Cinematic() {
-        super(Category.RENDER, "Cinematic", "Film look: smooth camera and zoom, motion blur, vignette, color grading, blur, a starry space sky, a gliding block outline, HUD out of the way");
+        super(Category.RENDER, "Cinematic", "Film look: smooth camera and zoom, motion blur, vignette, color grading, blur, a starry space sky, a gliding block outline, HUD out of the way (film effects and space sky not working yet on 26.3)");
     }
 
     private static String percent(double v) {

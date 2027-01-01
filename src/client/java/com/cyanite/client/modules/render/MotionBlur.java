@@ -1,15 +1,10 @@
 package com.cyanite.client.modules.render;
 
-import com.cyanite.client.mixin.GameRendererAccessor;
 import com.cyanite.client.system.Category;
 import com.cyanite.client.system.Module;
 import com.cyanite.client.system.setting.ModeSetting;
-import net.minecraft.client.renderer.LevelTargetBundle;
-import net.minecraft.client.renderer.PostChain;
-import net.minecraft.resources.Identifier;
 
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Motion blur: each frame of the world is blended with the ones before it, so turning and moving
@@ -20,7 +15,7 @@ public class MotionBlur extends Module {
     private final ModeSetting strength = add(new ModeSetting("Strength", "Medium", List.of("Low", "Medium", "High")));
 
     public MotionBlur() {
-        super(Category.RENDER, "Motion Blur", "Smooth blur when you turn and move; the HUD stays sharp");
+        super(Category.RENDER, "Motion Blur", "Smooth blur when you turn and move; the HUD stays sharp (not working yet on 26.3)");
     }
 
     @Override
@@ -30,9 +25,6 @@ public class MotionBlur extends Module {
 
     /** Right after the world's drawn, before the HUD (the game renderer's hook). */
     public void apply() {
-        if (!isEnabled() || mc.level == null) return;
-        Identifier id = Identifier.fromNamespaceAndPath("cyanite_client", "motion_blur_" + strength.get().toLowerCase(Locale.ROOT));
-        PostChain chain = mc.getShaderManager().getPostChain(id, LevelTargetBundle.MAIN_TARGETS);
-        if (chain != null) chain.process(mc.gameRenderer.mainRenderTarget(), ((GameRendererAccessor) mc.gameRenderer).cyanite$resourcePool());
+        // Switched off on 26.3: its shader does not load there yet.
     }
 }

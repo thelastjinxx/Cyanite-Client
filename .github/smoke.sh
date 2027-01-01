@@ -11,7 +11,7 @@ s=open(p).read().replace('"entrypoints": {','"entrypoints": {\n\t\t"fabric-clien
 open(p,'w').write(s)
 PY
 printf '\nloom { runs { client { vmArg "-Dfabric.client.gametest"; vmArg "-Dfabric.client.gametest.disableNetworkSynchronizer=true" } } }\n' >> build.gradle
-timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache 2>&1 | tee run.log
+timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache 2>&1 | tee run.log
 mkdir -p "$RUNNER_TEMP/shots"; find . -path '*screenshots*' -name '*.png' -exec cp {} "$RUNNER_TEMP/shots/" \;
 git checkout -q -- src build.gradle && rm src/client/java/com/cyanite/client/CyaniteSmokeTest.java
 grep -q "CYANITE_TEST finished" run.log && ! grep -q "Crash Report\|Mixin apply for mod cyanite_client failed" run.log
