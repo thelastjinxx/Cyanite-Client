@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.cyanite.client.system.Icons;
 import com.cyanite.client.system.setting.ItemListSetting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,9 +33,9 @@ public class ItemPickerScreen extends PickerScreen<ItemPickerScreen.Entry> {
             List<Entry> list = new ArrayList<>();
             for (Item item : BuiltInRegistries.ITEM) {
                 if (item == Items.AIR) continue;
-                ItemStack icon = new ItemStack(item);
+                ItemStack icon = Icons.of(item);
                 String id = BuiltInRegistries.ITEM.getKey(item).getPath();
-                list.add(new Entry(item, icon.getHoverName().getString(), id.replace('_', ' '), icon));
+                list.add(new Entry(item, net.minecraft.network.chat.Component.translatable(item.getDescriptionId()).getString(), id.replace('_', ' '), icon));
             }
             list.sort(Comparator.comparing(Entry::name, String.CASE_INSENSITIVE_ORDER));
             all = List.copyOf(list);

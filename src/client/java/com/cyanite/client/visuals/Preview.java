@@ -1,5 +1,6 @@
 package com.cyanite.client.visuals;
 
+import com.cyanite.client.system.Icons;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.system.setting.BoolSetting;
@@ -41,18 +42,40 @@ public final class Preview {
     /** A splash potion of healing, as the game colours it. */
     private static final int HEALING = 0xF82423;
 
-    private static final ItemStack TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
-    private static final ItemStack SWORD = glinting(Items.NETHERITE_SWORD);
-    private static final ItemStack SWORD_PLAIN = new ItemStack(Items.DIAMOND_SWORD);
-    private static final ItemStack NETHERITE_SWORD = new ItemStack(Items.NETHERITE_SWORD);
-    private static final ItemStack AXE = new ItemStack(Items.NETHERITE_AXE);
-    private static final ItemStack GAPPLE = new ItemStack(Items.GOLDEN_APPLE);
-    private static final ItemStack PEARL = new ItemStack(Items.ENDER_PEARL);
-    private static final ItemStack TNT = new ItemStack(Items.TNT);
-    private static final ItemStack SPLASH = PotionContents.createItemStack(Items.SPLASH_POTION, Potions.STRONG_HEALING);
-    private static final ItemStack CHEST = glinting(Items.DIAMOND_CHESTPLATE);
-    private static final List<ItemStack> ARMOR = List.of(worn(Items.DIAMOND_HELMET, 0.92f), worn(Items.NETHERITE_CHESTPLATE, 0.6f),
-        worn(Items.DIAMOND_LEGGINGS, 0.33f), worn(Items.DIAMOND_BOOTS, 0.12f));
+    private static ItemStack TOTEM() {
+        return Icons.of(Items.TOTEM_OF_UNDYING);
+    }
+    private static ItemStack SWORD() {
+        return glinting(Items.NETHERITE_SWORD);
+    }
+    private static ItemStack SWORD_PLAIN() {
+        return Icons.of(Items.DIAMOND_SWORD);
+    }
+    private static ItemStack NETHERITE_SWORD() {
+        return Icons.of(Items.NETHERITE_SWORD);
+    }
+    private static ItemStack AXE() {
+        return Icons.of(Items.NETHERITE_AXE);
+    }
+    private static ItemStack GAPPLE() {
+        return Icons.of(Items.GOLDEN_APPLE);
+    }
+    private static ItemStack PEARL() {
+        return Icons.of(Items.ENDER_PEARL);
+    }
+    private static ItemStack TNT() {
+        return Icons.of(Items.TNT);
+    }
+    private static ItemStack SPLASH() {
+        return Icons.of("splash", Items.SPLASH_POTION, () -> PotionContents.createItemStack(Items.SPLASH_POTION, Potions.STRONG_HEALING));
+    }
+    private static ItemStack CHEST() {
+        return glinting(Items.DIAMOND_CHESTPLATE);
+    }
+    private static List<ItemStack> ARMOR() {
+        return List.of(worn(Items.DIAMOND_HELMET, 0.92f), worn(Items.NETHERITE_CHESTPLATE, 0.6f),
+            worn(Items.DIAMOND_LEGGINGS, 0.33f), worn(Items.DIAMOND_BOOTS, 0.12f));
+    }
 
     // A cube's corners are numbered by their bits (x 1, y 2, z 4); its edges join corners one bit apart.
     private static final int[][] EDGES = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
@@ -72,12 +95,14 @@ public final class Preview {
     }
 
     private static ItemStack glinting(Item item) {
+        if (!Icons.ready(item)) return ItemStack.EMPTY;
         ItemStack stack = new ItemStack(item);
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         return stack;
     }
 
     private static ItemStack worn(Item item, float left) {
+        if (!Icons.ready(item)) return ItemStack.EMPTY;
         ItemStack stack = new ItemStack(item);
         stack.setDamageValue(Math.round(stack.getMaxDamage() * (1 - left)));
         return stack;
@@ -148,10 +173,10 @@ public final class Preview {
         else if (group == BlockColors.GROUP) blockColors(g, x, y, w, h, alpha);
         else if (group == Particles.EXPLOSION) explosionParticles(g, x, y, w, h, alpha);
         else if (group == Explosions.GROUP) explosions(g, x, y, w, h, alpha);
-        else if (group == Hands.SWORD_SWING) swing(g, x, y, w, h, alpha, Hands.SWORD, NETHERITE_SWORD);
-        else if (group == Hands.AXE_SWING) swing(g, x, y, w, h, alpha, Hands.AXE, AXE);
-        else if (group == Hands.SWORD_ATTACK) attack(g, x, y, w, h, alpha, Hands.SWORD_HIT, NETHERITE_SWORD);
-        else if (group == Hands.AXE_ATTACK) attack(g, x, y, w, h, alpha, Hands.AXE_HIT, AXE);
+        else if (group == Hands.SWORD_SWING) swing(g, x, y, w, h, alpha, Hands.SWORD, NETHERITE_SWORD());
+        else if (group == Hands.AXE_SWING) swing(g, x, y, w, h, alpha, Hands.AXE, AXE());
+        else if (group == Hands.SWORD_ATTACK) attack(g, x, y, w, h, alpha, Hands.SWORD_HIT, NETHERITE_SWORD());
+        else if (group == Hands.AXE_ATTACK) attack(g, x, y, w, h, alpha, Hands.AXE_HIT, AXE());
         else if (group == Hands.GAPPLE) gapple(g, x, y, w, h, alpha);
         else if (group == HitParticles.SWORD) hitParticles(g, x, y, w, h, alpha, HitParticles.SWORD_BURST);
         else if (group == HitParticles.AXE) hitParticles(g, x, y, w, h, alpha, HitParticles.AXE_BURST);
@@ -254,11 +279,11 @@ public final class Preview {
             g.pose().pushMatrix();
             g.pose().translate(cx + dx, cy + dy);
             g.pose().rotate(spin);
-            item(g, TOTEM, -sz / 2, -sz / 2, sz);
+            item(g, TOTEM(), -sz / 2, -sz / 2, sz);
             g.pose().popMatrix();
         }
         float held = 16 * TotemPop.HELD.get().floatValue();
-        item(g, TOTEM, x + w * 0.8f - held / 2, y + h * 0.62f - held / 2, held);
+        item(g, TOTEM(), x + w * 0.8f - held / 2, y + h * 0.62f - held / 2, held);
         label(g, "Pop", x + 4, y + 4, alpha);
         label(g, "Held", Math.round(x + w * 0.8f - Text.width("Held") / 2f), y + 4, alpha);
     }
@@ -294,14 +319,14 @@ public final class Preview {
                 Text.draw(g, "No items", Math.round(left + 18), Math.round(cy - Text.CAP / 2f), fade(FAINT, alpha));
                 continue;
             }
-            for (int k = 0; k < Math.min(items.size(), fit); k++) item(g, new ItemStack(items.get(k)), left + 18 + k * step, cy - size / 2, size);
+            for (int k = 0; k < Math.min(items.size(), fit); k++) item(g, Icons.of(items.get(k)), left + 18 + k * step, cy - size / 2, size);
         }
     }
 
     private static void glint(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         float size = Math.min(40, h - 20);
-        item(g, SWORD, x + w * 0.3f - size / 2, y + (h - size) / 2f - 4, size);
-        item(g, CHEST, x + w * 0.7f - size / 2, y + (h - size) / 2f - 4, size);
+        item(g, SWORD(), x + w * 0.3f - size / 2, y + (h - size) / 2f - 4, size);
+        item(g, CHEST(), x + w * 0.7f - size / 2, y + (h - size) / 2f - 4, size);
         if (small) return;
         int c = Glint.previewColor();
         g.fill(x + 4, y + h - 10, x + 12, y + h - 4, c | 0xFF000000);
@@ -310,14 +335,14 @@ public final class Preview {
 
     private static void armor(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         int rowH = 17;
-        float f = Math.min(real(), (h - 8) / (float) (ARMOR.size() * rowH));
+        float f = Math.min(real(), (h - 8) / (float) (ARMOR().size() * rowH));
         Minecraft mc = Minecraft.getInstance();
         g.pose().pushMatrix();
         g.pose().translate(x + 6, y + 4);
         g.pose().scale(f);
-        ArmorDurability.draw(g, ARMOR, 0, 0, rowH);
+        ArmorDurability.draw(g, ARMOR(), 0, 0, rowH);
         int ry = 0;
-        for (ItemStack stack : ARMOR) {
+        for (ItemStack stack : ARMOR()) {
             g.itemDecorations(mc.font, stack, 0, ry);
             ry += rowH;
         }
@@ -502,7 +527,7 @@ public final class Preview {
             }
             core.submit();
         }
-        item(g, SWORD_PLAIN, cx - (float) Math.cos(Math.PI * (0.95 - 0.8 * head)) * r - 8,
+        item(g, SWORD_PLAIN(), cx - (float) Math.cos(Math.PI * (0.95 - 0.8 * head)) * r - 8,
             cy - (float) Math.sin(Math.PI * (0.95 - 0.8 * head)) * r - 8, 16);
     }
 
@@ -1023,9 +1048,9 @@ public final class Preview {
         if (Explosions.FLASH.get() && t < 0.18f) flash(g, x, y, w, h, 0xFFFFFF, (float) (Explosions.FLASH_STRENGTH.get() * (1 - t / 0.18f) * alpha));
     }
 
-    /** Primed TNT where the next blast goes off, so the quiet part of the loop still shows something. */
+    /** Primed TNT() where the next blast goes off, so the quiet part of the loop still shows something. */
     private static void tnt(GuiGraphicsExtractor g, float cx, float cy, float size) {
-        item(g, TNT, cx - size / 2, cy - size / 2, size);
+        item(g, TNT(), cx - size / 2, cy - size / 2, size);
     }
 
     // ---- Your hand
@@ -1129,7 +1154,7 @@ public final class Preview {
             crumbs.rect(sx - s, sy - s, sx + s, sy + s);
         }
         crumbs.submit();
-        spun(g, GAPPLE, cx, cy, size, angle);
+        spun(g, GAPPLE(), cx, cy, size, angle);
     }
 
     // ---- Particles
@@ -1314,7 +1339,7 @@ public final class Preview {
             float f = t / 0.55f;
             float px = x + w * 0.1f + (ix - x - w * 0.1f) * f;
             float py = y + h * 0.15f + (iy - y - h * 0.15f) * f - (float) Math.sin(f * Math.PI) * h * 0.25f;
-            spun(g, SPLASH, px, py, size, f * 6);
+            spun(g, SPLASH(), px, py, size, f * 6);
             return;
         }
         float q = Math.min(1, (t - 0.55f) / 1.4f);
@@ -1345,7 +1370,7 @@ public final class Preview {
         if (t >= 1) {
             // The next potion on its way down.
             float f = (t - 1) * length / 0.4f;
-            spun(g, SPLASH, cx, y + h * 0.08f + (ground - y - h * 0.08f) * f, Math.max(8, h * 0.18f), f * 4);
+            spun(g, SPLASH(), cx, y + h * 0.08f + (ground - y - h * 0.08f) * f, Math.max(8, h * 0.18f), f * 4);
             return;
         }
         int rgb = PotionImpact.OWN_COLOR.get() ? HEALING : PotionImpact.COLOR.get();
@@ -1419,7 +1444,7 @@ public final class Preview {
                 .rect(px - b, py - b, px - b + lw, py + b).rect(px + b - lw, py - b, px + b, py + b);
         }
         fx.submit(g);
-        if (f < 1) item(g, PEARL, px - size / 2, py - size / 2, size);
+        if (f < 1) item(g, PEARL(), px - size / 2, py - size / 2, size);
     }
 
     private static void hurtCamera(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
@@ -1653,8 +1678,10 @@ public final class Preview {
         if (x1 > split) p.color(fade(yours, alpha * 0.9f)).rect(Math.max(x0, split), y0, x1, y1);
     }
 
-    private static final List<ItemStack> DROPS = List.of(new ItemStack(Items.COBBLESTONE), new ItemStack(Items.GOLDEN_APPLE),
-        new ItemStack(Items.DIAMOND), new ItemStack(Items.ENCHANTED_GOLDEN_APPLE));
+    private static List<ItemStack> DROPS() {
+        return List.of(Icons.of(Items.COBBLESTONE), Icons.of(Items.GOLDEN_APPLE),
+            Icons.of(Items.DIAMOND), Icons.of(Items.ENCHANTED_GOLDEN_APPLE));
+    }
 
     private static void itemGlow(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha) {
         night(g, x, y, w, h, alpha);
@@ -1666,9 +1693,9 @@ public final class Preview {
         String beams = ItemGlow.BEAMS.get();
         float beamTop = floor - (floor - y) * Math.min(1, ItemGlow.BEAM_HEIGHT.get().floatValue() / 8f);
         Polys light = Polys.of(g, 0);
-        float[] at = new float[DROPS.size() * 2];
-        for (int i = 0; i < DROPS.size(); i++) {
-            int tier = ItemGlow.tier(DROPS.get(i));
+        float[] at = new float[DROPS().size() * 2];
+        for (int i = 0; i < DROPS().size(); i++) {
+            int tier = ItemGlow.tier(DROPS().get(i));
             int rgb = ItemGlow.COLORS.is("One color") ? ItemGlow.COLOR.get() : ItemGlow.RARITY[tier];
             float cx = x + w * (0.15f + 0.233f * i);
             float cy = floor - size * 0.6f + (float) Math.sin(t * 2.2f + i * 1.7f) * size * 0.08f;
@@ -1684,11 +1711,11 @@ public final class Preview {
             if (ItemGlow.OUTLINE.get()) light.glow(cx, cy, size * 0.72f, Visuals.argb(rgb, 0.55 * alpha));
         }
         light.submit(g);
-        for (int i = 0; i < DROPS.size(); i++) {
-            item(g, DROPS.get(i), at[i * 2] - size / 2, at[i * 2 + 1] - size / 2, size);
+        for (int i = 0; i < DROPS().size(); i++) {
+            item(g, DROPS().get(i), at[i * 2] - size / 2, at[i * 2 + 1] - size / 2, size);
         }
         if (ItemGlow.NAMES.get() && !small) {
-            String name = DROPS.get(2).getHoverName().getString();
+            String name = DROPS().get(2).getHoverName().getString();
             Text.draw(g, name, Math.round(at[4] - Text.width(name) / 2f), Math.round(at[5] - size * 0.6f - Text.CAP - 3), fade(TEXT, alpha));
         }
     }

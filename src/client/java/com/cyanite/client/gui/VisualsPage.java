@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import net.minecraft.world.item.Item;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.cyanite.client.CyaniteClientMod;
 import com.cyanite.client.gui.render.Render2D;
@@ -58,14 +59,24 @@ final class VisualsPage extends Page {
     private static final String ON = "Switched on";
 
     /** The profiles' and sections' icons, by name: the PvP styles share theirs. */
-    private static final Map<String, ItemStack> ICONS = Map.ofEntries(
-        Map.entry(ALL, new ItemStack(Items.NETHER_STAR)), Map.entry(ON, new ItemStack(Items.DYE.lime())),
-        Map.entry(Visuals.GENERAL, new ItemStack(Items.GRASS_BLOCK)), Map.entry("General Visuals", new ItemStack(Items.SPYGLASS)),
-        Map.entry("World", new ItemStack(Items.GLOWSTONE_DUST)),
-        Map.entry("Crystal PvP", new ItemStack(Items.END_CRYSTAL)), Map.entry("Sword PvP", new ItemStack(Items.NETHERITE_SWORD)),
-        Map.entry("Axe PvP", new ItemStack(Items.NETHERITE_AXE)),
-        Map.entry("Pot PvP", PotionContents.createItemStack(Items.SPLASH_POTION, Potions.STRONG_HEALING)),
-        Map.entry("UHC / SMP", new ItemStack(Items.GOLDEN_APPLE)), Map.entry("General PvP", new ItemStack(Items.SHIELD)));
+    private static final Map<String, Item> ICONS = Map.ofEntries(
+        Map.entry(ALL, Items.NETHER_STAR),
+        Map.entry(ON, Items.DYE.lime(),
+        Map.entry(Visuals.GENERAL, Items.GRASS_BLOCK),
+        Map.entry("General Visuals", Items.SPYGLASS),
+        Map.entry("World", Items.GLOWSTONE_DUST),
+        Map.entry("Crystal PvP", Items.END_CRYSTAL),
+        Map.entry("Sword PvP", Items.NETHERITE_SWORD),
+        Map.entry("Axe PvP", Items.NETHERITE_AXE),
+        Map.entry("Pot PvP", Items.SPLASH_POTION),
+        Map.entry("UHC / SMP", Items.GOLDEN_APPLE),
+        Map.entry("General PvP", Items.SHIELD));
+
+    private static ItemStack iconFor(String name, Item fallback) {
+        Item item = ICONS.getOrDefault(name, fallback);
+        if (item != Items.SPLASH_POTION) return Icons.of(item);
+        return Icons.of("splash", item, () -> PotionContents.createItemStack(item, Potions.STRONG_HEALING));
+    }
 
     // What you were looking at lasts while the game runs.
     private static String filter = ALL;
@@ -209,8 +220,7 @@ final class VisualsPage extends Page {
 
     /** A small item picture, {@code ICON} across, at (x, y). */
     private static void icon(GuiGraphicsExtractor g, String name, int x, int y) {
-        ItemStack stack = ICONS.get(name);
-        if (stack != null) Preview.icon(g, stack, x, y, ICON);
+        if (ICONS.containsKey(name)) Preview.icon(g, iconFor(name, Items.AIR), x, y, ICON);
     }
 
     // ---- The profile bar

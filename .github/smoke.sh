@@ -13,7 +13,16 @@ hook="""public void onInitializeClient() {
             } catch (Throwable t) {
                 t.printStackTrace();
             }
-            c.stop();
+            // Then sit on Cyanite's menu for a few seconds, so its drawing runs too.
+            c.execute(() -> c.gui.setScreen(new com.cyanite.client.gui.ClickGuiScreen()));
+            new Thread(() -> {
+                try {
+                    Thread.sleep(8000);
+                } catch (InterruptedException ignored) {
+                }
+                System.out.println("CYANITE_MENU_DONE");
+                c.execute(c::stop);
+            }).start();
         });"""
 open(p,'w').write(s.replace("public void onInitializeClient() {",hook,1))
 # Report every failing mixin in one run rather than stopping at the first.
@@ -23,4 +32,4 @@ open(c,'w').write(t)
 PY
 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache 2>&1 | tee run.log
 git checkout -q -- src
-grep -q CYANITE_AUDIT_DONE run.log && ! grep -q "Mixin apply for mod cyanite_client failed" run.log
+grep -q CYANITE_MENU_DONE run.log && ! grep -q "Crash Report" run.log && ! grep -q "Mixin apply for mod cyanite_client failed" run.log

@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.cyanite.client.system.Icons;
 import com.cyanite.client.gui.render.Render2D;
 import com.cyanite.client.gui.render.Text;
 import com.cyanite.client.system.Category;
@@ -9,7 +10,6 @@ import com.cyanite.client.system.setting.Setting;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
@@ -38,7 +38,7 @@ public class CategoryWindow {
     private static final int ICON = 10;
 
     public final Category category;
-    private final ItemStack icon;
+    private final net.minecraft.world.item.Item icon;
     public int x;
     public int y;
 
@@ -69,7 +69,7 @@ public class CategoryWindow {
 
     public CategoryWindow(Category category) {
         this.category = category;
-        this.icon = new ItemStack(switch (category) {
+        this.icon = switch (category) {
             case COMBAT -> Items.DIAMOND_SWORD;
             case MOVEMENT -> Items.DIAMOND_BOOTS;
             case RENDER -> Items.GLASS;
@@ -77,7 +77,7 @@ public class CategoryWindow {
             case WORLD -> Items.GRASS_BLOCK;
             case MISC -> Items.LAVA_BUCKET;
             case DONUT -> Items.CAKE;
-        });
+        };
     }
 
     private Row row(Module module) {
@@ -203,7 +203,7 @@ public class CategoryWindow {
             g.pose().pushMatrix();
             g.pose().translate(x + 5, y + (HEADER - ICON) / 2f);
             g.pose().scale(ICON / 16f);
-            g.item(icon, 0, 0);
+            g.item(Icons.of(icon), 0, 0);
             g.pose().popMatrix();
         }
         int textY = y + (HEADER - Text.CAP) / 2;

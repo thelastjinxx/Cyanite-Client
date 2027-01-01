@@ -1,5 +1,6 @@
 package com.cyanite.client.visuals;
 
+import com.cyanite.client.system.Icons;
 import com.cyanite.client.system.setting.BoolSetting;
 import com.cyanite.client.system.setting.ColorSetting;
 import com.cyanite.client.system.setting.ModeSetting;
@@ -60,7 +61,7 @@ public final class TotemPop {
 
     /** For the preview: a pop as if one just happened. */
     public static void preview() {
-        start(new ItemStack(Items.TOTEM_OF_UNDYING));
+        start(Icons.of(Items.TOTEM_OF_UNDYING));
     }
 
     /** Seconds into the current pop, or -1 when none is showing. */

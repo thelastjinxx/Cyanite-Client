@@ -1,5 +1,6 @@
 package com.cyanite.client.gui;
 
+import com.cyanite.client.system.Icons;
 import com.cyanite.client.system.setting.BlockListSetting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -42,7 +43,7 @@ public class BlockPickerScreen extends PickerScreen<BlockPickerScreen.Entry> {
                 // Wall signs, wall torches, wall banners...: the same item and name as the standing one,
                 // which stands for both (Block ESP finds the wall kind too).
                 if (block.asItem() instanceof BlockItem item && item.getBlock() != block) continue;
-                ItemStack icon = block.asItem() == Items.AIR ? ItemStack.EMPTY : new ItemStack(block.asItem());
+                ItemStack icon = block.asItem() == Items.AIR ? ItemStack.EMPTY : Icons.of(block.asItem());
                 String id = BuiltInRegistries.BLOCK.getKey(block).getPath();
                 list.add(new Entry(block, block.getName().getString(), id.replace('_', ' '), icon));
             }
