@@ -36,7 +36,7 @@ public abstract class TitleScreenMixin extends Screen {
         if (cyanite$home != null) cyanite$home.forget();
     }
 
-    @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD"), cancellable = true)
     private void cyanite$render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!Home.themed()) {
             if (cyanite$home != null) cyanite$home.restore();

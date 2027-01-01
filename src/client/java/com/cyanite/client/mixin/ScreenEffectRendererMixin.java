@@ -16,18 +16,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Boat Fly's Noclip: no dark in-a-block screen while you drive through walls, so you can see where you're going.
 @Mixin(ScreenEffectRenderer.class)
 public class ScreenEffectRendererMixin {
-    @Inject(method = "getViewBlockingState", at = @At("HEAD"), cancellable = true)
-    private static void cyanite$noclipView(Player player, CallbackInfoReturnable<BlockState> cir) {
-        BoatFly boatFly = Modules.get(BoatFly.class);
-        if (boatFly != null && boatFly.noclipping()) cir.setReturnValue(null);
-    }
-
     // A CameraShot's picture has no fire, water or in-a-block overlay from your player.
-    @Inject(method = "renderScreenEffect", at = @At("HEAD"), cancellable = true)
-    private void cyanite$shotEffects(boolean sleeping, float partialTick, net.minecraft.client.renderer.SubmitNodeCollector collector, CallbackInfo ci) {
+    @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
+    private void cyanite$shotEffects(CallbackInfo ci) {
         if (CameraShot.taking()) ci.cancel();
     }
 

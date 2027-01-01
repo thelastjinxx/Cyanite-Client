@@ -18,7 +18,7 @@ public abstract class NetworkServerEntryMixin {
     @Final
     private JoinMultiplayerScreen screen;
 
-    @Inject(method = "renderContent", at = @At("HEAD"))
+    @Inject(method = "extractContent", at = @At("HEAD"))
     private void cyanite$card(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         ServerSelectionList list = ((JoinMultiplayerScreenAccessor) screen).cyanite$list();
         if (!HomeServers.styles(list)) return;

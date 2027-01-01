@@ -86,24 +86,27 @@ public class MultiPlayerGameModeMixin {
         Macros.recorder().usedItem(cir.getReturnValue());
     }
 
-    @Inject(method = "interact", at = @At("RETURN"))
-    private void cyanite$recordInteract(Player player, Entity entity, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-        Macros.recorder().usedEntity(cir.getReturnValue());
-    }
 
-    @Inject(method = "interactAt", at = @At("RETURN"))
-    private void cyanite$recordInteractAt(Player player, Entity entity, EntityHitResult hit, InteractionHand hand,
-                                          CallbackInfoReturnable<InteractionResult> cir) {
-        Macros.recorder().usedEntity(cir.getReturnValue());
-    }
 
     @Inject(method = "attack", at = @At("HEAD"))
     private void cyanite$recordAttack(Player player, Entity target, CallbackInfo ci) {
         Macros.recorder().attacked();
     }
 
-    @Inject(method = "handleInventoryMouseClick", at = @At("HEAD"))
+    @Inject(method = "interact", at = @At("RETURN"))
+    private void cyanite$recordInteract(Player player, Entity entity, EntityHitResult hit, InteractionHand hand,
+                                        CallbackInfoReturnable<InteractionResult> cir) {
+        Macros.recorder().usedEntity(cir.getReturnValue());
+    }
+
+    @Inject(method = "handleContainerInput", at = @At("HEAD"))
     private void cyanite$recordMenuClick(int containerId, int slot, int button, ContainerInput type, Player player, CallbackInfo ci) {
         Macros.recorder().clicked(containerId, slot, button, type);
+    }
+
+    // Macro recording: Q drops.
+    @Inject(method = "dropItem", at = @At("HEAD"))
+    private void cyanite$recordDrop(LocalPlayer player, boolean wholeStack, CallbackInfo ci) {
+        if (!player.getMainHandItem().isEmpty()) Macros.recorder().dropped(wholeStack);
     }
 }

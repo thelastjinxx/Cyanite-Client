@@ -25,7 +25,7 @@ public abstract class OnlineServerEntryMixin {
     @Final
     private ServerData serverData;
 
-    @Inject(method = "renderContent", at = @At("HEAD"))
+    @Inject(method = "extractContent", at = @At("HEAD"))
     private void cyanite$card(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         ServerSelectionList list = ((JoinMultiplayerScreenAccessor) screen).cyanite$list();
         if (!HomeServers.styles(list)) return;
@@ -33,13 +33,13 @@ public abstract class OnlineServerEntryMixin {
         HomeServers.card(g, row.getX(), row.getY(), row.getWidth(), row.getHeight(), hovered, list.getSelected() == row, list.isFocused());
     }
 
-    @ModifyArg(method = "renderContent", index = 1, at = @At(value = "INVOKE",
+    @ModifyArg(method = "extractContent", index = 1, at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/Font;split(Lnet/minecraft/network/chat/FormattedText;I)Ljava/util/List;"))
     private int cyanite$motdRoom(int width) {
         return HomeServers.styles(((JoinMultiplayerScreenAccessor) screen).cyanite$list()) ? width - HomeServers.GRAPH_W - 6 : width;
     }
 
-    @Inject(method = "renderContent", at = @At("TAIL"))
+    @Inject(method = "extractContent", at = @At("TAIL"))
     private void cyanite$graph(GuiGraphicsExtractor g, int mouseX, int mouseY, boolean hovered, float partialTick, CallbackInfo ci) {
         if (!HomeServers.styles(((JoinMultiplayerScreenAccessor) screen).cyanite$list())) return;
         ServerSelectionList.Entry row = (ServerSelectionList.Entry) (Object) this;

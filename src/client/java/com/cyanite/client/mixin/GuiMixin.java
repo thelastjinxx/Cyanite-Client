@@ -11,7 +11,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Scoreboard Spoof. The sidebar measures every line, then draws the title, each line and each
  * score in that order, so the three call sites below cover the whole thing.
  */
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public class GuiMixin {
     @Inject(method = "displayScoreboardSidebar", at = @At("HEAD"))
     private void cyanite$sidebarStart(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
@@ -60,7 +60,7 @@ public class GuiMixin {
 
     @WrapOperation(
         method = "displayScoreboardSidebar",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 1)
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 1)
     )
     private void cyanite$sidebarLine(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color,
                                      boolean shadow, Operation<Void> original) {
@@ -83,7 +83,7 @@ public class GuiMixin {
 
     @WrapOperation(
         method = "displayScoreboardSidebar",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 2)
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", ordinal = 2)
     )
     private void cyanite$sidebarScore(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int color,
                                       boolean shadow, Operation<Void> original) {
@@ -93,33 +93,33 @@ public class GuiMixin {
     }
 
     // Cinematic: the HUD pieces it's set to hide.
-    @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
     private void cyanite$cinematicCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (Cinematic.hidesCrosshair()) ci.cancel();
     }
 
-    @Inject(method = "renderHotbarAndDecorations", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractHotbarAndDecorations", at = @At("HEAD"), cancellable = true)
     private void cyanite$cinematicHotbar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (Cinematic.hidesHotbar()) ci.cancel();
     }
 
-    @Inject(method = "renderEffects", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractEffects", at = @At("HEAD"), cancellable = true)
     private void cyanite$cinematicEffects(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (Cinematic.hidesEffects()) ci.cancel();
     }
 
-    @Inject(method = "renderBossOverlay", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractBossOverlay", at = @At("HEAD"), cancellable = true)
     private void cyanite$cinematicBossBars(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (Cinematic.hidesBossBars()) ci.cancel();
     }
 
-    @Inject(method = "renderScoreboardSidebar", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractScoreboardSidebar", at = @At("HEAD"), cancellable = true)
     private void cyanite$cinematicScoreboard(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (Cinematic.hidesScoreboard()) ci.cancel();
     }
 
     // Only the chat lines over the game: open chat still shows them.
-    @Inject(method = "renderChat", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractChat", at = @At("HEAD"), cancellable = true)
     private void cyanite$cinematicChat(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (Cinematic.hidesChat()) ci.cancel();
     }

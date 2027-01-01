@@ -1,5 +1,6 @@
 package com.cyanite.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.cyanite.client.modules.donut.DrillTester;
 import com.cyanite.client.modules.world.AreaMiner;
 import com.cyanite.client.modules.world.AutoMine;
@@ -53,17 +54,7 @@ public class MinecraftMixin {
         return Macros.runner().shouldAttack();
     }
 
-    // Stealth Mode: none of the client's own screens open, whatever tries to open them.
-    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
-    private void cyanite$stealthScreens(Screen screen, CallbackInfo ci) {
-        if (Stealth.active() && Stealth.isClientScreen(screen)) ci.cancel();
-    }
 
-    // Cinematic's Smooth menus: a menu opening over the game fades its backdrop in.
-    @Inject(method = "setScreen", at = @At("HEAD"))
-    private void cyanite$cinematicMenu(Screen screen, CallbackInfo ci) {
-        com.cyanite.client.modules.render.Cinematic.screenChanging(((Minecraft) (Object) this).gui.screen(), screen);
-    }
 
     // Macro recording: what vanilla's click handlers do while they run is your own click, not a module's.
     @WrapMethod(method = "startAttack")
@@ -92,5 +83,17 @@ public class MinecraftMixin {
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void cyanite$drillTesterHold(CallbackInfoReturnable<Boolean> cir) {
         if (DrillTester.blocksAttack()) cir.setReturnValue(false);
+    }
+
+    // Auto Mine, Area Miner, Bedrock Burrow and Schematic Builder keep going while you're tabbed out: no pause menu when the window loses focus.
+    @ModifyExpressionValue(method = "pauseIfInactive", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;pauseOnLostFocus:Z"))
+    private boolean cyanite$keepRunningUnfocused(boolean pauseOnLostFocus) {
+        AutoMine autoMine = Modules.get(AutoMine.class);
+        AreaMiner areaMiner = Modules.get(AreaMiner.class);
+        BedrockBurrow burrow = Modules.get(BedrockBurrow.class);
+        com.cyanite.client.modules.world.SchematicBuilder builder = Modules.get(com.cyanite.client.modules.world.SchematicBuilder.class);
+        boolean mining = autoMine != null && autoMine.isEnabled() || areaMiner != null && areaMiner.isEnabled()
+            || burrow != null && burrow.isEnabled() || builder != null && builder.isEnabled();
+        return pauseOnLostFocus && !mining;
     }
 }

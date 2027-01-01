@@ -458,6 +458,12 @@ public class Cinematic extends Module {
         return c != null && c.outline.get();
     }
 
+    /** Whether there's a gliding box to draw yet. */
+    public static boolean hasOutline() {
+        Cinematic c = Modules.get(Cinematic.class);
+        return c != null && c.outlineShown;
+    }
+
     /** The outline's color: Outline color at Outline opacity, or the game's when Cinematic isn't drawing it. */
     public static int outlineColor(int vanilla) {
         Cinematic c = on();
@@ -470,13 +476,12 @@ public class Cinematic extends Module {
      * block to block and lands as exactly the shape the game would draw.
      * @return false if there's no box yet, and the game should draw it
      */
-    public static boolean drawOutline(PoseStack poseStack, VertexConsumer lines, double camX, double camY, double camZ,
+    public static boolean drawOutline(PoseStack.Pose pose, VertexConsumer lines, double camX, double camY, double camZ,
                                       VoxelShape shape, int color, float width) {
         Cinematic c = Modules.get(Cinematic.class);
         if (c == null || !c.outlineShown || shape.isEmpty()) return false;
         double[] box = c.outlineBox;
         AABB local = shape.bounds();
-        PoseStack.Pose pose = poseStack.last();
         shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
             float ax = (float) (fit(x1, local.minX, local.maxX, box[0], box[3]) - camX);
             float ay = (float) (fit(y1, local.minY, local.maxY, box[1], box[4]) - camY);

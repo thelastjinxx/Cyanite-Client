@@ -14,27 +14,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// Totem Pop: the popped totem drawn our way. Low Fire: the flames over your screen lower and fainter.
 @Mixin(ScreenEffectRenderer.class)
 public class ScreenEffectVisualsMixin {
-    @Inject(method = "displayItemActivation", at = @At("HEAD"))
-    private void cyanite$totemStart(ItemStack stack, RandomSource random, CallbackInfo ci) {
-        TotemPop.start(stack);
-    }
-
     @Inject(method = "renderItemActivationAnimation", at = @At("HEAD"), cancellable = true)
-    private void cyanite$totemPop(PoseStack pose, float partialTick, SubmitNodeCollector collector, CallbackInfo ci) {
+    private void cyanite$totemPop(net.minecraft.client.renderer.state.level.PlayerRenderState state, PoseStack pose, float partialTick, SubmitNodeCollector collector, CallbackInfo ci) {
         if (Visuals.test(TotemPop.GROUP, () -> TotemPop.render(pose, collector))) ci.cancel();
     }
 
-    @ModifyArg(method = "renderFire", index = 1, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
+    @ModifyArg(method = "lambda$submitFire$0", index = 1, at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4f;translate(FFF)Lorg/joml/Matrix4f;"))
     private static float cyanite$fireHeight(float y) {
         return y - LowFire.drop();
     }
 
-    @ModifyArg(method = "renderFire", index = 3, at = @At(value = "INVOKE",
-        target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;setColor(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
-    private static float cyanite$fireAlpha(float alpha) {
-        return LowFire.alpha(alpha);
+    @ModifyArg(method = "buildFireQuad", index = 8, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;buildSpriteQuad(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;FFFFFI)V"))
+    private static int cyanite$fireAlpha(int color) {
+        int alpha = Math.clamp(Math.round(LowFire.alpha((color >>> 24) / 255f) * 255), 0, 255);
+        return alpha << 24 | color & 0xFFFFFF;
     }
 }

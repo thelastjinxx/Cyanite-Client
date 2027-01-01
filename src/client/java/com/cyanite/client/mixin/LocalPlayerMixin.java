@@ -34,11 +34,6 @@ public class LocalPlayerMixin {
         return onGround || Modules.get(NoFall.class).claimsGround();
     }
 
-    // Macro recording: Q drops, and menus you close yourself (the server closing one goes another way).
-    @Inject(method = "drop", at = @At("RETURN"))
-    private void cyanite$recordDrop(boolean wholeStack, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ()) Macros.recorder().dropped(wholeStack);
-    }
 
     @Inject(method = "closeContainer", at = @At("HEAD"))
     private void cyanite$recordClose(CallbackInfo ci) {

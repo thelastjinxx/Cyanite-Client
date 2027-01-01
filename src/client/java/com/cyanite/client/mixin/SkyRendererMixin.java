@@ -20,19 +20,7 @@ public class SkyRendererMixin {
         Cinematic.skyFrame(state.skybox == DimensionType.Skybox.OVERWORLD, state.starAngle, state.rainBrightness);
     }
 
-    // It's drawn instead of the sky disc (the sun and moon still go over it)...
-    @Inject(method = "renderSkyDisc", at = @At("HEAD"), cancellable = true)
-    private void cyanite$spaceSky(int color, CallbackInfo ci) {
-        if (!SpaceSky.full()) return;
-        SpaceSky.draw();
-        ci.cancel();
-    }
 
-    // ...or over it while fading in or out.
-    @Inject(method = "renderSkyDisc", at = @At("TAIL"))
-    private void cyanite$spaceSkyFading(int color, CallbackInfo ci) {
-        if (SpaceSky.fading()) SpaceSky.draw();
-    }
 
     // The sunrise glow, the game's stars and the dark disc under the horizon would cover it.
     @Inject(method = {"renderSunriseAndSunset", "renderStars", "renderDarkDisc"}, at = @At("HEAD"), cancellable = true)

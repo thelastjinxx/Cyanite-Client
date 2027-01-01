@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public class GameRendererVisualsMixin {
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
-    private void cyanite$hurtCamera(PoseStack pose, float partialTick, CallbackInfo ci) {
-        if (Visuals.test(HurtCamera.GROUP, () -> HurtCamera.bobHurt(pose, partialTick))) ci.cancel();
+    private void cyanite$hurtCamera(net.minecraft.client.renderer.state.level.CameraRenderState camera, PoseStack pose, CallbackInfo ci) {
+        if (Visuals.test(HurtCamera.GROUP, () -> HurtCamera.bobHurt(pose, camera.cameraEntityPartialTicks))) ci.cancel();
     }
 }

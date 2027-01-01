@@ -41,7 +41,7 @@
 		"KeybindContentsMixin",
 		"KeyboardInputMixin",
 		"LanguageMixin",
-		"LevelRendererMixin",
+		"LevelExtractorMixin",
 		"LiquidBlockMixin",
 		"LivingEntityMixin",
 		"LocalPlayerAccessor",
@@ -86,17 +86,20 @@
 		"visuals.ItemStackVisualsMixin",
 		"visuals.LayerRenderStateAccessor",
 		"visuals.LevelEventHandlerMixin",
-		"visuals.LevelVisualsMixin",
-		"visuals.LevelRendererVisualsMixin",
+		"visuals.ClockVisualsMixin",
 		"visuals.LivingEntityVisualsMixin",
-		"visuals.LocalPlayerVisualsMixin",
+		"visuals.SwingVisualsMixin",
 		"visuals.MultiPlayerGameModeVisualsMixin",
 		"visuals.OverlayTextureAccessor",
 		"visuals.ParticleEngineMixin",
 		"visuals.ParticleMixin",
 		"visuals.ScreenEffectVisualsMixin",
 		"visuals.SingleQuadParticleMixin",
-		"visuals.TextureTransformMixin"
+		"visuals.TextureTransformMixin",
+		"GuiScreenMixin",
+		"BlockOutlineMixin",
+		"ViewBlockingMixin",
+		"visuals.TotemStartMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

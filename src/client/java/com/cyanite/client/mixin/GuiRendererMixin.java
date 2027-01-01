@@ -13,7 +13,7 @@ public class GuiRendererMixin {
     // Acid Mode's rainbow items in the hotbar and menus: each item's copy out of the item atlas is
     // tinted, so the colour can move every frame without drawing the item again.
     @ModifyArg(method = "submitBlitFromItemAtlas", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/render/state/BlitRenderState;<init>(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/gui/render/TextureSetup;Lorg/joml/Matrix3x2f;IIIIFFFFILnet/minecraft/client/gui/navigation/ScreenRectangle;Lnet/minecraft/client/gui/navigation/ScreenRectangle;)V"),
+        target = "Lnet/minecraft/client/renderer/state/gui/BlitRenderState;<init>(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/gui/render/TextureSetup;Lorg/joml/Matrix3x2fc;IIIIFFFFILnet/minecraft/client/gui/navigation/ScreenRectangle;Lnet/minecraft/client/gui/navigation/ScreenRectangle;)V"),
         index = 11)
     private int cyanite$acidItems(int color, @Local(argsOnly = true) GuiItemRenderState item) {
         return AcidMode.guiItemColor(color, item.x(), item.y());

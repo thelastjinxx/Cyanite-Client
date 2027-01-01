@@ -38,7 +38,7 @@ public abstract class PauseScreenMixin extends Screen {
     }
 
     // The background is drawn before the buttons, so the stand-ins are placed here, then the tint and title go under them.
-    @Inject(method = "renderBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
+    @Inject(method = "extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
     private void cyanite$backdrop(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (!cyanite$themed()) {
             if (cyanite$home != null) cyanite$home.restore();

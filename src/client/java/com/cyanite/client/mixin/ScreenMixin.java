@@ -22,21 +22,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public class ScreenMixin {
     // The tint behind in-game menus (inventory, chests): top and bottom colors of its gradient.
-    @ModifyArg(method = "renderTransparentBackground", index = 4,
+    @ModifyArg(method = "extractTransparentBackground", index = 4,
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V"))
     private int cyanite$fadeTop(int color) {
         return fade(color);
     }
 
-    @ModifyArg(method = "renderTransparentBackground", index = 5,
+    @ModifyArg(method = "extractTransparentBackground", index = 5,
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V"))
     private int cyanite$fadeBottom(int color) {
         return fade(color);
     }
 
     // The dark texture behind the pause menu, options and the like.
-    @WrapOperation(method = "renderMenuBackgroundTexture", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"))
+    @WrapOperation(method = "extractMenuBackgroundTexture", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"))
     private static void cyanite$fadeMenuTexture(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier texture, int x, int y,
                                                 float u, float v, int width, int height, int textureWidth, int textureHeight,
                                                 Operation<Void> original) {
@@ -49,7 +49,7 @@ public class ScreenMixin {
     }
 
     // Out of a world the menus show Cyanite's backdrop instead of the panorama ("Cyanite title screen").
-    @Inject(method = "renderPanorama", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
     private void cyanite$backdrop(GuiGraphicsExtractor graphics, float partialTick, CallbackInfo ci) {
         if (Home.backdrop(graphics)) ci.cancel();
     }
