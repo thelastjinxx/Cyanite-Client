@@ -10,7 +10,6 @@
 		"AbstractWidgetAccessor",
 		"AllayAccessor",
 		"AnvilScreenMixin",
-		"AtmosphericFogEnvironmentMixin",
 		"BaseSpawnerAccessor",
 		"BlockEntityLeakMixin",
 		"BlockItemInvoker",

@@ -16,7 +16,11 @@ hook="""public void onInitializeClient() {
             c.stop();
         });"""
 open(p,'w').write(s.replace("public void onInitializeClient() {",hook,1))
+# Report every failing mixin in one run rather than stopping at the first.
+c='src/client/resources/cyanite_client.client.mixins.json'
+t=open(c).read().replace('"required": true','"required": false',1)
+open(c,'w').write(t)
 PY
 timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClient --no-configuration-cache 2>&1 | tee run.log
 git checkout -q -- src
-grep -q CYANITE_AUDIT_DONE run.log
+grep -q CYANITE_AUDIT_DONE run.log && ! grep -q "Mixin apply for mod cyanite_client failed" run.log
